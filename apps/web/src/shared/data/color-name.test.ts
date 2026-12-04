@@ -15,6 +15,23 @@ it.each([
   expect(colorName(hex)).toBe(name);
 });
 
+// Colours read from photos of real garments, which the earlier nearest-RGB
+// naming called navy, charcoal or sage.
+it.each([
+  ['#3B2A22', 'Dark brown'],
+  ['#202126', 'Black'],
+  ['#314967', 'Dark blue'],
+  ['#434956', 'Slate'],
+  ['#58594d', 'Olive'],
+  ['#4a5e4f', 'Dark green'],
+  ['#9E9480', 'Khaki'],
+  ['#B5A591', 'Stone'],
+  ['#DDD8CE', 'Off-white'],
+  ['#A9A3A3', 'Grey'],
+])('names the garment colour %s as %s', (hex, name) => {
+  expect(colorName(hex)).toBe(name);
+});
+
 it('rejects the removed name field in persisted and submitted colours', () => {
   expect(
     Schema.is(GarmentColorSchema)({
