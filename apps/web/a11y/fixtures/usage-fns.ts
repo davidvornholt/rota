@@ -4,7 +4,7 @@ export const usageFn = () =>
       ownerId: 'demo',
       name: 'Alex',
       provider: 'anthropic',
-      model: 'claude-sonnet-5-5',
+      model: 'claude-opus-5-5',
       operation: 'Outfit suggestion',
       attempts: 3,
       failures: 0,

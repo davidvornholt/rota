@@ -1,21 +1,27 @@
 import { expect, it } from 'bun:test';
 import { apiPrice } from './api-prices.ts';
 
-const claude = { provider: 'anthropic', model: 'claude-sonnet-5-5' } as const;
-it('prices Claude Sonnet 5.5 and its fallback model at the same rates', () => {
+const claude = { provider: 'anthropic', model: 'claude-opus-5-5' } as const;
+it('prices Claude Opus 5.5 and its fallback models at their own rates', () => {
   expect(apiPrice(claude)).toMatchObject({
-    input: 2,
-    output: 10,
+    input: 4,
+    output: 20,
+    imageInput: 4,
     cachedInput: 0.2,
-    cacheWrite: 2.5,
+    cacheWrite: 5,
   });
-  expect(apiPrice({ ...claude, model: 'claude-sonnet-5' })).toEqual(
-    apiPrice(claude),
-  );
+  for (const model of ['claude-opus-5', 'claude-opus-4-8']) {
+    expect(apiPrice({ ...claude, model })).toMatchObject({
+      input: 5,
+      output: 25,
+      imageInput: 5,
+      cachedInput: 0.5,
+      cacheWrite: 6.25,
+    });
+  }
 });
 it('keeps unknown models and other providers unpriced', () => {
   expect(apiPrice({ ...claude, model: 'unknown' })).toBeUndefined();
-  expect(apiPrice({ ...claude, model: 'claude-opus-5-5' })).toBeUndefined();
   expect(apiPrice({ ...claude, provider: 'foundry' })).toBeUndefined();
 });
 it('labels Foundry image estimates as OpenAI reference rates', () => {

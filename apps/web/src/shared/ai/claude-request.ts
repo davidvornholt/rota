@@ -12,8 +12,8 @@ import { Duration, Effect, Exit, Schedule, Schema } from 'effect';
 import { prepareClaudeParts } from './claude-images.ts';
 import { ClaudeError } from './errors/ai-errors.ts';
 
-/** Every Claude request in Rota asks Claude Sonnet 5.5. */
-export const claudeModel = 'claude-sonnet-5-5';
+/** Every Claude request in Rota asks Claude Opus 5.5. */
+export const claudeModel = 'claude-opus-5-5';
 
 export type ImagePart = {
   readonly mimeType: string;
@@ -139,12 +139,14 @@ const messageRequest = (
 ): MessageRequest => ({
   model,
   max_tokens: outputTokens,
-  // A request Claude Sonnet 5.5 declines as cyber or frontier-model work is
-  // answered by Claude Sonnet 5 inside the same call, at the same rates.
+  // A request Claude Opus 5.5 declines is answered inside the same call by the
+  // model Anthropic recommends for the refusal's category, at that model's rates.
   betas: ['server-side-fallback-2026-07-01'],
   fallbacks: 'default',
   thinking: { type: 'adaptive' },
   output_config: {
+    // Claude Opus 5.5 defaults to medium. On past mornings, high chose outfits
+    // closer to what the wearer then wore, about as fast.
     effort: 'high',
     format: { type: 'json_schema', schema: jsonSchema },
   },
