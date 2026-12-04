@@ -102,7 +102,7 @@ export const slotChoicesFor = (
 
 /**
  * The last two weeks of the log as named outfits, oldest first. A day with a
- * proposal also says which suggested pieces the wearer did not wear, from the
+ * proposal also says which pieces Rota chose and the wearer did not wear, from the
  * day's last proposal, the one they saw before getting dressed.
  */
 export const recentSummary = (
@@ -128,8 +128,6 @@ export const recentSummary = (
     .sort((left, right) => (left < right ? -1 : 1))
     .map((date) => {
       const outfit = outfitOn(recent, date);
-      // A suggested garment worn in another slot, such as a shirt under a
-      // jumper instead of as the top, was still worn.
       const wornIds = new Set(Object.values(outfit));
       const proposal = lastProposal.get(date);
       return {
@@ -142,7 +140,7 @@ export const recentSummary = (
           proposal === undefined
             ? null
             : proposal.payload.items
-                .filter((item) => !wornIds.has(item.garmentId))
+                .filter((item) => !(item.pinned || wornIds.has(item.garmentId)))
                 .map((item) => ({
                   slot: item.slot,
                   name: nameOf(item.garmentId),
