@@ -4,7 +4,7 @@ import type { Slot } from '#/shared/data/garment-types.ts';
 import type { Proposal } from '#/shared/data/proposal-repository.ts';
 import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
 import { localDate } from '#/shared/time/local-date.ts';
-import { recentSummary } from './proposal-assembly.ts';
+import { choiceContext, recentSummary } from './proposal-assembly.ts';
 import { buildProposalPrompt } from './proposal-prompt.ts';
 
 const garment = (id: string): Garment => ({
@@ -75,6 +75,37 @@ const suggested = (
   decidedAt: null,
 });
 
+const promptText = (
+  today: ReturnType<typeof localDate>,
+  recent: ReturnType<typeof recentSummary>,
+) =>
+  buildProposalPrompt({
+    today,
+    weather: {
+      date: today,
+      issuedOn: today,
+      locationLabel: 'Berlin',
+      high: 24,
+      low: 14,
+      precipitationProbability: 0,
+      precipitationMm: 0,
+      windKmh: 8,
+      weatherCode: 1,
+    },
+    yesterday: undefined,
+    upcoming: [],
+    forecastStale: false,
+    occasion: null,
+    styleNote: '',
+    continuations: [],
+    slotChoices: [],
+    recent,
+    taste: new Map(),
+    imageFor: () => undefined,
+  })
+    .parts.flatMap((part) => ('text' in part ? [part.text] : []))
+    .join('\n');
+
 it('describes each recent day with every piece’s role in worn order and what Rota had suggested instead', () => {
   const today = localDate('2026-09-07');
   const recent = recentSummary(
@@ -101,34 +132,35 @@ it('describes each recent day with every piece’s role in worn order and what R
     ['shirt', 'tee', 'shorts', 'linen'].map(garment),
     today,
   );
-  const text = buildProposalPrompt({
-    today,
-    weather: {
-      date: today,
-      issuedOn: today,
-      locationLabel: 'Berlin',
-      high: 24,
-      low: 14,
-      precipitationProbability: 0,
-      precipitationMm: 0,
-      windKmh: 8,
-      weatherCode: 1,
-    },
-    yesterday: undefined,
-    upcoming: [],
-    forecastStale: false,
-    occasion: null,
-    styleNote: '',
-    continuations: [],
-    slotChoices: [],
-    recent,
-    taste: new Map(),
-    imageFor: () => undefined,
-  })
-    .parts.flatMap((part) => ('text' in part ? [part.text] : []))
-    .join('\n');
+  const text = promptText(today, recent);
   // 4 September had no proposal, so nothing is said about one.
   expect(text).toContain(
     'Recent outfits, oldest first: Fri 4 Sept: top linen | Sat 5 Sept: top linen; as Rota suggested | Sun 6 Sept: bottom shorts, top tee, over layer shirt; Rota had suggested top linen.',
   );
+});
+
+it('reads taste and Rota’s suggestions only from recorded days when today’s plan stands in for today', () => {
+  // Planning Monday on Sunday evening, before Sunday's outfit is recorded:
+  // Sunday's plan, which is Rota's proposal, counts as worn for variety only.
+  const tomorrow = localDate('2026-09-07');
+  const context = choiceContext({
+    today: tomorrow,
+    timeZone: 'Europe/Berlin',
+    history: [worn('2026-09-05', 'tee', 'top')],
+    log: [worn('2026-09-05', 'tee', 'top'), worn('2026-09-06', 'linen', 'top')],
+    proposals: [
+      suggested('2026-09-05', '2026-09-05T04:00:00Z', [['linen', 'top']]),
+      suggested('2026-09-06', '2026-09-06T04:00:00Z', [['linen', 'top']]),
+    ],
+    garments: ['tee', 'linen'].map(garment),
+  });
+  expect(promptText(tomorrow, context.recent)).toContain(
+    'Recent outfits, oldest first: Sat 5 Sept: top tee; Rota had suggested top linen | Sun 6 Sept: top linen.',
+  );
+  expect(context.taste.get('linen')).toEqual({
+    wornDays: 0,
+    windowDays: 90,
+    suggestedDays: 1,
+    takenDays: 0,
+  });
 });

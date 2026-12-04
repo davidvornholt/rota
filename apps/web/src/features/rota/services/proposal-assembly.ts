@@ -30,6 +30,7 @@ import {
   type RotationInput,
 } from '../rotation.ts';
 import type { ProposalAnswer } from '../schemas/proposal-answer.ts';
+import { tasteFrom } from '../taste.ts';
 import type {
   AliasedGarment,
   RecentDay,
@@ -145,6 +146,42 @@ export const recentSummary = (
                 })),
       };
     });
+};
+
+export type ChoiceInput = {
+  readonly today: LocalDate;
+  readonly timeZone: string;
+  /** The recorded outfits. */
+  readonly history: ReadonlyArray<WearEntry>;
+  /** The recorded outfits, plus today's plan when tomorrow is planned before today is recorded. */
+  readonly log: ReadonlyArray<WearEntry>;
+  readonly proposals: ReadonlyArray<Proposal>;
+  readonly garments: ReadonlyArray<Garment>;
+};
+
+/**
+ * What the prompt says about the wearer's choices: recent days, and each
+ * garment's taste. Today's plan stands in for today's outfit in the recent
+ * days, so tomorrow doesn't repeat it, but the wearer hasn't chosen it yet:
+ * Rota's suggestions and the taste read only recorded days.
+ */
+export const choiceContext = (input: ChoiceInput) => {
+  const recorded = new Set(input.history.map((entry) => entry.wornOn));
+  return {
+    recent: recentSummary(
+      input.log,
+      input.proposals.filter((proposal) => recorded.has(proposal.forDate)),
+      input.garments,
+      input.today,
+    ),
+    taste: tasteFrom({
+      today: input.today,
+      timeZone: input.timeZone,
+      log: input.history,
+      proposals: input.proposals,
+      garments: input.garments,
+    }),
+  };
 };
 
 type Pick = {

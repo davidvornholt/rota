@@ -36,13 +36,13 @@ import {
   ProposalAnswerSchema,
   proposalAnswerJsonSchema,
 } from '../schemas/proposal-answer.ts';
-import { tasteFrom, tasteWindowDays } from '../taste.ts';
+import { tasteWindowDays } from '../taste.ts';
 import { ForecastService, type ForecastWindow } from './forecast-service.ts';
 import { projectedLog, validateEntries } from './planning-rules.ts';
 import {
   answerToItems,
+  choiceContext,
   choicesWithPins,
-  recentSummary,
 } from './proposal-assembly.ts';
 import { proposalImages } from './proposal-images.ts';
 import { makeProposalOperations } from './proposal-operations.ts';
@@ -275,6 +275,14 @@ const generateProposal = (
       ),
     );
     const prompt = buildProposalPrompt({
+      ...choiceContext({
+        today: clock.today,
+        timeZone: clock.timeZone,
+        history,
+        log,
+        proposals: past,
+        garments: all,
+      }),
       today: clock.today,
       weather: forecast.today,
       yesterday: forecast.yesterday,
@@ -284,14 +292,6 @@ const generateProposal = (
       styleNote: clock.settings.styleNote,
       continuations: continuing,
       slotChoices,
-      recent: recentSummary(log, past, all, clock.today),
-      taste: tasteFrom({
-        today: clock.today,
-        timeZone: clock.timeZone,
-        log,
-        proposals: past,
-        garments: all,
-      }),
       imageFor: (garment) => images.get(garment.id),
     });
     const answer = yield* proposalStage(
