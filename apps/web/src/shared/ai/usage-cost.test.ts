@@ -74,7 +74,7 @@ it('counts the declined attempt and the fallback model that answered', () => {
       },
       {
         type: 'fallback_message',
-        model: 'claude-sonnet-5',
+        model: 'claude-opus-5',
         input_tokens: 1000,
         output_tokens: 100,
         cache_read_input_tokens: 0,
@@ -83,10 +83,7 @@ it('counts the declined attempt and the fallback model that answered', () => {
       },
     ],
   });
-  expect(attempts?.map(({ model }) => model)).toEqual([
-    null,
-    'claude-sonnet-5',
-  ]);
+  expect(attempts?.map(({ model }) => model)).toEqual([null, 'claude-opus-5']);
   expect(totalTokens(attempts ?? [])).toEqual({
     ...noTokens,
     input: 2000,
@@ -99,7 +96,7 @@ it('counts the declined attempt and the fallback model that answered', () => {
       return claudeRates;
     }),
   ).toBeCloseTo(expectedFallbackCost);
-  expect(priced).toEqual([null, 'claude-sonnet-5']);
+  expect(priced).toEqual([null, 'claude-opus-5']);
   expect(
     attemptsUsd(attempts ?? [], (model) =>
       model === null ? claudeRates : undefined,

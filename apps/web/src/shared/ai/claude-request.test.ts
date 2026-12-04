@@ -74,7 +74,7 @@ describe('Claude answer endings', () => {
             {
               type: 'fallback',
               from: { model: claudeModel },
-              to: { model: 'claude-sonnet-5' },
+              to: { model: 'claude-opus-5' },
               trigger: { type: 'refusal', category: 'cyber' },
             },
             text('{"choice":"chinos"}'),

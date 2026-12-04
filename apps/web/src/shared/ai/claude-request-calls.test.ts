@@ -39,7 +39,7 @@ describe('Claude wire requests', () => {
       'server-side-fallback-2026-07-01',
     );
     expect(sent?.body).toEqual({
-      model: 'claude-sonnet-5-5',
+      model: 'claude-opus-5-5',
       max_tokens: 16_384,
       fallbacks: 'default',
       thinking: { type: 'adaptive' },
