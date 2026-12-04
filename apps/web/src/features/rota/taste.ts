@@ -84,11 +84,18 @@ export const tasteFrom = (input: TasteInput): ReadonlyMap<string, Taste> => {
     input.garments.map((garment) => {
       const wornOn = daysWith(worn, garment.id);
       const added = todayIn(input.timeZone, garment.createdAt);
-      // Wear can be recorded for days before the garment was added, so its
-      // window starts at whichever came first.
+      // Wear can be recorded for days before the garment was added, even
+      // before the window, so its window starts at whichever came first.
+      const recordedOn = input.log
+        .filter(
+          (entry) =>
+            entry.garmentId === garment.id && entry.wornOn < input.today,
+        )
+        .map((entry) => entry.wornOn);
       const since =
-        [added, ...wornOn].sort((left, right) => (left < right ? -1 : 1))[0] ??
-        added;
+        [added, ...recordedOn].sort((left, right) =>
+          left < right ? -1 : 1,
+        )[0] ?? added;
       const suggestedOn = daysWith(suggested, garment.id);
       return [
         garment.id,

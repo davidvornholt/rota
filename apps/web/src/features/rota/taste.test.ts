@@ -178,3 +178,22 @@ it('starts a garment’s window at its first recorded wear when that came before
     takenDays: 0,
   });
 });
+
+it('reads a whole window for a garment added lately whose recorded wear goes back further', () => {
+  const taste = tasteFrom({
+    today,
+    timeZone: 'Europe/Berlin',
+    log: [
+      worn('2026-08-01', 'backfilled', 'top'),
+      worn('2026-12-01', 'backfilled', 'top'),
+    ],
+    proposals: [],
+    garments: [garment('backfilled', '2026-12-03T12:00:00Z')],
+  });
+  expect(taste.get('backfilled')).toEqual({
+    wornDays: 1,
+    windowDays: 90,
+    suggestedDays: 0,
+    takenDays: 0,
+  });
+});
