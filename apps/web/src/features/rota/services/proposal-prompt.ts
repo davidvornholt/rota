@@ -119,7 +119,7 @@ const suggestionWords = (passedOver: RecentDay['passedOver']): string => {
     return '';
   }
   return passedOver.length === 0
-    ? '; as Rota suggested'
+    ? '; wore every piece Rota suggested'
     : `; Rota had suggested ${describePieces(passedOver)}`;
 };
 

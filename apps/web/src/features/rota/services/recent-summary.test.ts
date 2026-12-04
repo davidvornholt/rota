@@ -114,6 +114,8 @@ it('describes each recent day with every piece’s role in worn order and what R
       worn('2026-09-06', 'tee', 'top'),
       worn('2026-09-06', 'shorts', 'bottom'),
       worn('2026-09-05', 'linen', 'top'),
+      // A piece the wearer added to Rota's suggestion.
+      worn('2026-09-05', 'scarf', 'scarf'),
       worn('2026-09-04', 'linen', 'top'),
       worn('2026-08-20', 'linen', 'top'),
     ],
@@ -129,13 +131,13 @@ it('describes each recent day with every piece’s role in worn order and what R
         ['tee', 'top'],
       ]),
     ],
-    ['shirt', 'tee', 'shorts', 'linen'].map(garment),
+    ['shirt', 'tee', 'shorts', 'linen', 'scarf'].map(garment),
     today,
   );
   const text = promptText(today, recent);
   // 4 September had no proposal, so nothing is said about one.
   expect(text).toContain(
-    'Recent outfits, oldest first: Fri 4 Sept: top linen | Sat 5 Sept: top linen; as Rota suggested | Sun 6 Sept: bottom shorts, top tee, over layer shirt; Rota had suggested top linen.',
+    'Recent outfits, oldest first: Fri 4 Sept: top linen | Sat 5 Sept: top linen, scarf scarf; wore every piece Rota suggested | Sun 6 Sept: bottom shorts, top tee, over layer shirt; Rota had suggested top linen.',
   );
 });
 
