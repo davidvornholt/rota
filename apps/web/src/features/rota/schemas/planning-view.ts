@@ -7,6 +7,8 @@ export type PlanningView = {
   readonly actualToday: LocalDate;
   readonly plan: DayPlan;
   readonly cleanTop: boolean;
+  /** Yesterday's outermost upper-body piece, which Rota keeps out of today's upper body. */
+  readonly yesterdaysOuter: string | null;
   readonly laundryDays: number;
   readonly laundry: ReadonlyArray<GarmentView>;
   readonly wardrobe: ReadonlyArray<GarmentView>;

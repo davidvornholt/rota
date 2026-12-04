@@ -134,6 +134,7 @@ export const planningFixture = (date: string): PlanningView => {
     laundry: laundryFixture(),
     laundryDays,
     cleanTop: false,
+    yesterdaysOuter: null,
     plan: unavailablePlan(),
     outfits: savedOutfits(),
     warnings: [],

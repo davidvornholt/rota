@@ -16,6 +16,7 @@ import { OutfitRepository } from '#/shared/data/outfit-repository.ts';
 import type { OutfitEntry } from '#/shared/data/wear-log-repository.ts';
 import { WearLogRepository } from '#/shared/data/wear-log-repository.ts';
 import { MediaStore } from '#/shared/media/media-store.ts';
+import { addDays } from '#/shared/time/local-date.ts';
 import type { WardrobeClock } from '#/shared/time/wardrobe-clock.ts';
 import { ProposalStateError } from '../errors/rota-errors.ts';
 import {
@@ -26,6 +27,7 @@ import {
   resolveCollections,
   tidyCollection,
 } from '../outfit-collections.ts';
+import { outermostOn } from '../rotation.ts';
 import type { PlanningChange } from '../schemas/planning-input.ts';
 import type { PlanningView } from '../schemas/planning-view.ts';
 import {
@@ -109,6 +111,7 @@ export const planningView = (clock: WardrobeClock) =>
       actualToday: clock.actualToday,
       plan,
       cleanTop,
+      yesterdaysOuter: outermostOn(log, addDays(clock.today, -1)) ?? null,
       wardrobe,
       laundry,
       laundryDays: clock.settings.laundryDays,
