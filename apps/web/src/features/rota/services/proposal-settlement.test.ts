@@ -70,6 +70,7 @@ const pending: Proposal = {
         garmentId: shortsId,
         slot: 'bottom',
         continued: true,
+        pinned: false,
         dayOfBudget: 2,
         budget: 4,
         reason: 'Day two.',
@@ -78,6 +79,7 @@ const pending: Proposal = {
         garmentId: teeId,
         slot: 'top',
         continued: false,
+        pinned: false,
         dayOfBudget: 1,
         budget: 2,
         reason: 'Fresh.',
@@ -244,7 +246,6 @@ describe('proposal operations', () => {
     expect(result._tag).toBe('Failure');
     expect(recorded.plans).toEqual([draft]);
   });
-
   it('refuses to log one piece in two slots of the same day', async () => {
     const { deps, recorded } = depsWith('succeeds');
     const operations = await Effect.runPromise(makeProposalOperations(deps));
@@ -270,7 +271,6 @@ describe('proposal operations', () => {
     expect(recorded.sources).toEqual([]);
     expect(recorded.statuses).toEqual([]);
   });
-
   it('makes concurrent morning requests share the stored proposal', async () => {
     const { deps } = depsWith('succeeds');
     let stored: Proposal | undefined;
@@ -299,7 +299,6 @@ describe('proposal operations', () => {
     expect(await Effect.runPromise(result)).toEqual(['proposed', 'proposed']);
     expect(generated).toBe(1);
   });
-
   it('bounds stuck generation, interrupts it, counts it and releases the gate for retry', async () => {
     const { deps, recorded } = depsWith('succeeds');
     deps.proposals.latestForDate = () => Effect.succeed(undefined);

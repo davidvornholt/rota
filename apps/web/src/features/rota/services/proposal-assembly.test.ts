@@ -9,7 +9,11 @@ import {
   type ProposalAnswer,
   proposalAnswerJsonSchema,
 } from '../schemas/proposal-answer.ts';
-import { answerToItems, slotChoicesFor } from './proposal-assembly.ts';
+import {
+  answerToItems,
+  choicesWithPins,
+  slotChoicesFor,
+} from './proposal-assembly.ts';
 import {
   buildProposalPrompt,
   proposalSystemPrompt,
@@ -148,6 +152,7 @@ describe('slotChoicesFor', () => {
         ),
         prompt.aliases,
         rotation,
+        [],
       ),
     );
     expect(items.map((item) => item.garmentId)).toEqual(['chinos', 'shirt']);
@@ -158,6 +163,7 @@ describe('slotChoicesFor', () => {
           answer({ bottom: 'T1', top: 'B1' }),
           prompt.aliases,
           rotation,
+          [],
         ),
       ),
     );
@@ -312,6 +318,7 @@ describe('complete outfit suggestions', () => {
         ),
         prompt.aliases,
         rotation,
+        [],
       ),
     );
     expect(items.map((item) => item.garmentId)).toEqual([
@@ -345,5 +352,40 @@ describe('complete outfit suggestions', () => {
       expect(slotNamed(choices, slot)?.turnedDownOnly).toBeFalse();
       expect(slotNamed(choices, slot)?.required).toBeFalse();
     }
+  });
+});
+
+describe('garments the wearer kept', () => {
+  it('marks the kept garment, not Rota’s choices, as the wearer’s', async () => {
+    const rotation = input([tee, linen, shorts], []);
+    const pinned = [{ garmentId: linen.id, slot: 'top' as const }];
+    const prompt = buildProposalPrompt({
+      today: rotation.today,
+      weather: warm,
+      yesterday: undefined,
+      upcoming: [],
+      forecastStale: false,
+      occasion: null,
+      styleNote: '',
+      continuations: [],
+      slotChoices: choicesWithPins(rotation, [], pinned),
+      recent: [],
+      taste: new Map(),
+      imageFor: () => undefined,
+    });
+    const items = await Effect.runPromise(
+      answerToItems(
+        answer({ bottom: 'B1', top: 'T1' }),
+        prompt.aliases,
+        rotation,
+        pinned,
+      ),
+    );
+    expect(items.map((item) => [item.garmentId, item.pinned] as const)).toEqual(
+      [
+        ['shorts', false],
+        ['linen', true],
+      ],
+    );
   });
 });

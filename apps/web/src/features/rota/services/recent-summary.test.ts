@@ -50,16 +50,19 @@ const worn = (date: string, garmentId: string, slot: Slot): WearEntry => ({
 const suggested = (
   date: string,
   createdAt: string,
-  items: ReadonlyArray<readonly [string, Slot]>,
+  items: ReadonlyArray<
+    readonly [garmentId: string, slot: Slot, keptByWearer?: true]
+  >,
 ): Proposal => ({
   id: '00000000-0000-4000-8000-000000000001',
   forDate: localDate(date),
   status: 'superseded',
   payload: {
-    items: items.map(([garmentId, slot]) => ({
+    items: items.map(([garmentId, slot, keptByWearer]) => ({
       garmentId,
       slot,
       continued: false,
+      pinned: keptByWearer === true,
       dayOfBudget: 1,
       budget: 2,
       reason: '',
@@ -165,4 +168,40 @@ it('reads taste and Rota’s suggestions only from recorded days when today’s 
     suggestedDays: 1,
     takenDays: 0,
   });
+});
+
+it('recognizes a suggested shirt worn under a jumper', () => {
+  const day = '2026-09-06';
+  const recent = recentSummary(
+    [
+      worn(day, 'shirt', 'under'),
+      worn(day, 'jumper', 'top'),
+      worn(day, 'jeans', 'bottom'),
+    ],
+    [
+      suggested(day, `${day}T04:00:00Z`, [
+        ['shirt', 'top'],
+        ['jeans', 'bottom'],
+      ]),
+    ],
+    ['shirt', 'jumper', 'jeans'].map(garment),
+    localDate('2026-09-07'),
+  );
+  expect(recent[0]?.passedOver).toEqual([]);
+});
+
+it('doesn’t list a garment the wearer kept, then changed, as passed over', () => {
+  const day = '2026-09-06';
+  const recent = recentSummary(
+    [worn(day, 'tee', 'top'), worn(day, 'jeans', 'bottom')],
+    [
+      suggested(day, `${day}T04:00:00Z`, [
+        ['shirt', 'top', true],
+        ['jeans', 'bottom'],
+      ]),
+    ],
+    ['shirt', 'tee', 'jeans'].map(garment),
+    localDate('2026-09-07'),
+  );
+  expect(recent[0]?.passedOver).toEqual([]);
 });

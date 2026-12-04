@@ -198,14 +198,14 @@ describe('a dress in place of a top and a bottom', () => {
       'With a dress, leave the top and bottom null',
     );
     const items = await Effect.runPromise(
-      answerToItems(answer({ dress: 'D1' }), prompt.aliases, input),
+      answerToItems(answer({ dress: 'D1' }), prompt.aliases, input, []),
     );
     expect(items.map((item) => [item.slot, item.garmentId])).toEqual([
       ['dress', 'dress'],
     ]);
     const half = await Effect.runPromise(
       Effect.result(
-        answerToItems(answer({ top: 'T1' }), prompt.aliases, input),
+        answerToItems(answer({ top: 'T1' }), prompt.aliases, input, []),
       ),
     );
     expect(half._tag).toBe('Failure');

@@ -102,7 +102,7 @@ export const slotChoicesFor = (
 
 /**
  * The last two weeks of the log as named outfits, oldest first. A day with a
- * proposal also says which suggested pieces the wearer did not wear, from the
+ * proposal also says which pieces Rota chose and the wearer did not wear, from the
  * day's last proposal, the one they saw before getting dressed.
  */
 export const recentSummary = (
@@ -128,6 +128,7 @@ export const recentSummary = (
     .sort((left, right) => (left < right ? -1 : 1))
     .map((date) => {
       const outfit = outfitOn(recent, date);
+      const wornIds = new Set(Object.values(outfit));
       const proposal = lastProposal.get(date);
       return {
         date,
@@ -139,7 +140,7 @@ export const recentSummary = (
           proposal === undefined
             ? null
             : proposal.payload.items
-                .filter((item) => outfit[item.slot] !== item.garmentId)
+                .filter((item) => !(item.pinned || wornIds.has(item.garmentId)))
                 .map((item) => ({
                   slot: item.slot,
                   name: nameOf(item.garmentId),
@@ -189,15 +190,17 @@ type Pick = {
   readonly alias: string;
   readonly aliased: AliasedGarment;
   readonly reason: string;
+  readonly pinned: boolean;
 };
 
 const itemFor = (
-  { slot, alias, aliased, reason }: Pick,
+  { slot, alias, aliased, reason, pinned }: Pick,
   input: RotationInput,
 ): ProposalItem => ({
   garmentId: aliased.garment.id,
   slot,
   continued: aliased.continuation !== undefined,
+  pinned,
   dayOfBudget:
     aliased.continuation?.dayOfBudget ??
     garmentCare(aliased.garment, input.log, input.today, input.settings)
@@ -207,14 +210,16 @@ const itemFor = (
 });
 
 /**
- * Resolves the model's aliases to garments, one per slot in worn order. An
- * alias the prompt never offered, a garment named twice, or an outfit without
- * a top and a bottom or a dress all make the answer unusable.
+ * Resolves the model's aliases to garments, one per slot in worn order, and
+ * marks the garments the wearer kept. An alias the prompt never offered, a
+ * garment named twice, or an outfit without a top and a bottom or a dress all
+ * make the answer unusable.
  */
 export const answerToItems = (
   answer: ProposalAnswer,
   aliases: ReadonlyMap<string, AliasedGarment>,
   input: RotationInput,
+  pinned: ReadonlyArray<OutfitEntry>,
 ): Effect.Effect<ReadonlyArray<ProposalItem>, ProposalAnswerError> => {
   const reasons = new Map(
     answer.reasons.map((entry) => [entry.alias, entry.reason] as const),
@@ -237,7 +242,16 @@ export const answerToItems = (
       used.add(aliased.garment.id);
       return Result.succeed(
         itemFor(
-          { slot, alias, aliased, reason: reasons.get(alias) ?? '' },
+          {
+            slot,
+            alias,
+            aliased,
+            reason: reasons.get(alias) ?? '',
+            pinned: pinned.some(
+              (pin) =>
+                pin.slot === slot && pin.garmentId === aliased.garment.id,
+            ),
+          },
           input,
         ),
       );
