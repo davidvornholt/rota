@@ -308,23 +308,23 @@ describe('daily variety and laundry', () => {
       candidatesFor({ ...input, garments: [top] }, 'top', new Set()),
     ).toEqual([]);
   });
-  it('keeps everything worn above the waist yesterday out of every upper-body slot', () => {
-    const tee = garment('tee', ['under', 'top']);
-    const oxford = garment('oxford', ['top', 'over']);
-    const fresh = garment('fresh', ['under', 'top', 'over']);
+  it('keeps yesterday’s outer layer out of every upper-body slot, but not the shirt under it', () => {
+    const shirt = garment('shirt', ['under', 'top']);
+    const jumper = garment('jumper', ['top', 'over']);
+    const cardigan = garment('cardigan', ['under', 'top', 'over']);
     const log = [
-      worn('2026-09-03', 'tee', 'top'),
-      worn('2026-09-03', 'oxford', 'over'),
+      worn('2026-09-03', 'shirt', 'top'),
+      worn('2026-09-03', 'jumper', 'over'),
     ];
-    for (const slot of ['under', 'top', 'over'] as const) {
-      expect(
-        candidatesFor(
-          { ...input, garments: [tee, oxford, fresh], log },
-          slot,
-          new Set(),
-        ).map((item) => item.garment.id),
-      ).toEqual(['fresh']);
-    }
+    const offered = (slot: Slot) =>
+      candidatesFor(
+        { ...input, garments: [shirt, jumper, cardigan], log },
+        slot,
+        new Set(),
+      ).map((item) => item.garment.id);
+    expect(offered('under')).toEqual(['cardigan', 'shirt']);
+    expect(offered('top')).toEqual(['cardigan', 'shirt']);
+    expect(offered('over')).toEqual(['cardigan']);
   });
   it('reuses a top on separate days and only a wash resets its allowance', () => {
     const log = [

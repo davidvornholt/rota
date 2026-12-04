@@ -42,6 +42,15 @@ export const upperBodySlots: ReadonlySet<Slot> = new Set([
   'over',
 ]);
 
+/** Upper-body slots from the outside in. */
+const outsideIn: ReadonlyArray<Slot> = ['over', 'dress', 'top', 'under'];
+
+/** The slot of an outfit's outermost upper-body piece, the one others see. */
+export const outermostSlot = (slots: Iterable<Slot>): Slot | undefined => {
+  const filled = new Set(slots);
+  return outsideIn.find((slot) => filled.has(slot));
+};
+
 /** The visible torso layer, where the clean-top rule applies: a top, or a dress in its place. */
 export const torsoSlots: ReadonlySet<Slot> = new Set(['top', 'dress']);
 

@@ -9,6 +9,7 @@ import { availableToWear, garmentCare } from '#/shared/data/garment-care.ts';
 import {
   effectiveWearBudget,
   hasWearBudget,
+  outermostSlot,
   type Slot,
   slotOrder,
   torsoSlots,
@@ -35,6 +36,18 @@ export const outfitOn = (
     }
   }
   return outfit;
+};
+
+/** The outermost upper-body piece worn on a day, the one others saw. */
+export const outermostOn = (
+  log: ReadonlyArray<WearEntry>,
+  date: LocalDate,
+): string | undefined => {
+  const outfit = outfitOn(log, date);
+  const outer = outermostSlot(
+    slotOrder.filter((slot) => outfit[slot] !== undefined),
+  );
+  return outer === undefined ? undefined : outfit[outer];
 };
 
 const distinctDaysBefore = (
@@ -215,13 +228,12 @@ export const candidatesFor = (
       },
     ];
   });
-  // Daily upper-body variety is a hard suggestion constraint; explicit manual picks may override it.
-  const yesterday = outfitOn(input.log, addDays(input.today, -1));
-  const wornAboveWaist = new Set(
-    [...upperBodySlots].flatMap((upper) => yesterday[upper] ?? []),
-  );
+  // Others see the outermost upper-body piece, so yesterday's is not offered
+  // in any upper-body slot today. A piece worn under it may come back, such as
+  // yesterday's shirt under another jumper. Manual picks may override this.
+  const yesterdaysOuter = outermostOn(input.log, addDays(input.today, -1));
   const varied = upperBodySlots.has(slot)
-    ? all.filter((candidate) => !wornAboveWaist.has(candidate.garment.id))
+    ? all.filter((candidate) => candidate.garment.id !== yesterdaysOuter)
     : all;
   const rested = varied.filter((candidate) => !candidate.inCooldown);
   // Keep partly worn bottoms, and partly worn tops and dresses between

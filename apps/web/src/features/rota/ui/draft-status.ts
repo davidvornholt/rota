@@ -6,14 +6,22 @@ import {
 } from '#/shared/data/garment-types.ts';
 import type { GarmentView } from '#/shared/data/garment-view.ts';
 import type { OutfitEntry } from '#/shared/data/wear-log-repository.ts';
+import type { PlanningView } from '../schemas/planning-view.ts';
 import type { PlanningController } from './use-planning.ts';
 
 export const completeOutfit = (entries: ReadonlyArray<OutfitEntry>): boolean =>
   isCompleteOutfit(entries.map((entry) => entry.slot));
-const concernFor = (
+/** What to point out about one piece of a draft outfit. */
+export const concernFor = (
   slot: OutfitEntry['slot'],
-  garment: GarmentView,
-  cleanTop: boolean,
+  garment: Pick<
+    GarmentView,
+    'id' | 'name' | 'category' | 'wearsSinceWash' | 'effectiveBudget'
+  >,
+  {
+    cleanTop,
+    yesterdaysOuter,
+  }: Pick<PlanningView, 'cleanTop' | 'yesterdaysOuter'>,
 ): ReadonlyArray<string> => {
   if (
     hasWearBudget(garment) &&
@@ -24,7 +32,9 @@ const concernFor = (
   if (torsoSlots.has(slot) && cleanTop && garment.wearsSinceWash > 0) {
     return [`${garment.name} has been worn since washing.`];
   }
-  if (upperBodySlots.has(slot) && garment.daysSinceWorn === 1) {
+  // Matches Rota's own rule: yesterday's outer layer, the one others saw, is
+  // not worn again above the waist today, but a shirt worn under it may be.
+  if (upperBodySlots.has(slot) && garment.id === yesterdaysOuter) {
     return [`${garment.name} was worn yesterday.`];
   }
   return [];
@@ -71,9 +81,7 @@ export const draftStatus = ({
   const unavailable = unavailableMessage !== null;
   const concerns = unavailable
     ? []
-    : selected.flatMap(({ slot, garment }) =>
-        concernFor(slot, garment, view.cleanTop),
-      );
+    : selected.flatMap(({ slot, garment }) => concernFor(slot, garment, view));
   let suggestLabel = 'Suggest another';
   if (pinned.length > 0) {
     suggestLabel = 'Suggest around kept pieces';
