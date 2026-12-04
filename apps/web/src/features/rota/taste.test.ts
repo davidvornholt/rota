@@ -159,3 +159,22 @@ it('reads a newer garment over the days since it was added, in the wardrobe’s 
   expect(taste.get('new')?.windowDays).toBe(5);
   expect(taste.get('added today')?.windowDays).toBe(0);
 });
+
+it('starts a garment’s window at its first recorded wear when that came before it was added', () => {
+  const taste = tasteFrom({
+    today,
+    timeZone: 'Europe/Berlin',
+    log: [
+      worn('2026-12-01', 'backfilled', 'top'),
+      worn('2026-12-03', 'backfilled', 'top'),
+    ],
+    proposals: [],
+    garments: [garment('backfilled', '2026-12-03T12:00:00Z')],
+  });
+  expect(taste.get('backfilled')).toEqual({
+    wornDays: 2,
+    windowDays: 3,
+    suggestedDays: 0,
+    takenDays: 0,
+  });
+});
