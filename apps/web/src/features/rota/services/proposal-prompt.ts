@@ -1,4 +1,3 @@
-import { colorName } from '#/shared/data/color-name.ts';
 /**
  * The morning question, written out for Claude. The engine has already decided
  * what may continue and which garments are worth considering; this turns that
@@ -7,6 +6,7 @@ import { colorName } from '#/shared/data/color-name.ts';
  */
 
 import type { ImagePart, PromptPart } from '#/shared/ai/claude-request.ts';
+import { colorName, colorTone } from '#/shared/data/color-name.ts';
 import type { Garment } from '#/shared/data/garment.ts';
 import {
   hasWearBudget,
@@ -21,6 +21,7 @@ import {
 } from '#/shared/time/local-date.ts';
 import { weatherSentence } from '#/shared/weather/weather-words.ts';
 import type { Candidate, Continuation } from '../rotation.ts';
+import { type Taste, tasteWindowDays } from '../taste.ts';
 
 export type SlotChoices = {
   readonly slot: Slot;
@@ -30,13 +31,17 @@ export type SlotChoices = {
   readonly turnedDownOnly: boolean;
 };
 
+type Piece = {
+  readonly slot: Slot;
+  readonly name: string;
+};
+
 export type RecentDay = {
   readonly date: LocalDate;
   /** What was worn, in worn order. */
-  readonly pieces: ReadonlyArray<{
-    readonly slot: Slot;
-    readonly name: string;
-  }>;
+  readonly pieces: ReadonlyArray<Piece>;
+  /** What the day's proposal suggested and the wearer did not wear; empty when they wore it all, null without a proposal. */
+  readonly passedOver: ReadonlyArray<Piece> | null;
 };
 
 export type PromptInput = {
@@ -50,6 +55,8 @@ export type PromptInput = {
   readonly continuations: ReadonlyArray<Continuation>;
   readonly slotChoices: ReadonlyArray<SlotChoices>;
   readonly recent: ReadonlyArray<RecentDay>;
+  /** How often each garment was worn and taken when suggested, by garment id. */
+  readonly taste: ReadonlyMap<string, Taste>;
   /** The picture to show for a garment, when it has one. */
   readonly imageFor: (garment: Garment) => ImagePart | undefined;
 };
@@ -70,9 +77,10 @@ export const proposalSystemPrompt = [
   'Garments are rated for warmth (1 light, 2 medium, 3 heavy) and formality (1 casual; 2 smart, which covers smart casual and business casual; 3 formal, for dressy occasions).',
   'Weigh these in order.',
   "1. The weather and the wearer's notes. The forecast covers 05:00–20:00 local time. The day's occasion note comes before the standing style note. When neither says how dressy to be, dress casual to smart, and keep formal garments, such as a blazer, for an occasion that calls for them.",
-  '2. Colours that go together. Do not pair a top or layer with a bottom of the same or a similar colour, such as an olive jumper with olive chinos; choose the rest to contrast with or complement a continuing garment.',
-  '3. Wearing clothes up to their allowance before washing. Keep a continuing garment rather than replace it for variety. Otherwise prefer a partly worn garment with wears left to a freshly washed one, and among bottoms the one worn most recently.',
-  '4. Variety. Avoid repeating the colours, style or combination of recent days, even with different garments. A continuing or partly worn garment is not a repeat; vary what goes with it.',
+  '2. Colours that go together. Contrast the bottom with the outermost piece above it in lightness: a light or mid-tone piece with a dark bottom, a mid-tone or dark piece with a light bottom. Two dark pieces work only when both are earth tones, such as dark brown with olive; dark brown, dark olive or black with navy, slate or dark blue looks like a failed match. Do not pair a top or layer with a bottom of the same or a similar colour, such as an olive jumper with olive chinos.',
+  "3. The wearer's taste. Each garment says how often the wearer wore it lately and, when Rota suggested it, how often they wore it then; recent days show what they wore instead of a suggestion. Lean towards the garments and pairings they choose. A garment they often pass over is not ruled out: suggest it now and then, with pieces they like.",
+  '4. Wearing clothes up to their allowance before washing. Keep a continuing garment rather than replace it for variety. Otherwise prefer a partly worn garment with wears left to a freshly washed one, and among bottoms the one worn most recently.',
+  "5. Variety. Do not repeat an outfit from the last week, and vary which of the wearer's favourites you choose. A continuing or partly worn garment is not a repeat.",
   'An outfit is a top and a bottom, or a dress in their place. With a dress, leave the top and bottom null unless it is worn over a top or with leggings; a continuing bottom may be left out then.',
   "Include suitable shoes and a bag when offered. Add an underlayer, overlayer, hat or scarf only when the weather, outfit or note calls for one, such as a beanie and scarf in the cold, and count the whole outfit's warmth. Shoes, bags, hats and scarves may repeat freely.",
   "Write for the wearer in plain, specific, second-person English, without exclamation marks, emoji or sales tone. When you replace a continuing garment, say why in the new garment's reason.",
@@ -101,10 +109,39 @@ const wearWords = (worn: number, budget: number): string => {
   return `worn ${worn} of ${budget} times since washing, ${left} wear${left === 1 ? '' : 's'} left`;
 };
 
-const describeRecentDay = (day: RecentDay): string =>
-  `${formatWeekday(day.date, 'short')} ${formatDayMonth(day.date)}: ${day.pieces
+const describePieces = (pieces: ReadonlyArray<Piece>): string =>
+  pieces
     .map((piece) => `${slotLabel[piece.slot].toLowerCase()} ${piece.name}`)
-    .join(', ')}`;
+    .join(', ');
+
+const suggestionWords = (passedOver: RecentDay['passedOver']): string => {
+  if (passedOver === null) {
+    return '';
+  }
+  return passedOver.length === 0
+    ? '; as Rota suggested'
+    : `; Rota had suggested ${describePieces(passedOver)}`;
+};
+
+const describeRecentDay = (day: RecentDay): string =>
+  `${formatWeekday(day.date, 'short')} ${formatDayMonth(day.date)}: ${describePieces(day.pieces)}${suggestionWords(day.passedOver)}`;
+
+const plural = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? '' : 's'}`;
+
+/** How often the wearer chose the garment lately, so the model can follow their taste. */
+const tasteWords = (taste: Taste | undefined): string => {
+  if (taste === undefined || taste.windowDays === 0) {
+    return 'new to the wardrobe';
+  }
+  const worn =
+    taste.windowDays < tasteWindowDays
+      ? `worn on ${taste.wornDays} of the ${plural(taste.windowDays, 'day')} since it was added`
+      : `worn on ${taste.wornDays} of the last ${plural(taste.windowDays, 'day')}`;
+  return taste.suggestedDays === 0
+    ? worn
+    : `${worn}; suggested by Rota on ${plural(taste.suggestedDays, 'day')}, worn on ${taste.takenDays} of them`;
+};
 
 const describeGarment = (garment: Garment): string =>
   [
@@ -114,7 +151,7 @@ const describeGarment = (garment: Garment): string =>
     `formality ${garment.formality}/3`,
     garment.colors.length === 0
       ? undefined
-      : `colours ${garment.colors.map((color) => `${colorName(color.hex)} ${color.hex}`).join(', ')}`,
+      : `colours ${garment.colors.map((color) => `${colorName(color.hex)} ${color.hex} (${colorTone(color.hex)})`).join(', ')}`,
     garment.material === '' ? undefined : garment.material,
     garment.pattern === '' ? undefined : garment.pattern,
     garment.rainOk ? undefined : 'not for rain',
@@ -211,7 +248,7 @@ export const buildProposalPrompt = (input: PromptInput): BuiltPrompt => {
         continuation,
       });
       say(
-        `${alias} (${slotLabel[continuation.slot].toLowerCase()}) — ${continuation.garment.name}: ${describeGarment(continuation.garment)}; ${wearWords(continuation.dayOfBudget - 1, continuation.budget)}.`,
+        `${alias} (${slotLabel[continuation.slot].toLowerCase()}) — ${continuation.garment.name}: ${describeGarment(continuation.garment)}; ${tasteWords(input.taste.get(continuation.garment.id))}; ${wearWords(continuation.dayOfBudget - 1, continuation.budget)}.`,
       );
       show(alias, continuation.garment);
     });
@@ -233,7 +270,7 @@ export const buildProposalPrompt = (input: PromptInput): BuiltPrompt => {
         continuation: undefined,
       });
       say(
-        `${alias} (${label}) — ${candidate.garment.name}: ${describeGarment(candidate.garment)}; ${restWords(candidate.daysSinceWorn)}${hasWearBudget(candidate.garment) ? `; ${wearWords(candidate.wearsSinceWash, candidate.budget)}` : ''}${candidate.inCooldown ? '; worn recently, only if nothing else works' : ''}.`,
+        `${alias} (${label}) — ${candidate.garment.name}: ${describeGarment(candidate.garment)}; ${restWords(candidate.daysSinceWorn)}; ${tasteWords(input.taste.get(candidate.garment.id))}${hasWearBudget(candidate.garment) ? `; ${wearWords(candidate.wearsSinceWash, candidate.budget)}` : ''}${candidate.inCooldown ? '; worn recently, only if nothing else works' : ''}.`,
       );
       show(alias, candidate.garment);
     });

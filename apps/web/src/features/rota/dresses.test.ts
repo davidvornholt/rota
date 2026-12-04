@@ -119,6 +119,7 @@ const promptFor = (
     continuations: continuing,
     slotChoices: choices,
     recent: [],
+    taste: new Map(),
     imageFor: () => undefined,
   });
 

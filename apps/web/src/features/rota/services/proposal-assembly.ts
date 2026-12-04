@@ -13,7 +13,10 @@ import {
   separateSlots,
   slotOrder,
 } from '#/shared/data/garment-types.ts';
-import type { ProposalItem } from '#/shared/data/proposal-repository.ts';
+import type {
+  Proposal,
+  ProposalItem,
+} from '#/shared/data/proposal-repository.ts';
 import type {
   OutfitEntry,
   WearEntry,
@@ -96,29 +99,50 @@ export const slotChoicesFor = (
   });
 };
 
-/** The last two weeks of the log as named outfits, oldest first. */
+/**
+ * The last two weeks of the log as named outfits, oldest first. A day with a
+ * proposal also says which suggested pieces the wearer did not wear, from the
+ * day's last proposal, the one they saw before getting dressed.
+ */
 export const recentSummary = (
   log: ReadonlyArray<WearEntry>,
+  proposals: ReadonlyArray<Proposal>,
   garments: ReadonlyArray<Garment>,
   today: LocalDate,
 ): ReadonlyArray<RecentDay> => {
   const names = new Map(garments.map((garment) => [garment.id, garment.name]));
+  const nameOf = (id: string) => names.get(id) ?? 'unknown garment';
   const from = addDays(today, -recentDays);
   const recent = log.filter(
     (entry) => entry.wornOn >= from && entry.wornOn < today,
+  );
+  const lastProposal = new Map(
+    [...proposals]
+      .sort(
+        (left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
+      )
+      .map((proposal) => [proposal.forDate, proposal] as const),
   );
   return [...new Set(recent.map((entry) => entry.wornOn))]
     .sort((left, right) => (left < right ? -1 : 1))
     .map((date) => {
       const outfit = outfitOn(recent, date);
+      const proposal = lastProposal.get(date);
       return {
         date,
         pieces: slotOrder.flatMap((slot) => {
           const id = outfit[slot];
-          return id === undefined
-            ? []
-            : [{ slot, name: names.get(id) ?? 'unknown garment' }];
+          return id === undefined ? [] : [{ slot, name: nameOf(id) }];
         }),
+        passedOver:
+          proposal === undefined
+            ? null
+            : proposal.payload.items
+                .filter((item) => outfit[item.slot] !== item.garmentId)
+                .map((item) => ({
+                  slot: item.slot,
+                  name: nameOf(item.garmentId),
+                })),
       };
     });
 };

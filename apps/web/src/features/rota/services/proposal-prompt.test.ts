@@ -93,6 +93,7 @@ it('says how many wears each garment has left, so a last wear does not read as t
     continuations: continuing,
     slotChoices: slotChoicesFor(rotation, continuing, []),
     recent: [],
+    taste: new Map(),
     imageFor: () => undefined,
   }).parts.flatMap((part) => ('text' in part ? [part.text] : []));
   const line = (name: string) =>
@@ -130,6 +131,7 @@ it("passes the wearer's style note to every proposal and leaves it out when empt
       continuations: [],
       slotChoices: slotChoicesFor(rotation, [], []),
       recent: [],
+      taste: new Map(),
       imageFor: () => undefined,
     }).parts.flatMap((part) => ('text' in part ? [part.text] : []));
   expect(textFor('Smart casual most days.')).toContain(
@@ -139,5 +141,62 @@ it("passes the wearer's style note to every proposal and leaves it out when empt
   // A note that says how dressy to be replaces the ordinary-day default.
   expect(proposalSystemPrompt).toContain(
     'When neither says how dressy to be, dress casual to smart',
+  );
+});
+
+it('gives each colour its tone and each garment how often the wearer chose it, so pairings follow their taste', () => {
+  const jumper = {
+    ...garment('jumper', ['top']),
+    colors: [{ hex: '#3B2A22' }],
+  };
+  const shirt = {
+    ...garment('shirt', ['top']),
+    colors: [{ hex: '#708CA6' }, { hex: '#E5E6E6' }],
+  };
+  const polo = garment('polo', ['top']);
+  const rotation: RotationInput = {
+    cleanTop: false,
+    today: localDate('2026-12-04'),
+    log: [],
+    garments: [garment('chinos', ['bottom']), jumper, shirt, polo],
+    settings: { laundryDays: 4, cooldownDays: 3, categoryBudgets: {} },
+    excluded: new Set(),
+  };
+  const lines = buildProposalPrompt({
+    today: rotation.today,
+    weather: mild,
+    yesterday: undefined,
+    upcoming: [],
+    forecastStale: false,
+    occasion: null,
+    styleNote: '',
+    continuations: [],
+    slotChoices: slotChoicesFor(rotation, [], []),
+    recent: [],
+    taste: new Map([
+      [
+        'jumper',
+        { wornDays: 2, windowDays: 90, suggestedDays: 4, takenDays: 1 },
+      ],
+      ['shirt', { wornDays: 1, windowDays: 5, suggestedDays: 0, takenDays: 0 }],
+    ]),
+    imageFor: () => undefined,
+  }).parts.flatMap((part) => ('text' in part ? [part.text] : []));
+  const line = (name: string) =>
+    lines.find((text) => text.includes(`— ${name}: `));
+  expect(line('jumper')).toContain('colours Dark brown #3B2A22 (dark)');
+  expect(line('jumper')).toContain(
+    'worn on 2 of the last 90 days; suggested by Rota on 4 days, worn on 1 of them',
+  );
+  expect(line('shirt')).toContain(
+    'colours Steel blue #708CA6 (mid-tone), Off-white #E5E6E6 (light)',
+  );
+  expect(line('shirt')).toContain('worn on 1 of the 5 days since it was added');
+  expect(line('polo')).toContain('new to the wardrobe');
+  expect(proposalSystemPrompt).toContain(
+    'dark brown, dark olive or black with navy, slate or dark blue looks like a failed match',
+  );
+  expect(proposalSystemPrompt).toContain(
+    'A garment they often pass over is not ruled out',
   );
 });

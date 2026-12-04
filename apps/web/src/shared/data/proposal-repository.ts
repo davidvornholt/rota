@@ -157,6 +157,15 @@ export class ProposalRepository extends Context.Service<ProposalRepository>()(
           where owner_id = ${owner.id} and id = ${id}
         `.pipe(Effect.asVoid, Effect.mapError(writeProposal));
 
+      /** The proposals for the days from `from` to `to`, oldest day first and each day's newest last. */
+      const listBetween = (from: LocalDate, to: LocalDate) =>
+        sql`
+          select id, for_date, status, payload, reason, model, created_at, decided_at
+          from proposal
+          where owner_id = ${owner.id} and for_date between ${from} and ${to}
+          order by for_date, created_at
+        `.pipe(Effect.flatMap(decodeProposals), Effect.mapError(readProposal));
+
       /** Every proposal ever made, newest first; the statistics read this once. */
       const history = () =>
         sql`
@@ -198,6 +207,7 @@ export class ProposalRepository extends Context.Service<ProposalRepository>()(
         byId,
         insert,
         setStatus,
+        listBetween,
         history,
         scheduledFailures,
         saveScheduledFailures,
