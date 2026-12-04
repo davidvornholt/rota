@@ -24,6 +24,7 @@ import {
 import type { OutfitEntry } from '#/shared/data/wear-log-repository.ts';
 import { WearLogRepository } from '#/shared/data/wear-log-repository.ts';
 import { MediaStore } from '#/shared/media/media-store.ts';
+import { addDays } from '#/shared/time/local-date.ts';
 import type { WardrobeClock } from '#/shared/time/wardrobe-clock.ts';
 import {
   ProposalAnswerError,
@@ -35,12 +36,13 @@ import {
   ProposalAnswerSchema,
   proposalAnswerJsonSchema,
 } from '../schemas/proposal-answer.ts';
+import { tasteWindowDays } from '../taste.ts';
 import { ForecastService, type ForecastWindow } from './forecast-service.ts';
 import { projectedLog, validateEntries } from './planning-rules.ts';
 import {
   answerToItems,
+  choiceContext,
   choicesWithPins,
-  recentSummary,
 } from './proposal-assembly.ts';
 import { proposalImages } from './proposal-images.ts';
 import { makeProposalOperations } from './proposal-operations.ts';
@@ -175,6 +177,36 @@ const persistProposal = (
       ),
   );
 
+/** Everything the proposal reads before choosing, including the past proposals its taste comes from. */
+const readContext = (
+  {
+    outfits,
+    garments,
+    wearLog,
+    proposals,
+    notes,
+  }: Pick<
+    GenerateDeps,
+    'outfits' | 'garments' | 'wearLog' | 'proposals' | 'notes'
+  >,
+  clock: WardrobeClock,
+) =>
+  proposalStage(
+    'context',
+    Effect.all([
+      garments.list(),
+      wearLog.history(),
+      notes.read(clock.today),
+      outfits.plan(clock.today),
+      outfits.plan(clock.actualToday),
+      outfits.list(),
+      proposals.listBetween(
+        addDays(clock.today, -tasteWindowDays),
+        addDays(clock.today, -1),
+      ),
+    ]),
+  );
+
 /** Asks Claude for the day, given a forecast window and what to leave out. */
 const generateProposal = (
   {
@@ -192,17 +224,10 @@ const generateProposal = (
   options: GenerateOptions,
 ) =>
   Effect.gen(function* () {
-    const [all, history, occasion, plan, todayPlan, saved] =
-      yield* proposalStage(
-        'context',
-        Effect.all([
-          garments.list(),
-          wearLog.history(),
-          notes.read(clock.today),
-          outfits.plan(clock.today),
-          outfits.plan(clock.actualToday),
-          outfits.list(),
-        ]),
+    const [all, history, occasion, plan, todayPlan, saved, past] =
+      yield* readContext(
+        { outfits, garments, wearLog, proposals, notes },
+        clock,
       );
     yield* validateEntries(options.pinned, all, false);
     const log = projectedLog(history, todayPlan, clock);
@@ -250,6 +275,14 @@ const generateProposal = (
       ),
     );
     const prompt = buildProposalPrompt({
+      ...choiceContext({
+        today: clock.today,
+        timeZone: clock.timeZone,
+        history,
+        log,
+        proposals: past,
+        garments: all,
+      }),
       today: clock.today,
       weather: forecast.today,
       yesterday: forecast.yesterday,
@@ -259,7 +292,6 @@ const generateProposal = (
       styleNote: clock.settings.styleNote,
       continuations: continuing,
       slotChoices,
-      recent: recentSummary(log, all, clock.today),
       imageFor: (garment) => images.get(garment.id),
     });
     const answer = yield* proposalStage(

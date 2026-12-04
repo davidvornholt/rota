@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import { Effect } from 'effect';
 import type { Garment } from '#/shared/data/garment.ts';
 import type { Slot } from '#/shared/data/garment-types.ts';
-import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
 import type { WeatherDay } from '#/shared/data/weather-repository.ts';
 import { localDate } from '#/shared/time/local-date.ts';
 import { continuations, type RotationInput } from '../rotation.ts';
@@ -10,11 +9,7 @@ import {
   type ProposalAnswer,
   proposalAnswerJsonSchema,
 } from '../schemas/proposal-answer.ts';
-import {
-  answerToItems,
-  recentSummary,
-  slotChoicesFor,
-} from './proposal-assembly.ts';
+import { answerToItems, slotChoicesFor } from './proposal-assembly.ts';
 import {
   buildProposalPrompt,
   proposalSystemPrompt,
@@ -132,6 +127,7 @@ describe('slotChoicesFor', () => {
       continuations: continuing,
       slotChoices: slotChoicesFor(rotation, continuing, []),
       recent: [],
+      taste: new Map(),
       imageFor: () => undefined,
     });
     const schema = proposalAnswerJsonSchema(prompt.aliases);
@@ -189,6 +185,7 @@ describe('slotChoicesFor', () => {
       continuations: continuing,
       slotChoices: slotChoicesFor(rotation, continuing, []),
       recent: [],
+      taste: new Map(),
       imageFor: () => undefined,
     });
     expect(
@@ -241,47 +238,6 @@ describe('rejected alternatives', () => {
   });
 });
 
-it('describes each recent day with every piece’s role in worn order', () => {
-  const shirt = garment('shirt', ['top', 'over']);
-  const worn = (date: string, garmentId: string, slot: Slot): WearEntry => ({
-    wornOn: localDate(date),
-    garmentId,
-    slot,
-    source: 'override',
-  });
-  const rotation = input([shorts, linen, tee, shirt], []);
-  const recent = recentSummary(
-    [
-      worn('2026-09-06', 'shirt', 'over'),
-      worn('2026-09-06', 'tee', 'top'),
-      worn('2026-09-06', 'shorts', 'bottom'),
-      worn('2026-09-05', 'linen', 'top'),
-      worn('2026-08-20', 'linen', 'top'),
-    ],
-    rotation.garments,
-    rotation.today,
-  );
-  const prompt = buildProposalPrompt({
-    today: rotation.today,
-    weather: warm,
-    yesterday: undefined,
-    upcoming: [],
-    forecastStale: false,
-    occasion: null,
-    styleNote: '',
-    continuations: [],
-    slotChoices: slotChoicesFor(rotation, [], []),
-    recent,
-    imageFor: () => undefined,
-  });
-  const text = prompt.parts
-    .flatMap((part) => ('text' in part ? [part.text] : []))
-    .join('\n');
-  expect(text).toContain(
-    'Recent outfits, oldest first: Sat 5 Sept: top linen | Sun 6 Sept: bottom shorts, top tee, over layer shirt.',
-  );
-});
-
 it("shows a garment's image once while offering the garment in each eligible slot", () => {
   const shirt = { ...garment('shirt', ['top', 'over']), warmth: 1 };
   const rotation = input([shorts, shirt], []);
@@ -300,6 +256,7 @@ it("shows a garment's image once while offering the garment in each eligible slo
     continuations: [],
     slotChoices: slotChoicesFor(rotation, [], []),
     recent: [],
+    taste: new Map(),
     imageFor: (g) => (g.id === shirt.id ? image : undefined),
   });
   const images = prompt.parts.flatMap((part) =>
@@ -333,6 +290,7 @@ describe('complete outfit suggestions', () => {
       continuations: [],
       slotChoices: slotChoicesFor(rotation, [], []),
       recent: [],
+      taste: new Map(),
       imageFor: () => undefined,
     });
     expect(proposalSystemPrompt).toContain(

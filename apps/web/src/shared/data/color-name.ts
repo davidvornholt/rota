@@ -130,3 +130,19 @@ export const colorName = (hex: string): string => {
   }
   return nearest;
 };
+
+export type ColorTone = 'dark' | 'mid-tone' | 'light';
+
+/** OKLab lightness below which a colour reads as dark, such as navy, olive or dark brown. */
+const darkBelow = 0.5;
+/** OKLab lightness from which a colour reads as light, such as off-white, stone or light blue. */
+const lightFrom = 0.76;
+
+/** How light a colour looks, for pairing a garment against another; input is a schema-validated #RRGGBB. */
+export const colorTone = (hex: string): ColorTone => {
+  const [lightness] = oklab(hex);
+  if (lightness < darkBelow) {
+    return 'dark';
+  }
+  return lightness < lightFrom ? 'mid-tone' : 'light';
+};

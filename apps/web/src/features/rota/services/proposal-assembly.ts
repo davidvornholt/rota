@@ -13,7 +13,10 @@ import {
   separateSlots,
   slotOrder,
 } from '#/shared/data/garment-types.ts';
-import type { ProposalItem } from '#/shared/data/proposal-repository.ts';
+import type {
+  Proposal,
+  ProposalItem,
+} from '#/shared/data/proposal-repository.ts';
 import type {
   OutfitEntry,
   WearEntry,
@@ -27,6 +30,7 @@ import {
   type RotationInput,
 } from '../rotation.ts';
 import type { ProposalAnswer } from '../schemas/proposal-answer.ts';
+import { tasteFrom } from '../taste.ts';
 import type {
   AliasedGarment,
   RecentDay,
@@ -96,31 +100,88 @@ export const slotChoicesFor = (
   });
 };
 
-/** The last two weeks of the log as named outfits, oldest first. */
+/**
+ * The last two weeks of the log as named outfits, oldest first. A day with a
+ * proposal also says which suggested pieces the wearer did not wear, from the
+ * day's last proposal, the one they saw before getting dressed.
+ */
 export const recentSummary = (
   log: ReadonlyArray<WearEntry>,
+  proposals: ReadonlyArray<Proposal>,
   garments: ReadonlyArray<Garment>,
   today: LocalDate,
 ): ReadonlyArray<RecentDay> => {
   const names = new Map(garments.map((garment) => [garment.id, garment.name]));
+  const nameOf = (id: string) => names.get(id) ?? 'unknown garment';
   const from = addDays(today, -recentDays);
   const recent = log.filter(
     (entry) => entry.wornOn >= from && entry.wornOn < today,
+  );
+  const lastProposal = new Map(
+    [...proposals]
+      .sort(
+        (left, right) => left.createdAt.getTime() - right.createdAt.getTime(),
+      )
+      .map((proposal) => [proposal.forDate, proposal] as const),
   );
   return [...new Set(recent.map((entry) => entry.wornOn))]
     .sort((left, right) => (left < right ? -1 : 1))
     .map((date) => {
       const outfit = outfitOn(recent, date);
+      const proposal = lastProposal.get(date);
       return {
         date,
         pieces: slotOrder.flatMap((slot) => {
           const id = outfit[slot];
-          return id === undefined
-            ? []
-            : [{ slot, name: names.get(id) ?? 'unknown garment' }];
+          return id === undefined ? [] : [{ slot, name: nameOf(id) }];
         }),
+        passedOver:
+          proposal === undefined
+            ? null
+            : proposal.payload.items
+                .filter((item) => outfit[item.slot] !== item.garmentId)
+                .map((item) => ({
+                  slot: item.slot,
+                  name: nameOf(item.garmentId),
+                })),
       };
     });
+};
+
+export type ChoiceInput = {
+  readonly today: LocalDate;
+  readonly timeZone: string;
+  /** The recorded outfits. */
+  readonly history: ReadonlyArray<WearEntry>;
+  /** The recorded outfits, plus today's plan when tomorrow is planned before today is recorded. */
+  readonly log: ReadonlyArray<WearEntry>;
+  readonly proposals: ReadonlyArray<Proposal>;
+  readonly garments: ReadonlyArray<Garment>;
+};
+
+/**
+ * What the prompt says about the wearer's choices: recent days, and each
+ * garment's taste. Today's plan stands in for today's outfit in the recent
+ * days, so tomorrow doesn't repeat it, but the wearer hasn't chosen it yet:
+ * Rota's suggestions and the taste read only recorded days.
+ */
+export const choiceContext = (input: ChoiceInput) => {
+  const recorded = new Set(input.history.map((entry) => entry.wornOn));
+  return {
+    recent: recentSummary(
+      input.log,
+      input.proposals.filter((proposal) => recorded.has(proposal.forDate)),
+      input.garments,
+      input.today,
+    ),
+    taste: tasteFrom({
+      today: input.today,
+      timeZone: input.timeZone,
+      log: input.history,
+      proposals: input.proposals,
+      garments: input.garments,
+    }),
+  };
 };
 
 type Pick = {
