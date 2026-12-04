@@ -298,7 +298,12 @@ const generateProposal = (
       'model',
       ask(claude, withOutfitContext(prompt, options.pinned, saved)),
     );
-    const items = yield* answerToItems(answer, prompt.aliases, input);
+    const items = yield* answerToItems(
+      answer,
+      prompt.aliases,
+      input,
+      options.pinned,
+    );
     if (
       options.pinned.some(
         (pin) =>

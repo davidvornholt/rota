@@ -134,6 +134,13 @@
       "when": 1795795639879,
       "tag": "0018_style_note",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796421482994,
+      "tag": "0019_proposal_item_pinned",
+      "breakpoints": true
     }
   ]
 }

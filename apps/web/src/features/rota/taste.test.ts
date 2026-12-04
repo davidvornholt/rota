@@ -48,16 +48,19 @@ const worn = (date: string, garmentId: string, slot: Slot): WearEntry => ({
 
 const proposal = (
   date: string,
-  items: ReadonlyArray<readonly [string, Slot, boolean]>,
+  items: ReadonlyArray<
+    readonly [string, Slot, chosenBy: 'rota' | 'yesterday' | 'wearer']
+  >,
 ): Proposal => ({
   id: '00000000-0000-4000-8000-000000000001',
   forDate: localDate(date),
   status: 'superseded',
   payload: {
-    items: items.map(([garmentId, slot, continued]) => ({
+    items: items.map(([garmentId, slot, chosenBy]) => ({
       garmentId,
       slot,
-      continued,
+      continued: chosenBy === 'yesterday',
+      pinned: chosenBy === 'wearer',
       dayOfBudget: 1,
       budget: 2,
       reason: '',
@@ -94,21 +97,21 @@ it('counts the days a garment was worn and, of the days Rota chose it, the days 
     ],
     proposals: [
       proposal('2026-12-01', [
-        ['jumper', 'top', false],
-        ['chinos', 'bottom', false],
+        ['jumper', 'top', 'rota'],
+        ['chinos', 'bottom', 'rota'],
       ]),
       // Asked for another suggestion the same day: still one day suggested.
-      proposal('2026-12-01', [['jumper', 'top', false]]),
+      proposal('2026-12-01', [['jumper', 'top', 'rota']]),
       proposal('2026-12-02', [
-        ['shirt', 'top', false],
-        ['chinos', 'bottom', true],
+        ['shirt', 'top', 'rota'],
+        ['chinos', 'bottom', 'yesterday'],
       ]),
       proposal('2026-12-03', [
-        ['shirt', 'top', false],
-        ['chinos', 'bottom', true],
+        ['shirt', 'top', 'rota'],
+        ['chinos', 'bottom', 'yesterday'],
       ]),
       // No outfit was recorded that day, so it says nothing about taste.
-      proposal('2026-11-30', [['jumper', 'top', false]]),
+      proposal('2026-11-30', [['jumper', 'top', 'rota']]),
     ],
     garments: [
       garment('favourite', longAgo),
@@ -196,4 +199,24 @@ it('reads a whole window for a garment added lately whose recorded wear goes bac
     suggestedDays: 0,
     takenDays: 0,
   });
+});
+
+it('doesn’t count a garment the wearer kept before asking as Rota’s choice', () => {
+  const taste = tasteFrom({
+    today,
+    timeZone: 'Europe/Berlin',
+    log: [
+      worn('2026-12-02', 'kept shirt', 'top'),
+      worn('2026-12-02', 'shorts', 'bottom'),
+    ],
+    proposals: [
+      proposal('2026-12-02', [
+        ['kept shirt', 'top', 'wearer'],
+        ['shorts', 'bottom', 'rota'],
+      ]),
+    ],
+    garments: [garment('kept shirt', longAgo), garment('shorts', longAgo)],
+  });
+  expect(taste.get('kept shirt')?.suggestedDays).toBe(0);
+  expect(taste.get('shorts')).toMatchObject({ suggestedDays: 1, takenDays: 1 });
 });

@@ -25,7 +25,7 @@ export type Taste = {
   readonly windowDays: number;
   /**
    * Days with a recorded outfit on which Rota chose the garment itself, not
-   * as yesterday's garment continuing.
+   * as yesterday's garment continuing or as a garment the wearer kept.
    */
   readonly suggestedDays: number;
   /** Of those days, the ones on which the wearer wore it. */
@@ -72,7 +72,7 @@ export const tasteFrom = (input: TasteInput): ReadonlyMap<string, Taste> => {
     (proposal) => proposal.forDate,
     (proposal) =>
       proposal.payload.items
-        .filter((item) => !item.continued)
+        .filter((item) => !(item.continued || item.pinned))
         .map((item) => item.garmentId),
   );
   const daysWith = (

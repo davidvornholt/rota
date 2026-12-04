@@ -60,6 +60,7 @@ const suggested = (
       garmentId,
       slot,
       continued: false,
+      pinned: false,
       dayOfBudget: 1,
       budget: 2,
       reason: '',
@@ -165,4 +166,24 @@ it('reads taste and Rota’s suggestions only from recorded days when today’s 
     suggestedDays: 1,
     takenDays: 0,
   });
+});
+
+it('recognizes a suggested shirt worn under a jumper', () => {
+  const day = '2026-09-06';
+  const recent = recentSummary(
+    [
+      worn(day, 'shirt', 'under'),
+      worn(day, 'jumper', 'top'),
+      worn(day, 'jeans', 'bottom'),
+    ],
+    [
+      suggested(day, `${day}T04:00:00Z`, [
+        ['shirt', 'top'],
+        ['jeans', 'bottom'],
+      ]),
+    ],
+    ['shirt', 'jumper', 'jeans'].map(garment),
+    localDate('2026-09-07'),
+  );
+  expect(recent[0]?.passedOver).toEqual([]);
 });
