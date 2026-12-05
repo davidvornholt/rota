@@ -313,7 +313,7 @@ describe('hats and scarves', () => {
     expect(outfit.hat.enum).toEqual(['H1', null]);
     expect(outfit.scarf.enum).toEqual(['F1', null]);
     expect(proposalSystemPrompt).toContain(
-      'hat or scarf only when the weather, outfit or note calls for one',
+      'hat or scarf only when the day calls for one',
     );
   });
 });

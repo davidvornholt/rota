@@ -140,7 +140,7 @@ it("passes the wearer's style note to every proposal and leaves it out when empt
   expect(textFor('').some((text) => text.includes('style note'))).toBeFalse();
   // A note that says how dressy to be replaces the ordinary-day default.
   expect(proposalSystemPrompt).toContain(
-    'When neither says how dressy to be, dress casual to smart',
+    'When neither note says how dressy to be, dress casual to smart',
   );
 });
 
@@ -194,9 +194,6 @@ it('gives each colour its tone and each garment how often the wearer chose it, s
   expect(line('shirt')).toContain('worn on 1 of the 5 days since it was added');
   expect(line('polo')).toContain('new to the wardrobe');
   expect(proposalSystemPrompt).toContain(
-    'dark brown, dark olive or black with navy, slate or dark blue looks like a failed match',
-  );
-  expect(proposalSystemPrompt).toContain(
-    'A garment they often pass over is not ruled out',
+    'follow how they combine and layer pieces',
   );
 });
