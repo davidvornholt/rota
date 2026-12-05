@@ -22,14 +22,13 @@ it('prices Claude Opus 5.5 and its fallback models at their own rates', () => {
 });
 it('keeps unknown models and other providers unpriced', () => {
   expect(apiPrice({ ...claude, model: 'unknown' })).toBeUndefined();
-  expect(apiPrice({ ...claude, provider: 'foundry' })).toBeUndefined();
+  expect(apiPrice({ ...claude, provider: 'openai' })).toBeUndefined();
 });
-it('labels Foundry image estimates as OpenAI reference rates', () => {
+it('prices OpenAI image models at their published rates', () => {
   for (const model of ['gpt-image-2.5-flare', 'gpt-image-2.5-sunburst']) {
-    const price = apiPrice({ provider: 'foundry', model });
-    expect(price?.basis).toBe(
-      'OpenAI reference rates; Foundry invoice may differ',
-    );
+    const price = apiPrice({ provider: 'openai', model });
+    expect(price).toMatchObject({ input: 5, imageInput: 8, imageOutput: 30 });
+    expect(price?.basis).toBe('OpenAI API standard pricing');
     expect(price?.source).toBe(
       `https://developers.openai.com/api/docs/models/${model}`,
     );

@@ -4,20 +4,19 @@ import { type StudioConnection, sendImageRequest } from './studio-request.ts';
 import { makeUsageLedger } from './usage-ledger.ts';
 
 /**
- * A connection to one Foundry image deployment. Every request lands in the
- * usage ledger under `operation`, with the usage the answer reports.
+ * A connection to one OpenAI image model. Every request lands in the usage
+ * ledger under `operation`, with the usage the answer reports.
  */
-export const foundryConnection = (deployment: string, operation: string) =>
+export const openaiConnection = (model: string, operation: string) =>
   Effect.gen(function* () {
     const ledger = yield* makeUsageLedger;
     const connection: StudioConnection = {
-      endpoint: env.FOUNDRY_OPENAI_ENDPOINT,
-      apiKey: env.FOUNDRY_OPENAI_API_KEY,
-      deployment,
+      apiKey: env.OPENAI_API_KEY,
+      model,
       request: (url, init) =>
         ledger
           .measure(
-            { provider: 'foundry', model: deployment, operation },
+            { provider: 'openai', model, operation },
             async () => {
               const response = await sendImageRequest(url, init);
               if (!response.ok) {

@@ -119,7 +119,7 @@ export const attemptsUsd = (
   return total;
 };
 
-export const foundryTokens = (raw: unknown): TokenUsage | null => {
+export const imageTokens = (raw: unknown): TokenUsage | null => {
   const usage = object(raw);
   const input = count(usage.input_tokens);
   const output = count(usage.output_tokens);

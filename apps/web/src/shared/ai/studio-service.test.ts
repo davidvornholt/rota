@@ -12,9 +12,8 @@ const permanentStatuses = {
   notImplemented: 501,
 };
 const connection = {
-  endpoint: 'http://image.invalid',
   apiKey: 'fixture',
-  deployment: 'fixture',
+  model: 'fixture',
   request: (url: string, init: RequestInit) => fetch(url, init),
 };
 const input = {
@@ -169,7 +168,7 @@ describe('studio deadlines', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('aborts a timed-out fetch and releases the deployment permit', async () => {
+  it('aborts a timed-out fetch and releases the model permit', async () => {
     let signal: AbortSignal | null | undefined;
     fetchSpy.mockImplementationOnce(
       Object.assign(

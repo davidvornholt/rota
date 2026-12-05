@@ -14,11 +14,10 @@ const finalStatuses = {
   notImplemented: 501,
 };
 const attemptsBeforeGivingUp = 4;
-// Like the Foundry connection, this one sends through `sendImageRequest`, so a dropped connection is classified the same way.
+// Like the OpenAI connection, this one sends through `sendImageRequest`, so a dropped connection is classified the same way.
 const connection = {
-  endpoint: 'http://image.invalid',
   apiKey: 'fixture',
-  deployment: 'fixture',
+  model: 'fixture',
   request: sendImageRequest,
 };
 const input = {

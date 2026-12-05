@@ -18,7 +18,7 @@ export class StudioRenderError extends Schema.TaggedError<StudioRenderError>()(
   { message: Schema.String, cause: Schema.Defect() },
 ) {}
 
-/** The deployment turned the transparency parameter down; the render is asked for again without it. */
+/** The model turned the transparency parameter down; the render is asked for again without it. */
 export class TransparencyRefusal extends Schema.TaggedError<TransparencyRefusal>()(
   'TransparencyRefusal',
   { body: Schema.String },

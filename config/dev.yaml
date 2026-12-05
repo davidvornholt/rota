@@ -15,12 +15,6 @@ apps:
     BETTER_AUTH_URL: http://localhost:3000
     GITHUB_CLIENT_ID: Ov23liMZSmT9ereDMgRP
     GITHUB_ALLOWED_ACCOUNT_ID: "157214705"
-    # Studio renders come from GPT-Image-2.5 Flare and outfit collages from
-    # GPT-Image-2.5 Sunburst in Microsoft Foundry. The endpoint is the resource
-    # root; the app appends the v1 images path.
-    FOUNDRY_OPENAI_ENDPOINT: https://prosabridge-prod.openai.azure.com
-    FOUNDRY_IMAGE_DEPLOYMENT: gpt-image-2.5-flare
-    FOUNDRY_COLLAGE_DEPLOYMENT: gpt-image-2.5-sunburst
     # Development keeps images on disk. Production sets MEDIA_STORE=s3 with the
     # S3_* values. Images are served through authenticated app routes.
     MEDIA_STORE: local

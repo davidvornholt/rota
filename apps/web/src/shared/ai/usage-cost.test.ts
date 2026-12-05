@@ -3,7 +3,7 @@ import {
   attemptsUsd,
   claudeAttempts,
   estimateUsd,
-  foundryTokens,
+  imageTokens,
   type TokenPrices,
   totalTokens,
 } from './usage-cost.ts';
@@ -105,7 +105,7 @@ it('counts the declined attempt and the fallback model that answered', () => {
 });
 
 it('prices image edits by their separate text and image token rates', () => {
-  const tokens = foundryTokens(
+  const tokens = imageTokens(
     JSON.parse(
       '{"input_tokens":1000,"input_tokens_details":{"text_tokens":100,"image_tokens":900},"output_tokens":500}',
     ),
@@ -155,6 +155,6 @@ it('leaves incomplete or unsupported billing metadata unknown', () => {
     expect(claudeAttempts(raw)).toBeNull();
   }
   expect(
-    foundryTokens(JSON.parse('{"input_tokens":100,"output_tokens":500}')),
+    imageTokens(JSON.parse('{"input_tokens":100,"output_tokens":500}')),
   ).toBeNull();
 });
