@@ -31,7 +31,7 @@ export type CollageInput = {
 /** What every failed collage shows; the cause goes to the log. */
 export const collageFailure = 'Rota could not make this picture.';
 
-/** Sunburst took 63 to 95 seconds for three garments at high and extra-high quality. */
+/** Sunburst took about 30 seconds for three garments at high quality; the limit leaves room for a slow answer. */
 const requestTimeoutMinutes = 5;
 const requestTimeout = Duration.minutes(requestTimeoutMinutes);
 const errorBodyLimit = 500;
@@ -50,7 +50,7 @@ export const requestCollage = (
   Effect.tryPromise({
     try: async (signal) => {
       const form = new FormData();
-      form.append('model', connection.deployment);
+      form.append('model', connection.model);
       form.append('prompt', input.prompt);
       for (const [index, image] of input.images.entries()) {
         form.append(
@@ -63,15 +63,12 @@ export const requestCollage = (
       form.append('size', `${collageSize.width}x${collageSize.height}`);
       form.append('quality', 'high');
       form.append('output_format', 'png');
-      const response = await connection.request(
-        imageEditsUrl(connection.endpoint),
-        {
-          method: 'POST',
-          signal,
-          headers: { 'api-key': connection.apiKey },
-          body: form,
-        },
-      );
+      const response = await connection.request(imageEditsUrl, {
+        method: 'POST',
+        signal,
+        headers: { authorization: `Bearer ${connection.apiKey}` },
+        body: form,
+      });
       const body = await answerBody(response);
       const retry = retryableAnswer(response, body, collageFailure);
       if (retry !== undefined) {
@@ -79,12 +76,12 @@ export const requestCollage = (
       }
       if (!response.ok) {
         return failed(
-          `Foundry answered ${response.status}: ${body.slice(0, errorBodyLimit)}`,
+          `OpenAI answered ${response.status}: ${body.slice(0, errorBodyLimit)}`,
         );
       }
       const encoded = editedImage(body);
       return encoded === undefined
-        ? failed('Foundry returned no picture.')
+        ? failed('OpenAI returned no picture.')
         : new Uint8Array(Buffer.from(encoded, 'base64'));
     },
     catch: (cause) => lostConnection(cause, collageFailure) ?? failed(cause),

@@ -64,7 +64,7 @@ export const checkPeopleActions = async (
   ).toBeVisible();
   await manage.click();
   await expect(
-    page.getByText('Foundry image costs use OpenAI reference rates', {
+    page.getByText('Estimates use published rates defined in code', {
       exact: false,
     }),
   ).toBeVisible();

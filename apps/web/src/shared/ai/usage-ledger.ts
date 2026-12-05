@@ -6,7 +6,7 @@ import {
   attemptsUsd,
   claudeAttempts,
   estimateUsd,
-  foundryTokens,
+  imageTokens,
   type TokenUsage,
   totalTokens,
 } from './usage-cost.ts';
@@ -14,7 +14,7 @@ import {
 class UsageError extends Schema.TaggedError<UsageError>()('UsageError', {
   message: Schema.String,
 }) {}
-type Provider = 'anthropic' | 'foundry';
+type Provider = 'anthropic' | 'openai';
 
 const tokenAmounts = (tokens: TokenUsage, cost: number | null) => [
   tokens.input + tokens.imageInput + tokens.cachedInput + tokens.cacheWrite,
@@ -27,8 +27,8 @@ const usageAmounts = (
   usage: unknown,
   price: ReturnType<typeof apiPrice>,
 ) => {
-  if (provider === 'foundry') {
-    const tokens = foundryTokens(usage);
+  if (provider === 'openai') {
+    const tokens = imageTokens(usage);
     return tokens
       ? tokenAmounts(tokens, price ? estimateUsd(tokens, price) : null)
       : [null, null, null];

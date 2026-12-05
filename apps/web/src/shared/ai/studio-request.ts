@@ -43,7 +43,6 @@ const transientStatuses = new Set([
   serviceUnavailable,
   gatewayTimeout,
 ]);
-const trailingSlash = /\/$/u;
 const errorBodyLimit = 500;
 const studioFailure = 'The studio picture could not be made. Try again later.';
 const transparencyTransparencyRefusal = /background|transparen/iu;
@@ -65,9 +64,8 @@ export const attempts = (input: StudioRenderInput): ReadonlyArray<Attempt> => [
 ];
 
 export type StudioConnection = {
-  readonly endpoint: string;
   readonly apiKey: string;
-  readonly deployment: string;
+  readonly model: string;
   readonly request: (url: string, init: RequestInit) => Promise<Response>;
 };
 
@@ -83,9 +81,8 @@ const EditResponse = Schema.Struct({
 });
 const decodeEditResponse = Schema.decodeUnknownSync(EditResponse);
 
-/** Where an edit goes: the resource root plus the v1 images path. */
-export const imageEditsUrl = (endpoint: string): string =>
-  `${endpoint.replace(trailingSlash, '')}/openai/v1/images/edits?api-version=preview`;
+/** OpenAI's image edit endpoint, which both studio pictures and collages use. */
+export const imageEditsUrl = 'https://api.openai.com/v1/images/edits';
 
 /** The first picture of an edit answer, still base64; undefined when there is none. */
 export const editedImage = (body: string): string | undefined =>
@@ -121,7 +118,7 @@ export const retryableAnswer = (
     message: response.status === tooManyRequests ? busyMessage : message,
     retryAfter: response.headers.get('retry-after-ms'),
     retryAfterSeconds: response.headers.get('retry-after'),
-    cause: `Foundry answered ${response.status}: ${body.slice(0, errorBodyLimit)}`,
+    cause: `OpenAI answered ${response.status}: ${body.slice(0, errorBodyLimit)}`,
   };
   if (response.status === tooManyRequests) {
     return new StudioRateLimit(retry);
@@ -134,7 +131,7 @@ export const retryableAnswer = (
 /**
  * A failure answer still counts by its status when its body breaks off, so a
  * 503 that loses its connection mid-body is retried. A successful answer whose
- * body breaks off fails instead, because Foundry has already made that picture.
+ * body breaks off fails instead, because OpenAI has already made that picture.
  */
 export const answerBody = (response: Response): Promise<string> =>
   response.ok ? response.text() : response.text().catch(() => '');
@@ -170,7 +167,7 @@ export const requestEdit = (
   Effect.tryPromise({
     try: async (signal) => {
       const form = new FormData();
-      form.append('model', connection.deployment);
+      form.append('model', connection.model);
       form.append('prompt', attempt.prompt);
       form.append(
         'image',
@@ -187,15 +184,12 @@ export const requestEdit = (
       if (attempt.transparent) {
         form.append('background', 'transparent');
       }
-      const response = await connection.request(
-        imageEditsUrl(connection.endpoint),
-        {
-          method: 'POST',
-          signal,
-          headers: { 'api-key': connection.apiKey },
-          body: form,
-        },
-      );
+      const response = await connection.request(imageEditsUrl, {
+        method: 'POST',
+        signal,
+        headers: { authorization: `Bearer ${connection.apiKey}` },
+        body: form,
+      });
       const body = await answerBody(response);
       const retry = retryableAnswer(
         response,
@@ -215,7 +209,7 @@ export const requestEdit = (
         }
         return new StudioRenderError({
           message: studioFailure,
-          cause: `Foundry answered ${response.status}: ${body.slice(0, errorBodyLimit)}`,
+          cause: `OpenAI answered ${response.status}: ${body.slice(0, errorBodyLimit)}`,
         });
       }
       const encoded = editedImage(body);

@@ -147,7 +147,7 @@ const setup = (
           if (outcome === 'failure') {
             return yield* new CollageError({
               message: collageFailure,
-              cause: 'Foundry answered 500.',
+              cause: 'OpenAI answered 500.',
             });
           }
           return new Uint8Array([1, 2, 3]);

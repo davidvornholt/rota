@@ -43,10 +43,7 @@ const serverEnv = createEnv({
     /** Positive decimal GitHub account ID of the only allowed account. */
     GITHUB_ALLOWED_ACCOUNT_ID: z.string().regex(/^[1-9]\d*$/u),
     ANTHROPIC_API_KEY: z.string().min(1),
-    FOUNDRY_OPENAI_ENDPOINT: z.url(),
-    FOUNDRY_OPENAI_API_KEY: z.string().min(1),
-    FOUNDRY_IMAGE_DEPLOYMENT: z.string().min(1),
-    FOUNDRY_COLLAGE_DEPLOYMENT: z.string().min(1),
+    OPENAI_API_KEY: z.string().min(1),
     MEDIA_STORE: z.enum(['local', 's3']),
     MEDIA_LOCAL_DIR: z.string().optional(),
     ...s3Variables,

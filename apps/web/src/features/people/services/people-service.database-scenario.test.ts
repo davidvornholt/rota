@@ -35,10 +35,7 @@ if (scenario) {
     ['GITHUB_CLIENT_SECRET', 'synthetic'],
     ['GITHUB_ALLOWED_ACCOUNT_ID', '1'],
     ['ANTHROPIC_API_KEY', 'synthetic-unused'],
-    ['FOUNDRY_OPENAI_ENDPOINT', 'https://example.invalid'],
-    ['FOUNDRY_OPENAI_API_KEY', 'synthetic-unused'],
-    ['FOUNDRY_IMAGE_DEPLOYMENT', 'synthetic'],
-    ['FOUNDRY_COLLAGE_DEPLOYMENT', 'synthetic'],
+    ['OPENAI_API_KEY', 'synthetic-unused'],
     ['MEDIA_STORE', 'local'],
     ['MEDIA_LOCAL_DIR', '/tmp/rota-people-unused'],
   ];

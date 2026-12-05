@@ -1,6 +1,6 @@
 import type { TokenPrices } from './usage-cost.ts';
 
-/** Foundry image models priced at OpenAI's reference rates, with the day each was checked. */
+/** OpenAI image models with the day their rates were checked. */
 const imageRatesCheckedOn: Readonly<Record<string, string>> = {
   'gpt-image-2.5-flare': '2026-09-19',
   'gpt-image-2.5-sunburst': '2026-10-11',
@@ -37,15 +37,13 @@ export const apiPrice = ({
   provider,
   model,
 }: {
-  readonly provider: 'anthropic' | 'foundry';
+  readonly provider: 'anthropic' | 'openai';
   readonly model: string;
 }): PriceSnapshot | undefined => {
   const imageCheckedOn =
-    provider === 'foundry' ? imageRatesCheckedOn[model] : undefined;
+    provider === 'openai' ? imageRatesCheckedOn[model] : undefined;
   if (imageCheckedOn !== undefined) {
-    // Foundry has not published these rates yet. This is an explicitly labelled
-    // OpenAI reference estimate, not an assertion about Azure billing. Flare and
-    // Sunburst have the same rates.
+    // Flare and Sunburst have the same rates.
     return {
       input: 5,
       output: 0,
@@ -55,7 +53,7 @@ export const apiPrice = ({
       cacheWrite: 0,
       source: `https://developers.openai.com/api/docs/models/${model}`,
       checkedOn: imageCheckedOn,
-      basis: 'OpenAI reference rates; Foundry invoice may differ',
+      basis: 'OpenAI API standard pricing',
     };
   }
   const rates = provider === 'anthropic' ? claudeRates[model] : undefined;

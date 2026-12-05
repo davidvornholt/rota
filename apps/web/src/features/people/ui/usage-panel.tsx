@@ -46,8 +46,7 @@ export const UsagePanel = () => {
       <p className="mt-2 text-ink-muted text-sm">
         Estimates use published rates defined in code and saved with each
         request. Provider invoices are authoritative. Missing usage or rates
-        stays unknown. Foundry image costs use OpenAI reference rates; your
-        Foundry invoice may differ.
+        stays unknown.
       </p>
       {usage.isError ? (
         <Notice className="mt-4">

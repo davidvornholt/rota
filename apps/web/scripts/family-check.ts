@@ -61,7 +61,7 @@ const server = Bun.spawn(['bun', 'run', 'scripts/serve.ts'], {
     // biome-ignore lint/style/useNamingConvention: Environment variable wire name.
     ANTHROPIC_API_KEY: 'family-test',
     // biome-ignore lint/style/useNamingConvention: Environment variable wire name.
-    FOUNDRY_OPENAI_ENDPOINT: 'http://127.0.0.1:9',
+    OPENAI_API_KEY: 'family-test',
     // biome-ignore lint/style/useNamingConvention: Environment variable wire name.
     MEDIA_LOCAL_DIR: mediaDirectory,
   },

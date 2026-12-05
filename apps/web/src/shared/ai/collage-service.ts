@@ -12,7 +12,7 @@ import {
 } from './studio-scheduler.ts';
 
 /**
- * Collages run on their own deployment with its own rate limit, so they wait
+ * Collages run on their own model with its own rate limit, so they wait
  * in their own two-slot queue and never hold up a studio render.
  */
 export const makeCollageRenderer = (connection: StudioConnection) =>
