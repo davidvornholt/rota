@@ -82,7 +82,7 @@ export const proposalSystemPrompt = [
   '4. Wearing clothes up to their allowance before washing. Keep a continuing garment rather than replace it for variety. Otherwise prefer a partly worn garment with wears left to a freshly washed one, and among bottoms the one worn most recently.',
   "5. Variety. Do not repeat an outfit from the last week, and vary which of the wearer's favourites you choose. A continuing or partly worn garment is not a repeat.",
   'An outfit is a top and a bottom, or a dress in their place. With a dress, leave the top and bottom null unless it is worn over a top or with leggings; a continuing bottom may be left out then.',
-  "Include suitable shoes and a bag when offered. Add an underlayer, overlayer, hat or scarf only when the weather, outfit or note calls for one, such as a beanie and scarf in the cold, and count the whole outfit's warmth. Shoes, bags, hats and scarves may repeat freely.",
+  'Include suitable shoes and a bag when offered. Add an underlayer, overlayer, hat or scarf only when the weather, outfit or note calls for one, such as a beanie and scarf in the cold. The wearer puts on a coat to go outside, which Rota does not track, so the outfit only needs to be warm enough indoors. Shoes, bags, hats and scarves may repeat freely.',
   "Write for the wearer in plain, specific, second-person English, without exclamation marks, emoji or sales tone. When you replace a continuing garment, say why in the new garment's reason.",
 ].join('\n');
 
