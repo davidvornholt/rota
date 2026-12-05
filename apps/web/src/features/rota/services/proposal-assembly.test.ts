@@ -302,7 +302,9 @@ describe('complete outfit suggestions', () => {
     expect(proposalSystemPrompt).toContain(
       'Include suitable shoes and a bag when offered',
     );
-    expect(proposalSystemPrompt).toContain("count the whole outfit's warmth");
+    expect(proposalSystemPrompt).toContain(
+      'only needs to be warm enough indoors',
+    );
     const schema = proposalAnswerJsonSchema(prompt.aliases);
     expect(schema.properties.outfit.properties.shoes.enum).toEqual([
       'S1',
