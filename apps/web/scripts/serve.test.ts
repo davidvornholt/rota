@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'bun:test';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { brotliDecompressSync } from 'node:zlib';
 import { Effect } from 'effect';
 
 import { privateResponseHeaders } from '../src/shared/auth/private-response.ts';
+import { encodings } from './precompressed-assets.ts';
 import {
   bootSelfCheckFailure,
   createFetchHandler,
@@ -97,6 +102,76 @@ describe('createFetchHandler', () => {
       }
     },
   );
+});
+
+describe('precompressed assets', () => {
+  const script = 'console.log("rota");'.repeat(100);
+  const assetPath = '/assets/app.js';
+
+  const withClientDir = async (
+    work: (
+      handler: (request: Request) => Promise<Response> | Response,
+    ) => Promise<void>,
+  ) => {
+    const clientDir = await mkdtemp(join(tmpdir(), 'rota-client-'));
+    try {
+      await mkdir(join(clientDir, 'assets'));
+      const path = join(clientDir, assetPath);
+      await writeFile(path, script);
+      const data = Buffer.from(script);
+      await Promise.all(
+        encodings.map(async ({ suffix, compress }) =>
+          writeFile(`${path}${suffix}`, await compress(data)),
+        ),
+      );
+      await work(
+        await createFetchHandler(clientDir, () => new Response('page')),
+      );
+    } finally {
+      await rm(clientDir, { recursive: true, force: true });
+    }
+  };
+
+  const fetchAsset = (
+    handler: (request: Request) => Promise<Response> | Response,
+    acceptEncoding?: string,
+  ) =>
+    handler(
+      new Request(`https://rota.test${assetPath}`, {
+        headers:
+          acceptEncoding === undefined
+            ? {}
+            : { 'accept-encoding': acceptEncoding },
+      }),
+    );
+
+  it('sends the brotli copy to a browser that accepts it', async () => {
+    await withClientDir(async (handler) => {
+      const response = await fetchAsset(handler, 'gzip, deflate, br, zstd');
+
+      expect(response.headers.get('content-encoding')).toBe('br');
+      expect(response.headers.get('content-type')).toStartWith(
+        'text/javascript',
+      );
+      expect(response.headers.get('vary')).toBe('accept-encoding');
+      expect(
+        brotliDecompressSync(
+          Buffer.from(await response.arrayBuffer()),
+        ).toString(),
+      ).toBe(script);
+    });
+  });
+
+  it('falls back to gzip, then to the file itself', async () => {
+    await withClientDir(async (handler) => {
+      const gzipped = await fetchAsset(handler, 'gzip, br;q=0');
+      expect(gzipped.headers.get('content-encoding')).toBe('gzip');
+
+      const plain = await fetchAsset(handler);
+      expect(plain.headers.get('content-encoding')).toBeNull();
+      expect(await plain.text()).toBe(script);
+    });
+  });
 });
 
 describe('bootSelfCheckFailure', () => {

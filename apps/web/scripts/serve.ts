@@ -10,6 +10,7 @@ import process from 'node:process';
 import { Effect } from 'effect';
 
 import { applyPrivateResponseHeaders } from '../src/shared/auth/private-response.ts';
+import { acceptedEncodings, encodings } from './precompressed-assets.ts';
 import { parsePort } from './server-config.ts';
 import { runServerFunction } from './server-request.ts';
 
@@ -92,7 +93,39 @@ export const createFetchHandler = async (
   // a symlinked release directory still compares like for like below.
   const clientRoot = `${await realpath(Bun.fileURLToPath(clientDirUrl))}/`;
 
-  const serveStatic = async (pathname: string): Promise<Response | null> => {
+  // A hashed asset is sent as the smallest copy the build wrote that the
+  // browser accepts.
+  const serveAsset = async (
+    file: Bun.BunFile,
+    path: string,
+    acceptEncoding: string | null,
+  ): Promise<Response> => {
+    const headers = {
+      'cache-control': immutableCache,
+      'content-type': file.type,
+      vary: 'accept-encoding',
+    };
+    const accepted = acceptedEncodings(acceptEncoding);
+    const candidates = await Promise.all(
+      encodings
+        .filter(({ name }) => accepted.has(name))
+        .map(async ({ name, suffix }) => {
+          const encoded = Bun.file(`${path}${suffix}`);
+          return (await encoded.exists()) ? { name, encoded } : null;
+        }),
+    );
+    const chosen = candidates.find((candidate) => candidate !== null);
+    return chosen === undefined
+      ? new Response(file, { headers })
+      : new Response(chosen.encoded, {
+          headers: { ...headers, 'content-encoding': chosen.name },
+        });
+  };
+
+  const serveStatic = async (
+    pathname: string,
+    acceptEncoding: string | null,
+  ): Promise<Response | null> => {
     const candidate = openClientFile(pathname, clientDirUrl)?.name;
     const resolved =
       candidate === undefined ? null : await resolveRealPath(candidate);
@@ -106,10 +139,9 @@ export const createFetchHandler = async (
     if (!(await file.exists())) {
       return null;
     }
-    const headers = pathname.startsWith('/assets/')
-      ? { 'cache-control': immutableCache }
-      : undefined;
-    return new Response(file, { headers });
+    return pathname.startsWith('/assets/')
+      ? serveAsset(file, resolved, acceptEncoding)
+      : new Response(file);
   };
 
   const addPrivateHeadersToServerFunctionFailure = (
@@ -139,7 +171,10 @@ export const createFetchHandler = async (
 
   return async (request) => {
     const { pathname } = new URL(request.url);
-    const staticResponse = await serveStatic(pathname);
+    const staticResponse = await serveStatic(
+      pathname,
+      request.headers.get('accept-encoding'),
+    );
     if (staticResponse !== null) {
       return staticResponse;
     }
