@@ -16,7 +16,7 @@
   },
   "include": [
     "src",
-    "a11y",
+    "browser",
     "scripts",
     "playwright.config.ts",
     "vite.config.ts"

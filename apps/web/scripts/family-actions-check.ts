@@ -1,4 +1,4 @@
-import { scanWcag22AaViolations } from '@davidvornholt/a11y-testing/axe';
+import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 // biome-ignore lint/correctness/noUnresolvedImports: TypeScript and browser execution verify Playwright's re-exports.
 import { expect, type Page } from '@playwright/test';
 

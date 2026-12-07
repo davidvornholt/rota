@@ -31,12 +31,12 @@ config/dev.local.yaml
 
 # Local media store for development; images are content-addressed and re-creatable.
 .media/
-.media-a11y/
+.media-browser/
 
 # Throwaway local drive scripts.
 apps/web/scripts/tmp/
 
-# Playwright output from the a11y scan.
+# Playwright output from the browser journeys.
 playwright-report
 test-results
 /apps/web/.media-family-check/

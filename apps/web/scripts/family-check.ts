@@ -1,4 +1,4 @@
-import { scanWcag22AaViolations } from '@davidvornholt/a11y-testing/axe';
+import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 // biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve Playwright's re-exports; TypeScript and the browser run verify these exports.
 import { chromium, expect, type Page } from '@playwright/test';
 import { pgClientLayer } from '@rota/db/connections';
@@ -231,7 +231,7 @@ try {
   const photoKey = `${'a'.repeat(hashLength)}.png`;
   await Bun.write(
     `${mediaDirectory}/${photoKey}`,
-    await sharp(await Bun.file('a11y/fixtures/shirt.svg').arrayBuffer())
+    await sharp(await Bun.file('browser/garment.png').arrayBuffer())
       .png()
       .toBuffer(),
   );

@@ -129,17 +129,18 @@
       }
     },
     {
-      // The production server and the migration script run only under Bun,
-      // never in a browser or on an edge runtime, which is what
-      // noNodejsModules protects; the `Bun` global comes from that runtime.
-      // PORT and DATABASE_URL are handed to the process at launch (`bun run
-      // start`, the a11y web server, the migration container), not inherited
+      // The production server, the migration script, and the browser
+      // journeys' server with its stand-ins run only under Bun, never in a
+      // browser or on an edge runtime, which is what noNodejsModules
+      // protects; the `Bun` global comes from that runtime. PORT and
+      // DATABASE_URL are handed to the process at launch (`bun run start`,
+      // the browser journeys' server, the migration container), not inherited
       // from a Turbo task, so noUndeclaredEnvVars has nothing to check them
       // against. The planning database check is the one Turbo task here, and
       // turbo.json passes through the CI and DATABASE_URL it reads. The server
       // also sets the tick token into its own environment before loading the
       // bundle.
-      "includes": ["apps/web/scripts/**"],
+      "includes": ["apps/web/scripts/**", "apps/web/browser/**"],
       "javascript": {
         "globals": ["Bun"]
       },
