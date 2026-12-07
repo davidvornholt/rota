@@ -9,6 +9,7 @@ import {
 import { mainTab, scan } from './pages.ts';
 import { signInTo } from './sign-in.ts';
 
+const todayPage = /\/(?:\?.*)?$/u;
 const navyChinosWhiteCotton = /: Navy chinos, White cotton shirt\./u;
 const bottomNavyChinos = /^Bottom Navy chinos/u;
 const topWhiteCottonShirt = /^Top White cotton shirt/u;
@@ -85,10 +86,11 @@ test('blank days copy from the day before and save together, leaving cleared day
   ).toBeVisible();
   await expect(sameAsFirst).toBeDisabled();
   await page.getByRole('button', { name: 'Save 1 day' }).click();
+  await expect(page).toHaveURL(todayPage);
 
   // The second day is logged with the chinos and the white shirt, so only
   // the day after it is left to catch up on.
-  await page.reload();
+  await page.goto('/history/catch-up');
   await expect(
     page.getByRole('heading', { level: 1, name: 'A day without a log' }),
   ).toBeVisible();

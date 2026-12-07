@@ -14,6 +14,8 @@ import {
 import { styleNoteFor } from './fake-claude.ts';
 import { registerPhoto } from './fake-openai.ts';
 
+/** Photo files already written, by name. */
+const writes = new Map<string, Promise<void>>();
 /** A wardrobe without a location keeps Berlin time, as the app does. */
 const timeZone = 'Europe/Berlin';
 
@@ -165,8 +167,16 @@ const storePhoto = async (
     registerPhoto(digest, journey);
   }
   const key = `${digest}.jpg`;
-  await mkdir(mediaDirectory, { recursive: true });
-  await writeFile(join(mediaDirectory, key), bytes);
+  // Wardrobes share photos, and rewriting a file empties it for a moment
+  // while another test may be loading it, so each is written once.
+  let write = writes.get(key);
+  if (write === undefined) {
+    write = mkdir(mediaDirectory, { recursive: true }).then(() =>
+      writeFile(join(mediaDirectory, key), bytes),
+    );
+    writes.set(key, write);
+  }
+  await write;
   return { key, bytes: bytes.byteLength };
 };
 
@@ -381,16 +391,16 @@ export const seedWardrobe = async (
   return { code, memberId, today };
 };
 
+const samUserId = '5a3e0000-0000-4000-8000-000000000001';
+const samMemberId = '5a3e0000-0000-4000-8000-000000000002';
+
 /**
  * Makes the member an administrator, as David is, beside a second
  * administrator, Sam, whose wardrobe the first may only look at.
  */
 export const promoteToAdmin = async (sql: Sql, memberId: string) => {
   await sql`update member set admin = true where id = ${memberId}`;
-  const [sam] = await sql`select id from member where name = 'Sam'`;
-  if (sam === undefined) {
-    const userId = crypto.randomUUID();
-    await sql`insert into "user" (id, name, email) values (${userId}, 'Sam', ${`${userId}@accounts.invalid`})`;
-    await sql`insert into member (id, user_id, name, admin) values (${crypto.randomUUID()}, ${userId}, 'Sam', true)`;
-  }
+  // Fixed ids let parallel tests add Sam at once without adding two.
+  await sql`insert into "user" (id, name, email) values (${samUserId}, 'Sam', ${`${samUserId}@accounts.invalid`}) on conflict do nothing`;
+  await sql`insert into member (id, user_id, name, admin) values (${samMemberId}, ${samUserId}, 'Sam', true) on conflict do nothing`;
 };

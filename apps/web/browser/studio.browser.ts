@@ -16,6 +16,7 @@ import {
 const stripedLinenShirtInBlue = /^Striped linen shirt in blue/u;
 const showBlueOxfordShirt = /^Show Blue Oxford shirt/u;
 const blueOxfordShirt = /^Blue Oxford shirt/u;
+const showLarge = /^Show .* large$/u;
 const tooLarge = 413;
 const picturePath = new URL('./garment.png', import.meta.url).pathname;
 const rendering = 'Rendering … this may take a few minutes.';
@@ -113,9 +114,10 @@ for (const imageChoice of ['automatic', 'original'] as const) {
 }
 
 /**
- * Asks for a studio picture with a new colour and instructions while the
- * journey's image service is busy and then holding, lets it fail, and asks
- * again until the picture comes. The unsaved name must survive every step.
+ * Makes a first studio picture, then asks for a new one with a new colour and
+ * instructions while the journey's image service is busy and then holding,
+ * lets it fail, and asks again until the new picture replaces the first. The
+ * unsaved name must survive every step.
  */
 const rerender = async (
   page: playwright.Page,
@@ -123,6 +125,21 @@ const rerender = async (
   scope: playwright.Locator,
   corrected: string,
 ) => {
+  const updated = scope.getByText('Studio picture updated.', { exact: true });
+  const regenerate = scope.getByRole('button', {
+    name: 'Regenerate studio image',
+  });
+  await scope.getByRole('button', { name: 'Generate studio image' }).click();
+  await expect(updated).toBeVisible();
+  await expect(regenerate).toBeEnabled();
+  const shown = scope
+    .getByRole('button', { name: showLarge })
+    .first()
+    .locator('img');
+  const firstPicture = await shown.getAttribute('src');
+  expect(firstPicture).toBeTruthy();
+
+  await imagesWill(page, journey, ['busy', 'hold']);
   const name = scope.getByRole('textbox', { name: 'Name', exact: true });
   await name.fill(corrected);
   const colour = scope.getByLabel('Colour 1', { exact: true });
@@ -132,40 +149,33 @@ const rerender = async (
   await scope
     .getByRole('textbox', { name: 'Image instructions, optional' })
     .fill('Keep the white buttons.');
-  await scope.getByRole('button', { name: 'Generate studio image' }).click();
+  await regenerate.click();
   // The first answer is a busy service, so the app waits and asks again.
   await expect(studioStatus(scope, busy)).toBeVisible();
-  await expect(
-    scope.getByRole('button', { name: 'Generate studio image' }),
-  ).toBeDisabled();
+  await expect(regenerate).toBeDisabled();
   await expect(colour).toBeDisabled();
   await expect(name).toHaveValue(corrected);
   await scan(page);
   await expect(studioStatus(scope, rendering)).toBeVisible();
-  const prompts = await imagePromptsOf(page, journey);
-  expect(prompts).toHaveLength(2);
-  expect(prompts[1]).toContain('#112233');
-  expect(prompts[1]).toContain('Keep the white buttons.');
+  // The app shows the render before its request reaches the stand-in.
+  await expect.poll(() => imagePromptsOf(page, journey)).toHaveLength(3);
+  const [, , prompt] = await imagePromptsOf(page, journey);
+  expect(prompt).toContain('#112233');
+  expect(prompt).toContain('Keep the white buttons.');
 
   await imagesWill(page, journey, ['fail']);
   await expect(scope.getByText('The studio render failed')).toBeVisible();
-  const generate = scope.getByRole('button', {
-    name: 'Generate studio image',
-  });
-  await expect(generate).toBeEnabled();
+  await expect(regenerate).toBeEnabled();
   await expect(colourName).toHaveText('Navy');
+  await scan(page);
 
   await imagesWill(page, journey, ['hold']);
-  await generate.click();
-  await expect(generate).toBeDisabled();
+  await regenerate.click();
+  await expect(regenerate).toBeDisabled();
   await imagesWill(page, journey, []);
-  await expect(
-    scope.getByText('Studio picture updated.', { exact: true }),
-  ).toBeVisible();
-  const regenerate = scope.getByRole('button', {
-    name: 'Regenerate studio image',
-  });
+  await expect(updated).toBeVisible();
   await expect(regenerate).toBeEnabled();
+  await expect(shown).not.toHaveAttribute('src', firstPicture ?? '');
   await expect(colourName).toHaveText('Navy');
   await expect(name).toHaveValue(corrected);
   await scan(page);
@@ -176,10 +186,7 @@ test('a rerender on a review card uses the current colours and instructions and 
   page,
   journey,
 }) => {
-  const card = await openReview(page, journey, 'Striped linen shirt', [
-    'busy',
-    'hold',
-  ]);
+  const card = await openReview(page, journey, 'Striped linen shirt');
   await rerender(page, journey, card, 'Striped linen shirt in blue');
   // Nobody chose a picture yet, so the new studio picture is the choice.
   await expect(
@@ -191,10 +198,7 @@ test('a rerender on the garment page uses the current colours and instructions, 
   page,
   journey,
 }) => {
-  const main = await openGarment(page, journey, 'Blue Oxford shirt', [
-    'busy',
-    'hold',
-  ]);
+  const main = await openGarment(page, journey, 'Blue Oxford shirt');
   const name = await rerender(
     page,
     journey,

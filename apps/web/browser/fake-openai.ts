@@ -73,12 +73,21 @@ export const planImageAnswers = (
 /** The prompts of every image request the journey has sent so far. */
 export const imagePrompts = (token: string) => journey(token).prompts;
 
-const picture = async (size: string) => {
+/**
+ * Draws a shirt of the requested size. The app stores pictures by their
+ * content, so each of a journey's pictures gets its own shade to tell a new
+ * picture from the one it replaces.
+ */
+const picture = async (size: string, shade: number) => {
   const [width = 1024, height = 1024] = size.split('x').map(Number);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet"><path d="M100 60 40 110 65 160 95 145 95 330 205 330 205 145 235 160 260 110 200 60 175 90 125 90Z" fill="#536e8a"/></svg>`;
+  const fill = `#${(baseShade + shade).toString(hexadecimal).padStart(6, '0')}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet"><path d="M100 60 40 110 65 160 95 145 95 330 205 330 205 145 235 160 260 110 200 60 175 90 125 90Z" fill="${fill}"/></svg>`;
   const bytes = await sharp(Buffer.from(svg)).png().toBuffer();
   return bytes.toString('base64');
 };
+
+const baseShade = 0x53_6e_8a;
+const hexadecimal = 16;
 
 const usage = {
   input_tokens: 1000,
@@ -100,9 +109,11 @@ export const answerImageRequest = async (
   const prompt = String(form.get('prompt') ?? '');
   const size = String(form.get('size') ?? '1024x1024');
   const token = journeyToken.exec(prompt)?.[0] ?? (await photoJourney(form));
+  let shade = 0;
   if (token !== undefined) {
     const state = journey(token);
     state.prompts.push(prompt);
+    shade = state.prompts.length;
     let answer = state.planned.shift() ?? 'picture';
     if (answer === 'hold') {
       await new Promise<void>((resolve) => {
@@ -121,7 +132,7 @@ export const answerImageRequest = async (
   }
   return Response.json({
     created: Math.floor(Date.now() / 1000),
-    data: [{ b64_json: await picture(size) }],
+    data: [{ b64_json: await picture(size, shade) }],
     usage,
   });
 };

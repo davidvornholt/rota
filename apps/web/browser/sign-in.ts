@@ -27,7 +27,7 @@ export const seedWardrobe = async (
 export const signInTo = async (
   page: playwright.Page,
   scenario: Scenario,
-  options: { readonly journey?: string } = {},
+  options: { readonly name?: string; readonly journey?: string } = {},
 ): Promise<SeededWardrobe> => {
   const wardrobe = await seedWardrobe(page, scenario, options);
   const cdp = await page.context().newCDPSession(page);

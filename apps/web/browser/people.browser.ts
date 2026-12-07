@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { keyboardFocus, scan } from './pages.ts';
-import { becomeAdmin, seedWardrobe, signInTo } from './sign-in.ts';
+import { becomeAdmin, signInTo } from './sign-in.ts';
 
 // What an administrator sees: the people of the family and their access,
 // the footer shortcuts, and the usage estimates.
 
 const blueOxfordShirt = /^Blue Oxford shirt/u;
-const personPage = /^\/people\/[0-9a-f-]{36}$/u;
+const suggested = /Outfit suggested/u;
 
 test('the People shortcut opens your own editable wardrobe, and other administrators stay read-only', async ({
   page,
@@ -16,9 +16,10 @@ test('the People shortcut opens your own editable wardrobe, and other administra
   await page.goto('/people');
   const own = page.getByRole('link', { name: 'Open my wardrobe' });
   await expect(own).toHaveAttribute('href', '/wardrobe');
-  await expect(
-    page.getByRole('link', { name: 'View Sam’s wardrobe' }),
-  ).toHaveAttribute('href', personPage);
+  await page.getByRole('link', { name: 'View Sam’s wardrobe' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sam');
+  await expect(page.getByText('Read-only wardrobe')).toBeVisible();
+  await page.goBack();
   await keyboardFocus(own);
   await expect(page.getByRole('tooltip')).toHaveText('Open my wardrobe');
   await scan(page);
@@ -28,19 +29,22 @@ test('the People shortcut opens your own editable wardrobe, and other administra
 });
 
 test('access controls stay in a disclosure and keep explicit actions', async ({
+  browser,
   page,
 }) => {
-  const { memberId } = await signInTo(page, 'planned');
-  // A family member without administrator rights, whose access can change.
+  // A family member without administrator rights, who has signed in with
+  // a passkey, so their access is recovered with a code.
   const name = `Robin ${crypto.randomUUID().slice(0, 8)}`;
-  await seedWardrobe(page, 'empty', { name });
+  const robin = await browser.newPage();
+  await signInTo(robin, 'empty', { name });
+  await robin.close();
+  const { memberId } = await signInTo(page, 'planned');
   await becomeAdmin(page, memberId);
   await page.goto('/people');
   const person = page.getByRole('listitem').filter({
     has: page.getByRole('link', { name: `View ${name}’s wardrobe` }),
   });
-  // Robin hasn't joined yet, so a new invitation stands in for recovery.
-  const recover = person.getByRole('button', { name: 'Replace invitation' });
+  const recover = person.getByRole('button', { name: 'Issue recovery code' });
   await expect(recover).not.toBeVisible();
   await person.getByText('Manage access', { exact: true }).click();
   await expect(recover).toBeVisible();
@@ -81,9 +85,18 @@ test('footer shortcuts expose names and tooltips to keyboard users', async ({
 test('usage explains its estimates without editable price controls', async ({
   page,
 }) => {
-  const { memberId } = await signInTo(page, 'planned');
+  // A suggestion asks Claude once, which the usage table counts.
+  const name = `Alex ${crypto.randomUUID().slice(0, 8)}`;
+  const { memberId } = await signInTo(page, 'planned', { name });
+  await page.getByRole('button', { name: 'Suggest another' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: suggested }),
+  ).toBeVisible();
   await becomeAdmin(page, memberId);
   await page.goto('/people');
+  const usage = page.getByRole('region', { name: 'API usage' });
+  const row = usage.getByRole('row').filter({ hasText: name });
+  await expect(row).toHaveCount(1);
   await expect(
     page.getByText('Estimates use published rates defined in code', {
       exact: false,
@@ -94,5 +107,6 @@ test('usage explains its estimates without editable price controls', async ({
   );
   await page.getByLabel('Period').selectOption('7');
   await expect(page.getByLabel('Period')).toHaveValue('7');
+  await expect(row).toHaveCount(1);
   await scan(page);
 });

@@ -70,8 +70,20 @@ test('today puts wearing first, keeps chosen pieces through a suggestion, and co
   await expect(
     page.getByRole('button', { name: 'Change White cotton shirt' }),
   ).toBeFocused();
+  // Once it isn't the choice, the blue shirt shows when it was last worn.
+  await page.getByRole('button', { name: 'Change White cotton shirt' }).click();
+  await expect(
+    dialog.getByText('Ready to wear', { exact: true }),
+  ).toBeVisible();
+  const blue = dialog.getByRole('button', { name: blueOxfordShirt });
+  await expect(blue).toContainText('2 days ago');
+  await blue.click();
+  await expect(
+    page.getByRole('button', { name: 'Change Blue Oxford shirt' }),
+  ).toBeFocused();
 
-  // A chosen piece is kept, and a suggestion fills in around it.
+  // A chosen piece is kept, and a suggestion fills in around it. Without the
+  // kept shirt, the stand-in for Claude would pick the white one.
   const keep = page
     .getByRole('region', { name: 'Top', exact: true })
     .getByRole('checkbox', { name: 'Keep when suggesting' });
@@ -92,7 +104,7 @@ test('today puts wearing first, keeps chosen pieces through a suggestion, and co
     page.getByRole('status').filter({ hasText: suggested }),
   ).toBeVisible();
   for (const piece of [
-    'White cotton shirt',
+    'Blue Oxford shirt',
     'Navy chinos',
     'White trainers',
     'Tan leather bag',
@@ -107,7 +119,7 @@ test('today puts wearing first, keeps chosen pieces through a suggestion, and co
   await page.reload();
   await expect(keep).not.toBeChecked();
   await expect(
-    page.getByRole('button', { name: 'Change White cotton shirt' }),
+    page.getByRole('button', { name: 'Change Blue Oxford shirt' }),
   ).toBeVisible();
 });
 

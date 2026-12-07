@@ -147,6 +147,7 @@ test('a photo that did not go through can be sent again or removed', async ({
     tooLarge,
     seeOther,
   ];
+  const sent = gate();
   await page.route(uploads, async (route) => {
     const answer = answers.shift();
     if (answer === 'drop') {
@@ -164,6 +165,7 @@ test('a photo that did not go through can be sent again or removed', async ({
         headers: { location: '/login' },
       });
     } else {
+      await sent.opened;
       await route.continue();
     }
   });
@@ -178,15 +180,18 @@ test('a photo that did not go through can be sent again or removed', async ({
   await scan(page);
   await queue.getByRole('button', { name: 'Try again' }).click();
   await expect(queue.getByRole('status')).toBeFocused();
-  await expect(queue.getByRole('status')).toHaveText(looking);
+  await expect(queue.getByRole('status')).toHaveText('Sending the photo …');
   // The server's card replaces the sent photo's; focus stays in the queue.
+  sent.release();
   await expect(queueHeading).toBeFocused();
+  await expect(queue.getByRole('status')).toHaveText(looking);
 
   await choose.setInputFiles(picturePath);
   const refused = queue
     .getByRole('listitem')
     .filter({ hasText: 'That photo is too large.' });
   await expect(refused).toBeVisible();
+  await scan(page);
   // Sending a refused photo again would be refused again.
   await expect(refused.getByRole('button', { name: 'Try again' })).toHaveCount(
     0,
@@ -204,6 +209,7 @@ test('a photo that did not go through can be sent again or removed', async ({
   await expect(
     signedOut.getByRole('button', { name: 'Try again' }),
   ).toHaveCount(0);
+  await scan(page);
   expect(answers).toHaveLength(0);
 });
 

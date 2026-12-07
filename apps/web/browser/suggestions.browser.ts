@@ -168,6 +168,7 @@ test('recovering a finished suggestion keeps an outfit chosen after it', async (
   await expect(
     page.getByRole('status').filter({ hasText: suggested }),
   ).toBeVisible();
+  expect(requestId).not.toBe('');
   await swapPiece(page, 'White cotton shirt', 'Blue Oxford shirt');
   await expectSaved(page);
   // The tab still remembers the finished job, as after a lost answer.
@@ -176,6 +177,10 @@ test('recovering a finished suggestion keeps an outfit chosen after it', async (
     [`rota-suggestion-${today}`, requestId],
   );
   await page.reload();
+  // The page finds the finished job again, and keeps the later choice.
+  await expect(
+    page.getByRole('status').filter({ hasText: suggested }),
+  ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Change Blue Oxford shirt' }),
   ).toBeVisible();
