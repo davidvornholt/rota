@@ -99,11 +99,6 @@ const emulateRoundedPhone = async (
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
 };
 
-/**
- * Focuses a control as the keyboard would. A tooltip opens only on visible
- * focus, which the browser shows for a programmatic focus when the last input
- * came from the keyboard rather than the pointer that signed in.
- */
 const bottomOf = async (locator: playwright.Locator) => {
   const box = await locator.boundingBox();
   return (box?.y ?? Number.POSITIVE_INFINITY) + (box?.height ?? 0);
