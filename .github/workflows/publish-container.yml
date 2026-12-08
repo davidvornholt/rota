@@ -98,7 +98,7 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=registry,ref=ghcr.io/davidvornholt/rota:buildcache
-          cache-to: type=registry,ref=ghcr.io/davidvornholt/rota:buildcache,mode=max,image-manifest=true,oci-mediatypes=true
+          cache-to: type=registry,ref=ghcr.io/davidvornholt/rota:buildcache,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd
 
   release:
     needs: [gate, build]
