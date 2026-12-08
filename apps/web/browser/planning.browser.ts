@@ -350,6 +350,7 @@ test('a dress takes the place of the top and bottom and saves as a whole outfit'
   await expect(
     page.getByText('Saved to your outfits.', { exact: true }),
   ).toBeVisible();
+  await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: 'Remove dress', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(emptySlot(page, 'bottom')).toBeFocused();
