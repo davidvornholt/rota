@@ -44,6 +44,8 @@ const serverEnv = createEnv({
     GITHUB_ALLOWED_ACCOUNT_ID: z.string().regex(/^[1-9]\d*$/u),
     ANTHROPIC_API_KEY: z.string().min(1),
     OPENAI_API_KEY: z.string().min(1),
+    /** Another address for OpenAI's API, such as the browser journeys' stand-in. */
+    OPENAI_BASE_URL: z.url().optional(),
     MEDIA_STORE: z.enum(['local', 's3']),
     MEDIA_LOCAL_DIR: z.string().optional(),
     ...s3Variables,

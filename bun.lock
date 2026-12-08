@@ -6,7 +6,7 @@
       "name": "@rota/root",
       "devDependencies": {
         "@biomejs/biome": "2.5.15",
-        "@davidvornholt/standards": "0.49.0",
+        "@davidvornholt/standards": "0.50.0",
         "turbo": "^2.11.13",
         "typescript": "7.0.2",
       },
@@ -53,8 +53,8 @@
         "zod": "^4.6.7",
       },
       "devDependencies": {
-        "@axe-core/playwright": "^4.13.0",
-        "@davidvornholt/a11y-testing": "workspace:*",
+        "@axe-core/playwright": "^4.14.0",
+        "@davidvornholt/browser-testing": "workspace:*",
         "@davidvornholt/typescript-config": "workspace:*",
         "@playwright/test": "1.65.0",
         "@tanstack/router-cli": "^1.168.1",
@@ -73,9 +73,7 @@
         "a11y-playwright": "./src/a11y-playwright.ts",
       },
       "dependencies": {
-        "@axe-core/playwright": "^4.14.0",
-        "@playwright/test": "1.65.0",
-        "playwright-core": "1.65.0",
+        "@davidvornholt/browser-testing": "workspace:*",
       },
       "devDependencies": {
         "@davidvornholt/typescript-config": "workspace:*",
@@ -92,6 +90,23 @@
       "devDependencies": {
         "@davidvornholt/typescript-config": "workspace:*",
         "@types/bun": "^1.4.2",
+        "typescript": "7.0.2",
+      },
+    },
+    "packages/browser-testing": {
+      "name": "@davidvornholt/browser-testing",
+      "version": "0.0.0",
+      "bin": {
+        "isolated-playwright": "./src/isolated-playwright.ts",
+      },
+      "dependencies": {
+        "@axe-core/playwright": "^4.14.0",
+        "@playwright/test": "1.65.0",
+        "playwright-core": "1.65.0",
+      },
+      "devDependencies": {
+        "@davidvornholt/typescript-config": "workspace:*",
+        "@types/bun": "^1.4.3",
         "typescript": "7.0.2",
       },
     },
@@ -203,7 +218,9 @@
 
     "@davidvornholt/a11y-testing": ["@davidvornholt/a11y-testing@workspace:packages/a11y-testing"],
 
-    "@davidvornholt/standards": ["@davidvornholt/standards@0.49.0", "", { "dependencies": { "yaml": "^2.9.1" }, "bin": { "standards": "src/cli.ts" } }, "sha512-P6EGTWrd7aBAIR0kW8tko8TyWZembd7TfvMp80CtVffnCPKkQwes5/spDCsiw16irSQDJ7uIzOCZgCKGqIPcuQ=="],
+    "@davidvornholt/browser-testing": ["@davidvornholt/browser-testing@workspace:packages/browser-testing"],
+
+    "@davidvornholt/standards": ["@davidvornholt/standards@0.50.0", "", { "dependencies": { "yaml": "^2.9.1" }, "bin": { "standards": "src/cli.ts" } }, "sha512-/ZVvlYe23hpWJdw2l0SHtHhLZTOp9+9c4ERobPEe3yicYqq0pN2zm5MJ22Aw2L084167AL78ZiUv/HwkArSm2A=="],
 
     "@davidvornholt/typescript-config": ["@davidvornholt/typescript-config@workspace:packages/typescript-config"],
 
