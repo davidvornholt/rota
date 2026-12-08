@@ -1,6 +1,6 @@
 {
   "upstream": "github:davidvornholt/standards",
-  "sha": "2ad48e70dfc3336ad3d93d4ee826bcf96e87dcf6",
+  "sha": "ec57210e17a8ad6959fcdfc4b6682d07f50035d7",
   "files": {
     ".agents/skills/ci-pipelines/SKILL.md": "749a5d50c43e67ffd11ffb85da874df6accab0e8559fa15abd769170f0426c17",
     ".agents/skills/database/agents/openai.yaml": "4c9f47df24219d5b195c88eef374431f64b453ed1ba057f50d4c11e4549343c1",
@@ -25,7 +25,7 @@
     ".agents/skills/standards-sync/agents/openai.yaml": "34a2d5f7474f257663e98a98999106e7d215c51619ce1467eb9f10a5a8e082bd",
     ".agents/skills/standards-sync/references/github.md": "57c3c565403d7bcbf6cfe2d5a3b509689e38da09014ae89d047db7545bb958f0",
     ".agents/skills/standards-sync/scripts/standards.sh": "25e42a01e05c2a1fe744385992f469b95c09636493d2e3d3e4f2340ed3377427",
-    ".agents/skills/standards-sync/SKILL.md": "5bedc37ff9853696d330582da2bc47911bbf9f98671f16676b904a6a73b47418",
+    ".agents/skills/standards-sync/SKILL.md": "2f9fc2cafb29209433d2274a69791a09aa4d5c2155945560f5d17cb7098a85df",
     ".agents/skills/ux-ui/references/browser-suite.md": "b740b5b9b64c32fb52a35eb67b96f189b34eeb20f5821f808744db1e8fcd92ca",
     ".agents/skills/ux-ui/SKILL.md": "41364c96a202a89e20f8aaa2da3a6c67770c863b2f3f0987977722384c00b48d",
     ".claude/skills": "46e7c0c6e8f3bd5ac2cb8978db058041d60b9034ba2a60c7268777a1438ff117",
@@ -37,7 +37,7 @@
     ".github/settings.json": "2863bfd705fbe5d0a97dd85552cfbe6fe5d3e06cea4d38d29b8830e044b72841",
     ".github/workflows/standards-auto-merge.yml": "62d26e4a2df34fbb530d849fd9028f7280a64c2193712d84f677438447392af1",
     ".github/workflows/standards-sync.yml": "9753204b00b2465e882e6153f3d450c9cfbf125e7b14c599e9f52f8effea97c1",
-    ".github/workflows/standards.yml": "dfa609ed26182a215e666765f85c0cd288aa5643e39f0f2fd08e0ce00afdf020",
+    ".github/workflows/standards.yml": "91b2568278da7d0ac32d6bff38233aa529f3c01329aa3a0a42f07b3c60ceffe9",
     ".mise/config.toml": "650a919aa3f06f5dfe20a047250c84f7afbfcc8886862c4421c61e815d2fd3f6",
     "AGENTS.md": "237029ed3e1926effec9469de59f13ba8d36ccf27c26cdd25e429f30c5f4b6b5",
     "biome.base.jsonc": "dfbb68e27f205db9471484ea15837ca72ce08065747c4e33b7492b2391c4c9e7",
