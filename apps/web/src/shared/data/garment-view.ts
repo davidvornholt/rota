@@ -16,7 +16,11 @@ import {
   mediaSrcSet,
   type VariantWidth,
 } from '#/shared/media/media-variants.ts';
-import { daysBetween, type LocalDate } from '#/shared/time/local-date.ts';
+import {
+  addDays,
+  daysBetween,
+  type LocalDate,
+} from '#/shared/time/local-date.ts';
 import { careFromDates } from './garment-care.ts';
 
 export type GarmentImageView = {
@@ -71,12 +75,26 @@ export type GarmentView = {
   readonly original: GarmentImageView | undefined;
   readonly studio: GarmentImageView | undefined;
   readonly wears: number;
+  /** Days worn in the seven days ending today, today included. */
+  readonly wearsLastSevenDays: number;
   readonly lastWornOn: LocalDate | null;
   readonly daysSinceWorn: number | null;
   readonly costPerWear: number | null;
 };
 
 const centsPerUnit = 100;
+const recentWearDays = 7;
+
+/** Days worn in the seven days ending `today`, today included. */
+export const wearsInLastSevenDays = (
+  dates: ReadonlyArray<LocalDate>,
+  today: LocalDate,
+): number =>
+  new Set(
+    dates.filter(
+      (day) => day > addDays(today, -recentWearDays) && day <= today,
+    ),
+  ).size;
 
 export type WearFacts = {
   readonly dates: ReadonlyArray<LocalDate>;
@@ -197,6 +215,7 @@ export const toGarmentView = ({
     original: imageView(garment.images.original, 'cover', urlFor),
     studio: imageView(garment.images.studio, 'contain', urlFor),
     wears,
+    wearsLastSevenDays: wearsInLastSevenDays(facts?.dates ?? [], today),
     lastWornOn,
     daysSinceWorn: lastWornOn === null ? null : daysBetween(lastWornOn, today),
     costPerWear:

@@ -41,6 +41,7 @@ const garment = (
   original: undefined,
   studio: undefined,
   wears: 0,
+  wearsLastSevenDays: 0,
   lastWornOn: null,
   daysSinceWorn: null,
   costPerWear: null,

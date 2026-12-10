@@ -113,6 +113,7 @@ const Picture = ({
         label="Worn"
         value={garment.wears === 0 ? 'Never' : `${garment.wears}×`}
       />
+      <Fact label="Last 7 days" value={`${garment.wearsLastSevenDays}×`} />
       <Fact
         label="Last worn"
         value={

@@ -321,7 +321,7 @@ test('a failed laundry request keeps the plan, blocks repeats while busy, and ca
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('laundry lists pieces worn since washing, closest to the wash first, and sends one to the basket or counts it washed', async ({
+test('laundry lists pieces worn since washing, closest to the wash first, sends one to the basket or counts it washed, and opens a piece', async ({
   page,
 }) => {
   await signInTo(page, 'worn');
@@ -332,6 +332,9 @@ test('laundry lists pieces worn since washing, closest to the wash first, and se
     blueOxfordShirt,
     navyChinos,
   ]);
+  await expect(
+    worn.getByRole('listitem').filter({ hasText: 'Navy chinos' }),
+  ).toContainText('1× in 7 days');
   await scan(page);
   await worn
     .getByRole('button', { name: 'Put in basket: Navy chinos', exact: true })
@@ -351,4 +354,14 @@ test('laundry lists pieces worn since washing, closest to the wash first, and se
   await expect(laundry.getByRole('status')).toHaveText('Laundry updated.');
   await expect(waiting.getByRole('listitem')).toHaveCount(1);
   await expect(waiting.getByRole('listitem')).toContainText('Navy chinos');
+
+  // A row opens its garment, which counts the past week's wears too.
+  await waiting.getByRole('link', { name: 'Navy chinos', exact: true }).click();
+  await expect(
+    page.getByRole('textbox', { name: 'Name', exact: true }),
+  ).toHaveValue('Navy chinos');
+  await expect(
+    page.getByText('Last 7 days', { exact: true }).locator('..'),
+  ).toContainText('1×');
+  await scan(page);
 });
