@@ -321,7 +321,7 @@ test('a failed laundry request keeps the plan, blocks repeats while busy, and ca
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('laundry lists pieces worn since washing, closest to the wash first, sends one to the basket or counts it washed, and opens a piece', async ({
+test('laundry lists pieces worn since washing, the longest rested first, sends one to the basket or counts it washed, and opens a piece', async ({
   page,
 }) => {
   await signInTo(page, 'worn');

@@ -25,20 +25,20 @@ const piece = (
   }) as GarmentView;
 
 describe('wornSinceWashing', () => {
-  it('lists worn pieces outside the laundry, closest to the wash first', () => {
+  it('lists worn pieces outside the laundry, the longest rested first, then the closest to the wash', () => {
     const listed = wornSinceWashing([
       piece('clean', [0, 4], '2026-11-01'),
       piece('in laundry', [2, 2], '2026-11-20', true),
-      piece('jeans', [3, 4], '2026-11-20'),
-      piece('blazer', [3, 20], '2026-11-11'),
       piece('chinos', [3, 4], '2026-11-22'),
-      piece('shirt', [1, 2], null),
+      piece('jeans', [2, 4], '2026-11-20'),
+      piece('blazer', [3, 20], '2026-11-11'),
+      piece('shirt', [1, 2], '2026-11-20'),
     ]);
     expect(listed.map((garment) => garment.name)).toEqual([
-      'chinos',
-      'jeans',
-      'shirt',
       'blazer',
+      'shirt',
+      'jeans',
+      'chinos',
     ]);
   });
 });
