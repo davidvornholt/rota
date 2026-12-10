@@ -127,6 +127,7 @@ export const LaundryPage = ({
         <div className="lg:col-start-1 lg:row-start-3">
           <WornSinceWashing
             garments={worn}
+            today={view.actualToday}
             disabled={busy}
             onBasket={(id) => {
               care(id, 'laundry').catch(() => undefined);

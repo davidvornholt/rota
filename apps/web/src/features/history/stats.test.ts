@@ -35,6 +35,7 @@ const garment = (
   readyOn: null,
   assumedCleanOn: null,
   wearsSinceWash: 0,
+  firstWearSinceWash: null,
   studioError: null,
   studioState: { status: 'idle' },
   image: undefined,

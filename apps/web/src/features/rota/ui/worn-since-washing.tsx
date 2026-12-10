@@ -1,15 +1,18 @@
 import type { GarmentView } from '#/shared/data/garment-view.ts';
+import type { LocalDate } from '#/shared/time/local-date.ts';
 import { IconButton } from '#/shared/ui/icon-button.tsx';
 import { LaundryItem } from './laundry-item.tsx';
 import { wearsStatus } from './laundry-lists.ts';
 
 export const WornSinceWashing = ({
   garments,
+  today,
   disabled,
   onBasket,
   onWashed,
 }: {
   readonly garments: ReadonlyArray<GarmentView>;
+  readonly today: LocalDate;
   readonly disabled: boolean;
   readonly onBasket: (id: string) => void;
   readonly onWashed: (id: string) => void;
@@ -22,7 +25,7 @@ export const WornSinceWashing = ({
           <LaundryItem
             key={garment.id}
             garment={garment}
-            status={wearsStatus(garment)}
+            status={wearsStatus(garment, today)}
           >
             <div className="flex items-center">
               <IconButton

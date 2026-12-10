@@ -9,6 +9,8 @@ import type { WearEntry } from './wear-log-repository.ts';
 
 export type GarmentCare = {
   readonly wearsSinceWash: number;
+  /** The first day worn since the last wash; null while clean. */
+  readonly firstWearSinceWash: LocalDate | null;
   readonly inLaundry: boolean;
   readonly readyOn: LocalDate | null;
   readonly assumedCleanOn: LocalDate | null;
@@ -50,6 +52,7 @@ export const careFromDates = (
     .sort((left, right) => left.localeCompare(right));
   const budget = effectiveWearBudget(garment, settings.categoryBudgets);
   let wears = 0;
+  let firstWear: LocalDate | null = null;
   let readyOn: LocalDate | null = null;
   let assumedCleanOn: LocalDate | null = returned ? manualReturn : null;
   for (const day of worn) {
@@ -57,6 +60,9 @@ export const careFromDates = (
       assumedCleanOn = readyOn;
       readyOn = null;
       wears = 0;
+    }
+    if (wears === 0) {
+      firstWear = day;
     }
     wears += 1;
     if (hasWearBudget(garment) && wears >= budget && readyOn === null) {
@@ -67,6 +73,7 @@ export const careFromDates = (
     assumedCleanOn = readyOn;
     readyOn = null;
     wears = 0;
+    firstWear = null;
   }
   if (
     garment.laundryStartedOn !== null &&
@@ -78,6 +85,7 @@ export const careFromDates = (
   }
   return {
     wearsSinceWash: wears,
+    firstWearSinceWash: firstWear,
     inLaundry: readyOn !== null,
     readyOn,
     assumedCleanOn,

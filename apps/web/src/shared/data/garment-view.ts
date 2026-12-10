@@ -45,6 +45,7 @@ export type GarmentView = {
   readonly readyOn: LocalDate | null;
   readonly assumedCleanOn: LocalDate | null;
   readonly wearsSinceWash: number;
+  readonly firstWearSinceWash: LocalDate | null;
   readonly id: string;
   readonly status: GarmentStatus;
   readonly name: string;

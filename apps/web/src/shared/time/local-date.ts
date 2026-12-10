@@ -90,6 +90,25 @@ export const formatDayMonth = (date: LocalDate): string =>
     timeZone: 'UTC',
   }).format(utcDateOf(date));
 
+const daysInRecentWeek = 6;
+
+/**
+ * A past day as people say it: `today`, `yesterday`, the weekday within the
+ * last week, such as `Friday`, and otherwise the date, such as `22 Nov`.
+ */
+export const formatRecentDay = (date: LocalDate, today: LocalDate): string => {
+  const ago = daysBetween(date, today);
+  if (ago === 0) {
+    return 'today';
+  }
+  if (ago === 1) {
+    return 'yesterday';
+  }
+  return ago > 1 && ago <= daysInRecentWeek
+    ? formatWeekday(date)
+    : formatDayMonth(date);
+};
+
 export const formatLongDate = (date: LocalDate): string =>
   new Intl.DateTimeFormat('en-GB', {
     weekday: 'long',
