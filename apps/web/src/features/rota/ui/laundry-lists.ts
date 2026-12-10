@@ -22,13 +22,22 @@ export const wornSinceWashing = (
         (right.lastWornOn ?? '').localeCompare(left.lastWornOn ?? ''),
     );
 
-/** Such as `2 of 4 wears · last worn 22 Nov`. */
-export const wearsStatus = (garment: GarmentView): string => {
-  const wears = `${garment.wearsSinceWash} of ${garment.effectiveBudget} wears`;
-  return garment.lastWornOn === null
-    ? wears
-    : `${wears} · last worn ${formatDayMonth(garment.lastWornOn)}`;
-};
+/**
+ * Such as `2 of 4 wears · 3× in 7 days · last worn 22 Nov`. The week's count
+ * is left out when it is zero, because the last-worn date already says so.
+ */
+export const wearsStatus = (garment: GarmentView): string =>
+  [
+    `${garment.wearsSinceWash} of ${garment.effectiveBudget} wears`,
+    garment.wearsLastSevenDays === 0
+      ? null
+      : `${garment.wearsLastSevenDays}× in 7 days`,
+    garment.lastWornOn === null
+      ? null
+      : `last worn ${formatDayMonth(garment.lastWornOn)}`,
+  ]
+    .filter((part) => part !== null)
+    .join(' · ');
 
 /**
  * Pieces Rota counted as back from the wash in the last week, unworn since,

@@ -76,7 +76,9 @@ test('marking a worn garment clean resets its count, keeps its history and edits
   await expect(page.getByText('0 / 2', { exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(markClean).toHaveCount(0);
-  await expect(page.getByText('1×', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Worn', { exact: true }).locator('..'),
+  ).toContainText('1×');
   await expect(name).toHaveValue('My edited shirt');
   await expect(
     page.getByRole('button', { name: 'Send to laundry', exact: true }),

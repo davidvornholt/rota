@@ -21,6 +21,7 @@ const piece = (
     effectiveBudget: budget,
     inLaundry,
     lastWornOn: lastWornOn === null ? null : localDate(lastWornOn),
+    wearsLastSevenDays: 0,
   }) as GarmentView;
 
 describe('wornSinceWashing', () => {
@@ -43,9 +44,15 @@ describe('wornSinceWashing', () => {
 });
 
 describe('wearsStatus', () => {
-  it('names the wears and, when known, the last day worn', () => {
-    expect(wearsStatus(piece('chinos', [2, 4], '2026-11-22'))).toBe(
-      '2 of 4 wears · last worn 22 Nov',
+  it('names the wears, those of the past seven days, and, when known, the last day worn', () => {
+    expect(
+      wearsStatus({
+        ...piece('chinos', [2, 4], '2026-11-22'),
+        wearsLastSevenDays: 3,
+      }),
+    ).toBe('2 of 4 wears · 3× in 7 days · last worn 22 Nov');
+    expect(wearsStatus(piece('blazer', [2, 20], '2026-11-02'))).toBe(
+      '2 of 20 wears · last worn 2 Nov',
     );
     expect(wearsStatus(piece('shirt', [1, 2], null))).toBe('1 of 2 wears');
   });
