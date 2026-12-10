@@ -334,7 +334,7 @@ test('laundry lists pieces worn since washing, closest to the wash first, sends 
   ]);
   await expect(
     worn.getByRole('listitem').filter({ hasText: 'Navy chinos' }),
-  ).toContainText('1× in 7 days');
+  ).toContainText('1 of 4 wears · last worn yesterday');
   await scan(page);
   await worn
     .getByRole('button', { name: 'Put in basket: Navy chinos', exact: true })

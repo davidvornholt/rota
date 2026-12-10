@@ -1,7 +1,7 @@
 import type { GarmentView } from '#/shared/data/garment-view.ts';
 import {
   addDays,
-  formatDayMonth,
+  formatRecentDay,
   type LocalDate,
 } from '#/shared/time/local-date.ts';
 
@@ -23,21 +23,21 @@ export const wornSinceWashing = (
     );
 
 /**
- * Such as `2 of 4 wears · 3× in 7 days · last worn 22 Nov`. The week's count
- * is left out when it is zero, because the last-worn date already says so.
+ * Such as `3 of 4 wears since 15 Nov · last worn Friday`: the wears since the
+ * last wash and when they began, so three wears in three days reads apart from
+ * three over three weeks. The start is left out when it is the last-worn day.
  */
-export const wearsStatus = (garment: GarmentView): string =>
-  [
-    `${garment.wearsSinceWash} of ${garment.effectiveBudget} wears`,
-    garment.wearsLastSevenDays === 0
-      ? null
-      : `${garment.wearsLastSevenDays}× in 7 days`,
-    garment.lastWornOn === null
-      ? null
-      : `last worn ${formatDayMonth(garment.lastWornOn)}`,
-  ]
-    .filter((part) => part !== null)
-    .join(' · ');
+export const wearsStatus = (garment: GarmentView, today: LocalDate): string => {
+  const first = garment.firstWearSinceWash;
+  const wears = `${garment.wearsSinceWash} of ${garment.effectiveBudget} wears${
+    first === null || first === garment.lastWornOn
+      ? ''
+      : ` since ${formatRecentDay(first, today)}`
+  }`;
+  return garment.lastWornOn === null
+    ? wears
+    : `${wears} · last worn ${formatRecentDay(garment.lastWornOn, today)}`;
+};
 
 /**
  * Pieces Rota counted as back from the wash in the last week, unworn since,

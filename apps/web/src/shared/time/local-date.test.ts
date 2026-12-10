@@ -4,6 +4,7 @@ import {
   addDays,
   daysBetween,
   daysInRange,
+  formatRecentDay,
   hourIn,
   localDate,
   todayIn,
@@ -60,5 +61,17 @@ describe('local dates', () => {
     expect(
       daysInRange(localDate('2026-09-05'), localDate('2026-09-03')),
     ).toEqual([]);
+  });
+});
+
+describe('formatRecentDay', () => {
+  it('says today, yesterday, the weekday within the last week, and the date before', () => {
+    // 26 Nov 2026 is a Thursday.
+    const today = localDate('2026-11-26');
+    const said = (day: string) => formatRecentDay(localDate(day), today);
+    expect(said('2026-11-26')).toBe('today');
+    expect(said('2026-11-25')).toBe('yesterday');
+    expect(said('2026-11-20')).toBe('Friday');
+    expect(said('2026-11-19')).toBe('19 Nov');
   });
 });

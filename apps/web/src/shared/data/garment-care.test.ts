@@ -29,6 +29,7 @@ describe('automatic laundry', () => {
     const worn = ['2026-09-01', '2026-09-03'];
     expect(care(worn, '2026-09-03')).toEqual({
       wearsSinceWash: 2,
+      firstWearSinceWash: localDate('2026-09-01'),
       inLaundry: true,
       readyOn: localDate('2026-09-07'),
       assumedCleanOn: null,
@@ -36,6 +37,7 @@ describe('automatic laundry', () => {
     expect(care(worn, '2026-09-06').inLaundry).toBeTrue();
     expect(care(worn, '2026-09-07')).toEqual({
       wearsSinceWash: 0,
+      firstWearSinceWash: null,
       inLaundry: false,
       readyOn: null,
       assumedCleanOn: localDate('2026-09-07'),
@@ -48,6 +50,9 @@ describe('automatic laundry', () => {
   it('replays multiple cycles and counts a wear on the return date', () => {
     const worn = ['2026-09-01', '2026-09-03', '2026-09-07', '2026-09-09'];
     expect(care(worn, '2026-09-07').wearsSinceWash).toBe(1);
+    expect(care(worn, '2026-09-07').firstWearSinceWash).toBe(
+      localDate('2026-09-07'),
+    );
     expect(care(worn, '2026-09-10').readyOn).toBe(localDate('2026-09-13'));
     expect(care(worn, '2026-09-13').wearsSinceWash).toBe(0);
   });
