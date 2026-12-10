@@ -10,7 +10,11 @@ const recentReturnDays = 7;
 const wearsLeft = (garment: GarmentView) =>
   garment.effectiveBudget - garment.wearsSinceWash;
 
-/** Worn but not yet washed, the closest to its wash first, then the most recently worn. */
+/**
+ * Worn but not yet washed, the longest rested first, because the list is read
+ * to choose a piece to wear again. Pieces last worn on the same day put the
+ * one closest to its wash first.
+ */
 export const wornSinceWashing = (
   garments: ReadonlyArray<GarmentView>,
 ): ReadonlyArray<GarmentView> =>
@@ -18,8 +22,8 @@ export const wornSinceWashing = (
     .filter((garment) => !garment.inLaundry && garment.wearsSinceWash > 0)
     .sort(
       (left, right) =>
-        wearsLeft(left) - wearsLeft(right) ||
-        (right.lastWornOn ?? '').localeCompare(left.lastWornOn ?? ''),
+        (left.lastWornOn ?? '').localeCompare(right.lastWornOn ?? '') ||
+        wearsLeft(left) - wearsLeft(right),
     );
 
 /**
