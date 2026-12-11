@@ -16,7 +16,7 @@
     "db:studio": "bun --env-file=.env.local run drizzle-kit studio"
   },
   "dependencies": {
-    "@effect/sql-pg": "^4.2.0",
+    "@effect/sql-pg": "^4.2.1",
     "drizzle-orm": "^0.45.4",
     "effect": "^4.2.1",
     "pg": "^8.23.1"
