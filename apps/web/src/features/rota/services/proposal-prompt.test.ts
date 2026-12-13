@@ -63,6 +63,24 @@ const worn = (date: string, garmentId: string, slot: Slot): WearEntry => ({
   source: 'proposed',
 });
 
+const promptLines = (rotation: RotationInput) => {
+  const continuing = continuations(rotation);
+  return buildProposalPrompt({
+    today: rotation.today,
+    weather: mild,
+    yesterday: undefined,
+    upcoming: [],
+    forecastStale: false,
+    occasion: null,
+    styleNote: '',
+    continuations: continuing,
+    slotChoices: slotChoicesFor(rotation, continuing, []),
+    recent: [],
+    taste: new Map(),
+    imageFor: () => undefined,
+  }).parts.flatMap((part) => ('text' in part ? [part.text] : []));
+};
+
 it('says how many wears each garment has left, so a last wear does not read as the limit', () => {
   const grey = garment('grey', ['bottom']);
   const jeans = garment('jeans', ['bottom']);
@@ -81,21 +99,7 @@ it('says how many wears each garment has left, so a last wear does not read as t
     settings: { laundryDays: 4, cooldownDays: 3, categoryBudgets: {} },
     excluded: new Set(),
   };
-  const continuing = continuations(rotation);
-  const lines = buildProposalPrompt({
-    today: rotation.today,
-    weather: mild,
-    yesterday: undefined,
-    upcoming: [],
-    forecastStale: false,
-    occasion: null,
-    styleNote: '',
-    continuations: continuing,
-    slotChoices: slotChoicesFor(rotation, continuing, []),
-    recent: [],
-    taste: new Map(),
-    imageFor: () => undefined,
-  }).parts.flatMap((part) => ('text' in part ? [part.text] : []));
+  const lines = promptLines(rotation);
   const line = (name: string) =>
     lines.find((text) => text.includes(`— ${name}: `));
   expect(line('grey')).toStartWith('C1 (bottom)');
@@ -108,6 +112,29 @@ it('says how many wears each garment has left, so a last wear does not read as t
   expect(line('cream')).toContain(
     '; worn 0 of 4 times since washing, 4 wears left',
   );
+});
+
+it('keeps each garment note with its continuing piece or alternative and omits blank notes', () => {
+  const rotation: RotationInput = {
+    cleanTop: false,
+    today: mild.date,
+    log: [worn('2026-09-06', 'chinos', 'bottom')],
+    garments: [
+      { ...garment('chinos', ['bottom']), notes: 'Wear with a belt.' },
+      { ...garment('tee', ['top']), notes: ' Weekends only. ' },
+      { ...garment('shirt', ['top']), notes: '  ' },
+    ],
+    settings: { laundryDays: 4, cooldownDays: 3, categoryBudgets: {} },
+    excluded: new Set(),
+  };
+  const lines = promptLines(rotation);
+  expect(
+    lines.find((line) => line.startsWith('C1 (bottom) — chinos')),
+  ).toContain('garment note "Wear with a belt."');
+  expect(lines.find((line) => line.includes('— tee: '))).toContain(
+    'garment note "Weekends only."',
+  );
+  expect(lines.filter((line) => line.includes('garment note'))).toHaveLength(2);
 });
 
 it("passes the wearer's style note to every proposal and leaves it out when empty", () => {
