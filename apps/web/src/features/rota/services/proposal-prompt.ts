@@ -76,6 +76,7 @@ export const proposalSystemPrompt = [
   "You choose today's outfit for the wearer of Rota, a one-person wardrobe app, from the garments offered below. Answer with their aliases.",
   'Garments are rated for warmth (1 light, 2 medium, 3 heavy) and formality (1 casual; 2 smart, covering smart and business casual; 3 formal). The forecast covers 05:00–20:00 local time. The wearer puts on a coat to go outside, which Rota does not track, so the outfit only needs to be warm enough indoors.',
   "Dress for the weather and the day's occasion note, then the wearer's style note. When neither note says how dressy to be, dress casual to smart.",
+  'Follow each garment note about when and how to wear that piece. Unless the wearer explicitly picked it, choose it only when its stated conditions are met. Past wears and wears left before washing do not override those conditions.',
   "Choose an outfit the wearer will want to wear, in colours that go well together. Recent days and each garment's wear counts show what the wearer chooses, and the suggestion counts show what they wore when Rota suggested it: follow how they combine and layer pieces, and bring in a garment they wear less now and then rather than repeat the same outfits.",
   'Clothes are worn several times between washes, so keep a continuing garment unless the day calls for something else, and prefer a partly worn garment with wears left to a freshly washed one.',
   'An outfit is a top and a bottom, or a dress in their place. With a dress, leave the top and bottom null unless it is worn over a top or with leggings; a continuing bottom may be left out then. Include suitable shoes and a bag when offered, and add an underlayer, overlayer, hat or scarf only when the day calls for one.',
@@ -139,8 +140,9 @@ const tasteWords = (taste: Taste | undefined): string => {
     : `${worn}; suggested by Rota on ${plural(taste.suggestedDays, 'day')}, worn on ${taste.takenDays} of them`;
 };
 
-const describeGarment = (garment: Garment): string =>
-  [
+const describeGarment = (garment: Garment): string => {
+  const note = garment.notes.trim();
+  return [
     garment.category +
       (garment.subcategory === '' ? '' : `, ${garment.subcategory}`),
     `warmth ${garment.warmth}/3`,
@@ -151,9 +153,11 @@ const describeGarment = (garment: Garment): string =>
     garment.material === '' ? undefined : garment.material,
     garment.pattern === '' ? undefined : garment.pattern,
     garment.rainOk ? undefined : 'not for rain',
+    note === '' ? undefined : `garment note ${JSON.stringify(note)}`,
   ]
     .filter((part) => part !== undefined)
     .join('; ');
+};
 
 const slotInstruction = (
   open: SlotChoices,
