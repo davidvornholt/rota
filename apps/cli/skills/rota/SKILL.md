@@ -10,7 +10,7 @@ Run `rota --help` for commands and `rota <command> --help` for options. Output i
 - If a command reports `NotSignedIn`, ask the user to run `rota login` in their own terminal. It waits for the user to approve a code in the browser, so don't run it yourself.
 - Show garments to the user: embed each path that `rota garments picture <id...>` prints in your reply as `![name](/absolute/path)`. Use `--width 320` for several garments at once and the default 640 for a closer look.
 - Use the ids that commands print. Garments with `inLaundry: true` aren't available until `readyOn`.
-- A new garment waits with status `review`, which only `rota garments list --all` shows. Check what Rota read from the photo, correct wrong fields with `rota garments edit`, then accept it.
+- A new garment waits with status `review`, which `rota garments list --all` shows. Check what Rota read from the photo, correct wrong fields with `rota garments edit`, then accept it.
 - A garment's own `wearBudget` overrides its category's in the settings' `wearBudgets`; `null` follows the category. `styleNote` holds the user's lasting style preferences, which every proposal follows after the day's occasion. When the user states a new one, read the current note, replace any preference the new one revises, keep the rest, and save the whole note with `rota settings set --style-note`.
 - When the user has given a garment away or stopped wearing it, retire it. Delete a garment or an outfit only when the user asks.
 - A complete outfit has a top and a bottom, or a dress.

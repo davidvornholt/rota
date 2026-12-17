@@ -24,7 +24,6 @@ export const hasAuthorizedSession = async (
   headers: Headers,
 ): Promise<boolean> => (await authorizedIdentity(headers)) !== null;
 
-/** Makes the allowed GitHub account the administrator of the `personal` wardrobe once it has signed in. */
 const ensureOwner = async () => {
   await pool.query(
     `insert into member (id, user_id, name, admin)
