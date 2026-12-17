@@ -24,8 +24,7 @@ export const hasAuthorizedSession = async (
   headers: Headers,
 ): Promise<boolean> => (await authorizedIdentity(headers)) !== null;
 
-/** Bootstrap from the existing trusted account even before its first post-upgrade visit. */
-export const ensureOwner = async () => {
+const ensureOwner = async () => {
   await pool.query(
     `insert into member (id, user_id, name, admin)
     select 'personal', u.id, u.name, true from "user" u join account a on a.user_id = u.id

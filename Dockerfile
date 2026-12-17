@@ -4,7 +4,6 @@ FROM docker.io/oven/bun:1.4.5-alpine AS deps
 WORKDIR /app
 
 COPY package.json bun.lock ./
-COPY patches ./patches
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages/browser-testing/package.json ./packages/browser-testing/package.json
 COPY packages/api/package.json ./packages/api/package.json
@@ -23,7 +22,6 @@ FROM docker.io/oven/bun:1.4.5-alpine AS prod-deps
 WORKDIR /app
 
 COPY package.json bun.lock ./
-COPY patches ./patches
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages/browser-testing/package.json ./packages/browser-testing/package.json
 COPY packages/api/package.json ./packages/api/package.json

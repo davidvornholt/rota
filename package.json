@@ -28,8 +28,5 @@
   "packageManager": "bun@1.4.5",
   "devDatabase": {
     "postgresVersion": "18"
-  },
-  "patchedDependencies": {
-    "drizzle-kit@0.31.11": "patches/drizzle-kit@0.31.11.patch"
   }
 }

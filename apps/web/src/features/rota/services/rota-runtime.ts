@@ -1,8 +1,6 @@
 import { Effect, Layer } from 'effect';
 import { asIdentity, type Identity } from '#/shared/auth/identity.ts';
-import { ensureOwner } from '#/shared/auth/session.ts';
 import { pool } from '#/shared/db/database.ts';
-
 import { featureRuntime } from '#/shared/runtime/infrastructure.ts';
 import { readWardrobeClock } from '#/shared/time/wardrobe-clock.ts';
 import { ForecastService } from './forecast-service.ts';
@@ -32,7 +30,6 @@ const tickOne = (): Promise<
   );
 
 export const runScheduledTick = async () => {
-  await ensureOwner();
   const result =
     await pool.query<Identity>(`select id, user_id as "userId", name, admin from member
     where enabled and (admin or exists (select 1 from passkey where user_id = member.user_id))`);

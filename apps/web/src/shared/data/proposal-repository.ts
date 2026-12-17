@@ -20,14 +20,8 @@ export const ProposalItemSchema = Schema.Struct({
   slot: SlotSchema,
   /** True when the engine carried the garment over from yesterday. */
   continued: Schema.Boolean,
-  /**
-   * True when the wearer kept the garment before asking for the suggestion.
-   * Proposals stored before this was recorded lack it and read as Rota's
-   * choices.
-   */
-  pinned: Schema.Boolean.pipe(
-    Schema.withDecodingDefaultKey(Effect.succeed(false)),
-  ),
+  /** True when the wearer kept the garment before asking for the suggestion. */
+  pinned: Schema.Boolean,
   /** Which day of its wear budget today is, counting today. */
   dayOfBudget: Schema.Number,
   budget: Schema.Number,
