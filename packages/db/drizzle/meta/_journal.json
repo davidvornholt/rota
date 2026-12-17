@@ -141,6 +141,13 @@
       "when": 1797503565005,
       "tag": "0019_proposal_items_pinned",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797534553123,
+      "tag": "0020_drop_account_issuer",
+      "breakpoints": true
     }
   ]
 }
