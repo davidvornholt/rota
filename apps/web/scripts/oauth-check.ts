@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createPool } from '@rota/db/connections';
 import { migrateDatabase } from '@rota/db/migrate';
+import { symmetricDecrypt } from 'better-auth/crypto';
 import { Effect } from 'effect';
 
 // This fixture never touches a normal development or production database.
@@ -81,7 +82,7 @@ try {
       Promise.resolve(providerResponse(input)),
     { preconnect: originalFetch.preconnect },
   );
-  const { handleAuth } = await import('../src/shared/auth/auth.ts');
+  const { auth, handleAuth } = await import('../src/shared/auth/auth.ts');
   appPool = (await import('../src/shared/db/database.ts')).pool;
   const cookie = (response: Response) =>
     response.headers
@@ -130,15 +131,24 @@ try {
     assert.equal(session.status, ok);
     return (await session.json()).user.id as string;
   };
+  const assertEncryptedToken = async (userId: string) => {
+    const { rows } = await pool.query(
+      'select access_token from account where user_id=$1',
+      [userId],
+    );
+    const stored = rows[0]?.access_token;
+    assert.ok(typeof stored === 'string' && stored.length > 0);
+    assert.notEqual(stored, token);
+    assert.equal(
+      await symmetricDecrypt({
+        key: (await auth.$context).secretConfig,
+        data: stored,
+      }),
+      token,
+    );
+  };
   assert.equal(await login(), existingUser);
-  assert.notEqual(
-    (
-      await pool.query('select access_token from account where id=$1', [
-        existingUser,
-      ])
-    ).rows[0].access_token,
-    token,
-  );
+  await assertEncryptedToken(existingUser);
   assert.equal(
     (await pool.query('select count(*)::int as count from account')).rows[0]
       .count,
@@ -165,12 +175,7 @@ try {
   await pool.query('delete from "user" where id=$1', [existingUser]);
   profileId = allowedId;
   const newUser = await login();
-  const [inserted] = (
-    await pool.query('select access_token from account where user_id=$1', [
-      newUser,
-    ])
-  ).rows;
-  assert.notEqual(inserted.access_token, token);
+  await assertEncryptedToken(newUser);
   const requestsBeforeInvalidState = providerRequests;
   const invalid = await callback({ state: 'invalid-state', cookie: '' });
   assert.equal(invalid.status, redirect);
