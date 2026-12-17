@@ -7,9 +7,8 @@
  * Postgres wire protocol itself and has no way to adopt a `pg` pool, and
  * better-auth has no Effect adapter. So the client opens a pool of its own.
  *
- * Their sizes split the ten connections the single `pg` pool was allowed
- * before (pg's default), so a process still never holds more than ten against
- * a production Postgres whose 100 connections every app on the host shares.
+ * Their sizes add up to ten, so a process never holds more than ten against a
+ * production Postgres whose 100 connections every app on the host shares.
  * Both pools open connections on demand and close idle ones after ten seconds;
  * the Effect client checks every ten seconds, so it can take up to twenty.
  *
