@@ -21,7 +21,7 @@
     "test:oauth": "bun --env-file=.env.local run scripts/oauth-check.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.18.0",
+    "@anthropic-ai/sdk": "^1.21.0",
     "@better-auth/passkey": "1.7.30",
     "@effect/sql-pg": "^4.2.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
@@ -37,7 +37,7 @@
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "effect": "^4.2.1",
-    "lucide-react": "^1.89.0",
+    "lucide-react": "^1.92.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
@@ -51,10 +51,10 @@
     "@playwright/test": "1.65.0",
     "@tanstack/router-cli": "^1.168.2",
     "@types/bun": "^1.4.2",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   }
 }
