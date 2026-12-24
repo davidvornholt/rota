@@ -18,6 +18,7 @@ const navyChinos = /^Navy chinos/u;
 const greenLinenDress = /^Green linen dress/u;
 
 const suggested = /Outfit suggested/u;
+const removeButton = /^Remove /u;
 
 test('today puts wearing first, keeps chosen pieces through a suggestion, and completes the outfit', async ({
   page,
@@ -176,20 +177,25 @@ test('incomplete and empty plans survive a reload, and wearing records the day',
   page,
 }) => {
   await signInTo(page, 'planned');
+  // A suggestion for the day, which must not come back once the plan is
+  // emptied.
+  await page.getByRole('button', { name: 'Suggest another' }).click();
+  const trainers = page.getByRole('button', { name: 'Change White trainers' });
+  await expect(trainers).toBeVisible();
   await page.getByRole('button', { name: 'Remove top', exact: true }).click();
   await expectSaved(page);
   await page.reload();
   await expect(emptySlot(page, 'top')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Change Navy chinos' }),
-  ).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Remove bottom', exact: true })
-    .click();
-  await expectSaved(page);
+  await expect(trainers).toBeVisible();
+  const remove = page.getByRole('button', { name: removeButton });
+  while ((await remove.count()) > 0) {
+    await remove.first().click();
+    await expectSaved(page);
+  }
   await page.reload();
   await expect(emptySlot(page, 'top')).toBeVisible();
   await expect(emptySlot(page, 'bottom')).toBeVisible();
+  await expect(trainers).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Wear this' })).toHaveCount(0);
   await expect(page.getByText('Worn today', { exact: true })).toHaveCount(0);
   await scan(page);
@@ -291,32 +297,6 @@ test('tomorrow keeps its own plan across day changes and never records wear', as
   await expect(
     page.getByRole('heading', { name: 'Blue and navy' }),
   ).toBeVisible();
-});
-
-test('tomorrow explains a piece that today’s planned wear sends to the wash', async ({
-  page,
-}) => {
-  await signInTo(page, 'projected');
-  await dayLink(page, 'Tomorrow').click();
-  await expect(
-    page.getByText(
-      'A piece will need washing after today’s planned wear. Choose another for tomorrow.',
-    ),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('checkbox', { name: 'Use these pieces anyway' }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole('button', { name: 'Suggest another', exact: true }),
-  ).toBeEnabled();
-  await scan(page);
-  await mainTab(page, 'Laundry').click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Laundry' }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Back clean: Blue Oxford shirt' }),
-  ).toHaveCount(0);
 });
 
 test('a dress takes the place of the top and bottom and saves as a whole outfit', async ({

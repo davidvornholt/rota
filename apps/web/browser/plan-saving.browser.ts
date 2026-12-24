@@ -84,9 +84,16 @@ test('a saved outfit chosen after wearing today opens tomorrow without changing 
     page.getByRole('heading', { name: 'Tomorrow starts here.' }),
   ).toBeVisible();
   await expect(page.getByText('Based on Blue and navy')).toBeVisible();
+  await expectSaved(page);
   await dayLink(page, 'Today').click();
   await expect(
     page.getByRole('heading', { name: 'Today, dressed.' }),
+  ).toBeVisible();
+  // Reloaded on today, so the address no longer carries the chosen outfit.
+  await page.reload();
+  await dayLink(page, 'Tomorrow').click();
+  await expect(
+    page.getByRole('button', { name: 'Change Blue Oxford shirt' }),
   ).toBeVisible();
 });
 
@@ -186,6 +193,10 @@ test('autosave keeps edits responsive while slow, explains a failure, and saves 
     fail ? route.fulfill({ status: 502, body: '' }) : route.continue(),
   );
   await dayLink(page, 'Tomorrow').click();
+  // Today's page has an empty top slot too, until tomorrow's replaces it.
+  await expect(
+    page.getByRole('heading', { name: 'Tomorrow starts here.' }),
+  ).toBeVisible();
   await emptySlot(page, 'top').click();
   await page
     .getByRole('dialog')
@@ -222,34 +233,43 @@ test('the clean-top choice shows at once, saves the latest choice after a slow s
   const toggle = page.getByRole('checkbox', {
     name: 'Freshly washed top tomorrow',
   });
+  const suggest = page.getByRole('button', {
+    name: 'Suggest an outfit',
+    exact: true,
+  });
   await expect(
     page.getByText('Applies to your next suggestion for this day.', {
       exact: true,
     }),
   ).toBeVisible();
+  await toggle.check();
+  await expect(suggest).toBeEnabled();
+  await page.reload();
+  await expect(toggle).toBeChecked();
+
+  // Turned off while that save is held, then on again: the second choice
+  // wins over the first.
   const slow = gate();
   await routeServerCall(page, 'planningChange', async (route) => {
     await slow.opened;
     await route.continue();
   });
-  await toggle.check();
-  await expect(toggle).toBeChecked();
-  await expect(toggle).toBeEnabled();
   await toggle.uncheck();
   await expect(toggle).not.toBeChecked();
+  await expect(toggle).toBeEnabled();
+  await toggle.check();
+  await expect(toggle).toBeChecked();
   slow.release();
-  await expect(
-    page.getByRole('button', { name: 'Suggest an outfit', exact: true }),
-  ).toBeEnabled();
+  await expect(suggest).toBeEnabled();
   await page.unrouteAll({ behavior: 'wait' });
   await page.reload();
-  await expect(toggle).not.toBeChecked();
+  await expect(toggle).toBeChecked();
 
   await routeServerCall(page, 'planningChange', (route) =>
     route.fulfill({ status: 502, body: '' }),
   );
   await toggle.click();
   await expect(page.getByRole('alert')).toBeVisible();
-  await expect(toggle).not.toBeChecked();
+  await expect(toggle).toBeChecked();
   await scan(page);
 });

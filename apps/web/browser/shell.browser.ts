@@ -213,6 +213,9 @@ test('an icon button names itself, opens a dialog, and gets focus back when the 
 }) => {
   await signInTo(page, 'dressed');
   const save = page.getByRole('button', { name: 'Save as a reusable outfit' });
+  // Until the page has checked for a running suggestion, the button takes
+  // focus but ignores Enter.
+  await expect(save).toBeEnabled();
   await keyboardFocus(save);
   await expect(page.getByRole('tooltip')).toHaveText(
     'Save as a reusable outfit',
