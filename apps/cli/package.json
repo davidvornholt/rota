@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun build --compile src/app/cli.ts --outfile dist/rota",
+    "build": "bun build --compile --no-compile-autoload-dotenv --no-compile-autoload-bunfig src/app/cli.ts --outfile dist/rota",
     "check-types": "tsc --noEmit",
     "test": "bun test"
   },
