@@ -184,19 +184,32 @@ test('a press outside the card menu or on its button closes it', async ({
 });
 
 test('a double-click on a card menu action acts once', async ({ page }) => {
-  // Here the question scrolls into view after the first click and moves
-  // Choose for tomorrow under the pointer before the second.
+  // At this size the Edit dialog puts the bottom's Change button where Edit
+  // was, so a second click that got through would open its piece chooser.
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const { more, action } = await openOutfits(page);
   await more.click();
-  await action('Delete').dblclick();
-  await expect(
-    page.getByRole('group', { name: 'Delete this saved outfit?' }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Outfits' }),
-  ).toBeVisible();
+  const box = await action('Edit').boundingBox();
+  if (box === null) {
+    throw new Error('Edit is not on screen.');
+  }
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.dblclick(x, y);
+  const dialog = page.getByRole('dialog', { name: 'Edit Blue and navy' });
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  const change = dialog.getByRole('button', { name: 'Change Navy chinos' });
+  // Fails when a layout change moves the button away from where Edit was,
+  // rather than passing without testing anything.
+  expect(
+    await change.evaluate(
+      (button, [pointX, pointY]) =>
+        button.contains(document.elementFromPoint(pointX, pointY)),
+      [x, y] as const,
+    ),
+  ).toBe(true);
 });
 
 test('delete from the card menu asks first, and Cancel returns to the menu button', async ({
