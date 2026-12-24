@@ -40,7 +40,7 @@ export type RecentDay = {
   readonly date: LocalDate;
   /** What was worn, in worn order. */
   readonly pieces: ReadonlyArray<Piece>;
-  /** What the day's proposal chose and the wearer did not wear, leaving out what they kept themselves; empty when they wore it all, null without a proposal. */
+  /** What the day's proposal chose and the wearer did not wear, leaving out what they kept themselves; empty when they wore it all, null without a proposal or when the record doesn't show what became of it. */
   readonly passedOver: ReadonlyArray<Piece> | null;
 };
 

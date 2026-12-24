@@ -2,7 +2,10 @@ import { expect, it } from 'bun:test';
 import type { Garment } from '#/shared/data/garment.ts';
 import type { Slot } from '#/shared/data/garment-types.ts';
 import type { Proposal } from '#/shared/data/proposal-repository.ts';
-import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
+import type {
+  WearEntry,
+  WearSource,
+} from '#/shared/data/wear-log-repository.ts';
 import { localDate } from '#/shared/time/local-date.ts';
 import { choiceContext, recentSummary } from './proposal-assembly.ts';
 import { buildProposalPrompt } from './proposal-prompt.ts';
@@ -40,11 +43,16 @@ const garment = (id: string): Garment => ({
   images: {},
 });
 
-const worn = (date: string, garmentId: string, slot: Slot): WearEntry => ({
+const worn = (
+  date: string,
+  garmentId: string,
+  slot: Slot,
+  source: WearSource = 'override',
+): WearEntry => ({
   wornOn: localDate(date),
   garmentId,
   slot,
-  source: 'override',
+  source,
 });
 
 const suggested = (
@@ -204,4 +212,48 @@ it('doesn’t list a garment the wearer kept, then changed, as passed over', () 
     localDate('2026-09-07'),
   );
   expect(recent[0]?.passedOver).toEqual([]);
+});
+
+it('says only what the record shows about Rota’s suggestion', () => {
+  const recent = recentSummary(
+    [
+      // Only the top was recorded: nothing is known about the jeans.
+      worn('2026-09-03', 'tee', 'top'),
+      worn('2026-09-04', 'shirt', 'top'),
+      // Filled in through catch-up, when the wearer may not have seen Rota's suggestion.
+      worn('2026-09-05', 'tee', 'top', 'backfill'),
+      worn('2026-09-05', 'chinos', 'bottom', 'backfill'),
+      // A dress takes the place of the top and the bottom.
+      worn('2026-09-06', 'dress', 'dress'),
+    ],
+    [
+      suggested('2026-09-03', '2026-09-03T04:00:00Z', [
+        ['shirt', 'top'],
+        ['jeans', 'bottom'],
+      ]),
+      suggested('2026-09-04', '2026-09-04T04:00:00Z', [
+        ['shirt', 'top'],
+        ['jeans', 'bottom'],
+      ]),
+      suggested('2026-09-05', '2026-09-05T04:00:00Z', [
+        ['shirt', 'top'],
+        ['jeans', 'bottom'],
+      ]),
+      suggested('2026-09-06', '2026-09-06T04:00:00Z', [
+        ['shirt', 'top'],
+        ['jeans', 'bottom'],
+      ]),
+    ],
+    ['tee', 'shirt', 'jeans', 'chinos', 'dress'].map(garment),
+    localDate('2026-09-07'),
+  );
+  expect(recent.map((day) => day.passedOver)).toEqual([
+    [{ slot: 'top', name: 'shirt' }],
+    null,
+    null,
+    [
+      { slot: 'top', name: 'shirt' },
+      { slot: 'bottom', name: 'jeans' },
+    ],
+  ]);
 });

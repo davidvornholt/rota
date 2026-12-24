@@ -30,7 +30,7 @@ import {
   type RotationInput,
 } from '../rotation.ts';
 import type { ProposalAnswer } from '../schemas/proposal-answer.ts';
-import { tasteFrom } from '../taste.ts';
+import { suggestionDecided, tasteFrom } from '../taste.ts';
 import type {
   AliasedGarment,
   RecentDay,
@@ -103,7 +103,8 @@ export const slotChoicesFor = (
 /**
  * The last two weeks of the log as named outfits, oldest first. A day with a
  * proposal also says which pieces Rota chose and the wearer did not wear, from the
- * day's last proposal, the one they saw before getting dressed.
+ * day's last proposal, the one they saw before getting dressed, as far as the
+ * record shows it: see `suggestionDecided`.
  */
 export const recentSummary = (
   log: ReadonlyArray<WearEntry>,
@@ -130,21 +131,30 @@ export const recentSummary = (
       const outfit = outfitOn(recent, date);
       const wornIds = new Set(Object.values(outfit));
       const proposal = lastProposal.get(date);
+      const decided = suggestionDecided(
+        recent.filter((entry) => entry.wornOn === date),
+      );
+      const chosenByRota =
+        proposal?.payload.items.filter((item) => !item.pinned) ?? [];
+      const passedOver = chosenByRota.filter(
+        (item) => decided(item) && !wornIds.has(item.garmentId),
+      );
       return {
         date,
         pieces: slotOrder.flatMap((slot) => {
           const id = outfit[slot];
           return id === undefined ? [] : [{ slot, name: nameOf(id) }];
         }),
+        // Without a passed-over piece, the day says nothing unless the
+        // record shows every suggested piece was worn.
         passedOver:
-          proposal === undefined
+          proposal === undefined ||
+          (passedOver.length === 0 && !chosenByRota.every(decided))
             ? null
-            : proposal.payload.items
-                .filter((item) => !(item.pinned || wornIds.has(item.garmentId)))
-                .map((item) => ({
-                  slot: item.slot,
-                  name: nameOf(item.garmentId),
-                })),
+            : passedOver.map((item) => ({
+                slot: item.slot,
+                name: nameOf(item.garmentId),
+              })),
       };
     });
 };
