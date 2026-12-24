@@ -6,6 +6,7 @@
  */
 
 import type { Garment } from '#/shared/data/garment.ts';
+import { type Slot, separateSlots } from '#/shared/data/garment-types.ts';
 import type { Proposal } from '#/shared/data/proposal-repository.ts';
 import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
 import {
@@ -25,7 +26,8 @@ export type Taste = {
   readonly windowDays: number;
   /**
    * Days with a recorded outfit on which Rota chose the garment itself, not
-   * as yesterday's garment continuing or as a garment the wearer kept.
+   * as yesterday's garment continuing or as a garment the wearer kept, and
+   * the record shows whether the wearer took it: see `suggestionDecided`.
    */
   readonly suggestedDays: number;
   /** Of those days, the ones on which the wearer wore it. */
@@ -56,24 +58,68 @@ const idsByDate = <T>(
   return byDate;
 };
 
+// The places every outfit fills that a slot takes. A dress takes both.
+const requiredPlaces = (slot: Slot): ReadonlyArray<Slot> => {
+  if (slot === 'dress') {
+    return separateSlots;
+  }
+  return separateSlots.includes(slot) ? [slot] : [];
+};
+
+/**
+ * Whether a day's record shows if the wearer took a piece Rota suggested. A
+ * day filled in through catch-up shows nothing, because Rota suggests every
+ * morning whether or not the wearer looks. Otherwise a record that holds the
+ * piece shows it was taken. Every outfit has a top and a bottom, or a dress in
+ * their place, so a record with nothing in the place a missing piece takes
+ * shows only that the wearer didn't record that place. A slot no outfit needs,
+ * such as a hat, is decided by any record.
+ */
+export const suggestionDecided = (
+  record: ReadonlyArray<WearEntry>,
+): ((piece: {
+  readonly garmentId: string;
+  readonly slot: Slot;
+}) => boolean) => {
+  if (
+    record.length === 0 ||
+    record.some((entry) => entry.source === 'backfill')
+  ) {
+    return () => false;
+  }
+  const worn = new Set(record.map((entry) => entry.garmentId));
+  const filled = new Set(record.flatMap((entry) => requiredPlaces(entry.slot)));
+  return ({ garmentId, slot }) => {
+    const places = requiredPlaces(slot);
+    return (
+      worn.has(garmentId) ||
+      places.length === 0 ||
+      places.some((place) => filled.has(place))
+    );
+  };
+};
+
 /** Each garment's taste over the window that ends yesterday. */
 export const tasteFrom = (input: TasteInput): ReadonlyMap<string, Taste> => {
   const from = addDays(input.today, -tasteWindowDays);
   const inWindow = (date: LocalDate) => date >= from && date < input.today;
+  const recorded = input.log.filter((entry) => inWindow(entry.wornOn));
   const worn = idsByDate(
-    input.log.filter((entry) => inWindow(entry.wornOn)),
+    recorded,
     (entry) => entry.wornOn,
     (entry) => [entry.garmentId],
   );
   const suggested = idsByDate(
-    input.proposals.filter(
-      (proposal) => inWindow(proposal.forDate) && worn.has(proposal.forDate),
-    ),
+    input.proposals.filter((proposal) => inWindow(proposal.forDate)),
     (proposal) => proposal.forDate,
-    (proposal) =>
-      proposal.payload.items
-        .filter((item) => !(item.continued || item.pinned))
-        .map((item) => item.garmentId),
+    (proposal) => {
+      const decided = suggestionDecided(
+        recorded.filter((entry) => entry.wornOn === proposal.forDate),
+      );
+      return proposal.payload.items
+        .filter((item) => !(item.continued || item.pinned) && decided(item))
+        .map((item) => item.garmentId);
+    },
   );
   const daysWith = (
     byDate: ReadonlyMap<LocalDate, ReadonlySet<string>>,

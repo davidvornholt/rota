@@ -2,7 +2,10 @@ import { expect, it } from 'bun:test';
 import type { Garment } from '#/shared/data/garment.ts';
 import type { Slot } from '#/shared/data/garment-types.ts';
 import type { Proposal } from '#/shared/data/proposal-repository.ts';
-import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
+import type {
+  WearEntry,
+  WearSource,
+} from '#/shared/data/wear-log-repository.ts';
 import { localDate } from '#/shared/time/local-date.ts';
 import { tasteFrom } from './taste.ts';
 
@@ -39,11 +42,16 @@ const garment = (id: string, createdAt: string): Garment => ({
   images: {},
 });
 
-const worn = (date: string, garmentId: string, slot: Slot): WearEntry => ({
+const worn = (
+  date: string,
+  garmentId: string,
+  slot: Slot,
+  source: WearSource = 'override',
+): WearEntry => ({
   wornOn: localDate(date),
   garmentId,
   slot,
-  source: 'override',
+  source,
 });
 
 const proposal = (
@@ -219,4 +227,71 @@ it('doesn’t count a garment the wearer kept before asking as Rota’s choice',
   });
   expect(taste.get('kept shirt')?.suggestedDays).toBe(0);
   expect(taste.get('shorts')).toMatchObject({ suggestedDays: 1, takenDays: 1 });
+});
+
+it('counts a suggestion against a garment only when the record shows what the wearer wore in its place', () => {
+  const taste = tasteFrom({
+    today,
+    timeZone: 'Europe/Berlin',
+    log: [
+      // Only the top was recorded: nothing is known about the trousers.
+      worn('2026-12-01', 'shirt', 'top'),
+      // A dress takes the place of the top and the trousers.
+      worn('2026-12-02', 'dress', 'dress'),
+      // Hats are optional, so leaving one out is a choice.
+      worn('2026-12-03', 'shirt', 'top'),
+      worn('2026-12-03', 'jeans', 'bottom'),
+    ],
+    proposals: [
+      proposal('2026-12-01', [
+        ['shirt', 'top', 'rota'],
+        ['trousers', 'bottom', 'rota'],
+      ]),
+      proposal('2026-12-02', [
+        ['shirt', 'top', 'rota'],
+        ['trousers', 'bottom', 'rota'],
+      ]),
+      proposal('2026-12-03', [
+        ['other dress', 'dress', 'rota'],
+        ['cap', 'hat', 'rota'],
+      ]),
+    ],
+    garments: ['shirt', 'trousers', 'dress', 'jeans', 'other dress', 'cap'].map(
+      (id) => garment(id, longAgo),
+    ),
+  });
+  expect(taste.get('trousers')).toMatchObject({
+    suggestedDays: 1,
+    takenDays: 0,
+  });
+  expect(taste.get('shirt')).toMatchObject({ suggestedDays: 2, takenDays: 1 });
+  expect(taste.get('other dress')).toMatchObject({
+    suggestedDays: 1,
+    takenDays: 0,
+  });
+  expect(taste.get('cap')).toMatchObject({ suggestedDays: 1, takenDays: 0 });
+});
+
+it('reads no suggestion from a day filled in through catch-up', () => {
+  const taste = tasteFrom({
+    today,
+    timeZone: 'Europe/Berlin',
+    log: [
+      worn('2026-12-01', 'tee', 'top', 'backfill'),
+      worn('2026-12-01', 'jeans', 'bottom', 'backfill'),
+    ],
+    proposals: [
+      proposal('2026-12-01', [
+        ['shirt', 'top', 'rota'],
+        ['jeans', 'bottom', 'rota'],
+      ]),
+    ],
+    garments: ['tee', 'shirt', 'jeans'].map((id) => garment(id, longAgo)),
+  });
+  expect(taste.get('shirt')).toMatchObject({ suggestedDays: 0, takenDays: 0 });
+  expect(taste.get('jeans')).toMatchObject({
+    wornDays: 1,
+    suggestedDays: 0,
+    takenDays: 0,
+  });
 });
