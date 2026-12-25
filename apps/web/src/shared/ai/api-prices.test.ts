@@ -1,15 +1,17 @@
 import { expect, it } from 'bun:test';
 import { apiPrice } from './api-prices.ts';
 
-const claude = { provider: 'anthropic', model: 'claude-opus-5-5' } as const;
-it('prices Claude Opus 5.5 and its fallback models at their own rates', () => {
-  expect(apiPrice(claude)).toMatchObject({
-    input: 4,
-    output: 20,
-    imageInput: 4,
-    cachedInput: 0.2,
-    cacheWrite: 5,
-  });
+const claude = { provider: 'anthropic', model: 'claude-opus-5-6' } as const;
+it('prices Claude Opus 5.6 and its fallback models at their own rates', () => {
+  for (const model of ['claude-opus-5-6', 'claude-opus-5-5']) {
+    expect(apiPrice({ ...claude, model })).toMatchObject({
+      input: 4,
+      output: 20,
+      imageInput: 4,
+      cachedInput: 0.2,
+      cacheWrite: 5,
+    });
+  }
   for (const model of ['claude-opus-5', 'claude-opus-4-8']) {
     expect(apiPrice({ ...claude, model })).toMatchObject({
       input: 5,
