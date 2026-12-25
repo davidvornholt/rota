@@ -16,12 +16,19 @@ const opusFiveRates: ClaudeRates = {
   cachedInput: 0.5,
   cacheWrite: 6.25,
 };
+const opusFiveFiveRates: ClaudeRates = {
+  input: 4,
+  output: 20,
+  cachedInput: 0.2,
+  cacheWrite: 5,
+};
 /**
- * Claude Opus 5.5, which Rota asks, and Claude Opus 5 and Claude Opus 4.8,
- * which answer its server-side fallbacks at their own rates.
+ * Claude Opus 5.6, which Rota asks, and the models that may answer its
+ * server-side fallbacks at their own rates.
  */
 const claudeRates: Readonly<Record<string, ClaudeRates>> = {
-  'claude-opus-5-5': { input: 4, output: 20, cachedInput: 0.2, cacheWrite: 5 },
+  'claude-opus-5-6': opusFiveFiveRates,
+  'claude-opus-5-5': opusFiveFiveRates,
   'claude-opus-5': opusFiveRates,
   'claude-opus-4-8': opusFiveRates,
 };
@@ -65,7 +72,7 @@ export const apiPrice = ({
     imageInput: rates.input,
     imageOutput: 0,
     source: 'https://platform.claude.com/docs/en/about-claude/pricing',
-    checkedOn: '2026-12-04',
+    checkedOn: '2026-12-25',
     basis: 'Claude API standard pricing; five-minute cache writes',
   };
 };
