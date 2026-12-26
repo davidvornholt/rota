@@ -63,10 +63,6 @@ export const RotationSettingsInputSchema = Schema.Struct({
   revision: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
 });
 
-export type SaveRotationSettingsInput = Schema.Schema.Type<
-  typeof RotationSettingsInputSchema
->;
-
 export const decodeLocationQuery =
   Schema.decodeUnknownSync(LocationQuerySchema);
 export const decodeSaveLocationInput = Schema.decodeUnknownSync(

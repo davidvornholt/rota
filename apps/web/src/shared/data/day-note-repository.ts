@@ -16,7 +16,6 @@ const DatedNoteRow = Schema.Struct({
     date: 'for_date',
   }),
 );
-export type DayNote = Schema.Schema.Type<typeof DatedNoteRow>;
 const decodeDatedNotes = Schema.decodeUnknownEffect(Schema.Array(DatedNoteRow));
 const readNote = readError('The day note');
 const writeNote = writeError('The day note');

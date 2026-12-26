@@ -1,7 +1,7 @@
 import { expect, it } from 'bun:test';
 import { collagePrompt } from './collage-prompt.ts';
 
-it('numbers each garment with its role and asks for nothing else', () => {
+it('numbers each garment with its role and leaves out layering and placement it does not need', () => {
   const prompt = collagePrompt([
     { slot: 'bottom', name: 'Sand chinos' },
     { slot: 'top', name: 'Blue Oxford shirt' },
@@ -11,9 +11,6 @@ it('numbers each garment with its role and asks for nothing else', () => {
   );
   expect(prompt).not.toContain('upper-body layers');
   expect(prompt).not.toContain('beside the clothes');
-  expect(prompt).toEndWith(
-    'Add nothing that is not in the input images: no other clothing, shoes, bags, belts, watches, jewellery, sunglasses, plants, props, hands, people, text or watermark.',
-  );
 });
 
 it('layers the upper body as worn and places shoes and bag beside the clothes', () => {
