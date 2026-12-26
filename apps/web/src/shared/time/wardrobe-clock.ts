@@ -18,9 +18,7 @@ export type WardrobeClock = {
 };
 
 /** The settings together with what day and hour it is where the wardrobe stands. */
-export const readWardrobeClock = (
-  now: Date = new Date(),
-): Effect.Effect<
+export const readWardrobeClock = (): Effect.Effect<
   WardrobeClock,
   Effect.Error<ReturnType<SettingsRepository['Service']['read']>>,
   SettingsRepository
@@ -28,6 +26,7 @@ export const readWardrobeClock = (
   Effect.map(
     Effect.flatMap(SettingsRepository, (repository) => repository.read()),
     (settings) => {
+      const now = new Date();
       const timeZone = wardrobeTimeZone(settings);
       return {
         settings,

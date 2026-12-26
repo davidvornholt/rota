@@ -8,7 +8,7 @@ import {
   quietButtonClass,
   signalButtonClass,
 } from '#/shared/ui/classes.ts';
-import { IconLink } from '#/shared/ui/icon-link.tsx';
+import { IconButton } from '#/shared/ui/icon-button.tsx';
 import { Notice } from '#/shared/ui/notice.tsx';
 import {
   accessFn,
@@ -123,13 +123,13 @@ export const PeoplePage = () => {
             </div>
             <div className="flex flex-wrap items-start gap-2">
               {currentPerson.data?.id === person.id ? (
-                <IconLink
+                <IconButton
                   icon="edit"
                   label="Open my wardrobe"
                   linkOptions={{ to: '/wardrobe' }}
                 />
               ) : (
-                <IconLink
+                <IconButton
                   icon="eye"
                   label={`View ${person.name}’s wardrobe`}
                   linkOptions={{

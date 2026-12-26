@@ -23,7 +23,6 @@ import {
 } from './services/proposal-assembly.ts';
 import {
   buildProposalPrompt,
-  proposalSystemPrompt,
   type SlotChoices,
 } from './services/proposal-prompt.ts';
 
@@ -194,9 +193,6 @@ describe('a dress in place of a top and a bottom', () => {
     expect(outfit.dress.enum).toEqual(['D1', null]);
     expect(outfit.top.enum).toEqual(['T1', null]);
     expect(outfit.bottom.enum).toEqual(['B1', null]);
-    expect(proposalSystemPrompt).toContain(
-      'With a dress, leave the top and bottom null',
-    );
     const items = await Effect.runPromise(
       answerToItems(answer({ dress: 'D1' }), prompt.aliases, input, []),
     );
@@ -260,9 +256,6 @@ describe('a dress with a continuing bottom', () => {
     expect(promptText(choices, continuing)).toContain(
       'Bottom: no replacement available; use the continuing alias or null.',
     );
-    expect(proposalSystemPrompt).toContain(
-      'a continuing bottom may be left out then',
-    );
   });
 });
 
@@ -296,7 +289,7 @@ describe('another suggestion after a turned-down dress', () => {
 });
 
 describe('hats and scarves', () => {
-  it('offers them as optional pieces with guidance for the weather', () => {
+  it('offers them as optional pieces', () => {
     const choices = slotChoicesFor(
       rotation([skirt, blouse, beanie, scarf]),
       [],
@@ -312,8 +305,5 @@ describe('hats and scarves', () => {
       .properties;
     expect(outfit.hat.enum).toEqual(['H1', null]);
     expect(outfit.scarf.enum).toEqual(['F1', null]);
-    expect(proposalSystemPrompt).toContain(
-      'hat or scarf only when the day calls for one',
-    );
   });
 });

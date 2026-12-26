@@ -61,17 +61,7 @@
     }
   }
 
-  --animate-stroke-in: stroke-in 360ms var(--ease-out-strong) both;
   --animate-fill-across: fill-across 420ms var(--ease-out-strong) both;
-
-  @keyframes stroke-in {
-    from {
-      transform: scaleY(0);
-    }
-    to {
-      transform: scaleY(1);
-    }
-  }
 
   @keyframes fill-across {
     from {

@@ -41,5 +41,3 @@ export const decodeLogOutfitInput =
 export const decodeBackfillInput =
   Schema.decodeUnknownSync(BackfillInputSchema);
 export const decodeLogDaysInput = Schema.decodeUnknownSync(LogDaysInputSchema);
-export type LogOutfitInput = Schema.Schema.Type<typeof LogOutfitInputSchema>;
-export type LogDaysInput = Schema.Schema.Type<typeof LogDaysInputSchema>;

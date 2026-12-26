@@ -126,15 +126,10 @@ export const formatMonthYear = (date: LocalDate): string =>
   }).format(utcDateOf(date));
 
 const yearEnd = 4;
-const monthStart = 5;
-const monthEnd = 7;
 const dayStart = 8;
 
 export const yearOf = (date: LocalDate): number =>
   Number(date.slice(0, yearEnd));
-
-export const monthOf = (date: LocalDate): number =>
-  Number(date.slice(monthStart, monthEnd));
 
 export const firstOfMonth = (date: LocalDate): LocalDate =>
   localDate(`${date.slice(0, dayStart)}01`);

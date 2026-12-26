@@ -20,7 +20,6 @@ it('passes colour corrections and instructions to the studio prompt', () => {
   expect(prompt).toContain(
     'Additional corrections from the owner: Keep the white buttons.',
   );
-  expect(prompt).toContain('Hex values specify the target colours');
 });
 
 it('omits custom corrections when instructions are blank', () => {

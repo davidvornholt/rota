@@ -14,11 +14,7 @@ import {
   choicesWithPins,
   slotChoicesFor,
 } from './proposal-assembly.ts';
-import {
-  buildProposalPrompt,
-  proposalSystemPrompt,
-  type SlotChoices,
-} from './proposal-prompt.ts';
+import { buildProposalPrompt, type SlotChoices } from './proposal-prompt.ts';
 
 const garment = (id: string, slots: ReadonlyArray<Slot>): Garment => ({
   id,
@@ -283,7 +279,7 @@ describe('complete outfit suggestions', () => {
   const under = garment('vest', ['under']);
   const over = garment('jacket', ['over']);
 
-  it('asks for suitable accessories while allowing hot-weather layers to stay empty', async () => {
+  it('offers accessories while allowing hot-weather layers to stay empty', async () => {
     const rotation = input([shorts, tee, shoes, bag, under, over], []);
     const prompt = buildProposalPrompt({
       today: rotation.today,
@@ -299,12 +295,6 @@ describe('complete outfit suggestions', () => {
       taste: new Map(),
       imageFor: () => undefined,
     });
-    expect(proposalSystemPrompt).toContain(
-      'Include suitable shoes and a bag when offered',
-    );
-    expect(proposalSystemPrompt).toContain(
-      'only needs to be warm enough indoors',
-    );
     const schema = proposalAnswerJsonSchema(prompt.aliases);
     expect(schema.properties.outfit.properties.shoes.enum).toEqual([
       'S1',

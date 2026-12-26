@@ -40,5 +40,3 @@ export const tabClass =
 
 export const tabActiveClass =
   'text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-signal';
-
-export const hairlineRowClass = 'border-rule border-t';

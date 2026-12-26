@@ -3,7 +3,6 @@ import { collageEntries } from '#/shared/collage/collage-entries.ts';
 import { formatLongDate } from '#/shared/time/local-date.ts';
 import { frameClass } from '#/shared/ui/classes.ts';
 import { IconButton } from '#/shared/ui/icon-button.tsx';
-import { IconLink } from '#/shared/ui/icon-link.tsx';
 import { Notice } from '#/shared/ui/notice.tsx';
 import { ShareOutfitButton } from '#/shared/ui/share-outfit-dialog.tsx';
 import { collectionsOf } from '../outfit-collections.ts';
@@ -91,7 +90,7 @@ export const TodayPage = ({
           <PlanningHeading controller={controller} />
           <div className="mt-6 flex flex-wrap items-center gap-2">
             {worn ? (
-              <IconLink
+              <IconButton
                 icon="edit"
                 label="Edit what you wore"
                 linkOptions={{

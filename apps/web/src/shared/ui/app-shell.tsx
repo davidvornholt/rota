@@ -19,7 +19,6 @@ import { rejectAuthError } from '#/shared/auth/auth-response.ts';
 import { currentPersonFn } from '#/shared/auth/session-fn.ts';
 import { frameClass, tabActiveClass, tabClass } from './classes.ts';
 import { IconButton } from './icon-button.tsx';
-import { IconLink } from './icon-link.tsx';
 import { Notice } from './notice.tsx';
 import { InsideMainLandmark } from './router-fallbacks.tsx';
 import { UnmarkedLink } from './unmarked-link.tsx';
@@ -215,13 +214,13 @@ export const AppShell = () => {
         >
           <span>Rota</span>
           <div className="flex items-center gap-1">
-            <IconLink
+            <IconButton
               icon="key"
               label="Passkeys"
               linkOptions={{ to: '/account' }}
             />
             {person.data?.admin ? (
-              <IconLink
+              <IconButton
                 icon="users"
                 label="People"
                 linkOptions={{ to: '/people' }}

@@ -22,14 +22,6 @@ export const weatherWords = (code: number): string =>
 
 const degrees = (value: number): string => `${Math.round(value)}°`;
 
-export const weatherLine = (day: WeatherDay): string =>
-  [
-    forecastHoursLabel,
-    `${degrees(day.high)} / ${degrees(day.low)}`,
-    weatherWords(day.weatherCode),
-    `${Math.round(day.precipitationProbability)}% rain`,
-  ].join(' · ');
-
-/** The fuller sentence the model reads. */
+/** The sentence the model reads. */
 export const weatherSentence = (day: WeatherDay): string =>
   `${forecastHoursLabel}: high ${degrees(day.high)}C, low ${degrees(day.low)}C, ${weatherWords(day.weatherCode)}, ${Math.round(day.precipitationProbability)}% chance of rain (${day.precipitationMm.toFixed(1)} mm), wind up to ${Math.round(day.windKmh)} km/h`;
