@@ -125,6 +125,7 @@ const usePreloadedTabs = () => {
 };
 
 export const AppShell = () => {
+  // biome-ignore lint/plugin: it only decides whether administrators see a link, and a notice would also reach people who have no such page.
   const person = useQuery({
     queryKey: ['current-person'],
     queryFn: () => currentPersonFn(),
