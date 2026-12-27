@@ -187,7 +187,12 @@ export class IngestService extends Context.Service<IngestService>()(
               `${step}: ${describeFailure(error)}`,
             ),
           ),
-          Effect.catch(() => Effect.void),
+          Effect.catch((unrecorded) =>
+            Effect.logWarning(
+              `The failure could not be recorded, so garment ${id} still shows as being read.`,
+              unrecorded,
+            ),
+          ),
         );
 
       const studioWork = makeStudioWork(garments);

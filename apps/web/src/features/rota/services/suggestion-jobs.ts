@@ -112,7 +112,9 @@ export const makeSuggestionJobs = () => {
           }),
           restore,
           Effect.onExit((exit) => finish(job, exit)),
-          Effect.catchCause(() => Effect.void),
+          Effect.catchCause((cause) =>
+            Effect.logWarning('The requested suggestion failed.', cause),
+          ),
           Effect.forkDetach,
         );
         return job;
