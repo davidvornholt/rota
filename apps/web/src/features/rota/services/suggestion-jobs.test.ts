@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { Effect, Fiber } from 'effect';
+import { Cause, Effect, Fiber, Logger } from 'effect';
 import { TestClock } from 'effect/testing';
 import { localDate } from '#/shared/time/local-date.ts';
 import { ProposalStateError } from '../errors/rota-errors.ts';
@@ -93,6 +93,20 @@ describe('background suggestion recovery', () => {
         );
       }),
     );
+  });
+  it('logs why a suggestion failed', async () => {
+    const causes: Array<unknown> = [];
+    const logger = Logger.make(({ cause }) => {
+      causes.push(Cause.squash(cause));
+    });
+    const failure = new ProposalStateError('This day is already logged.');
+    await run(
+      Effect.gen(function* () {
+        yield* makeSuggestionJobs().start(today, 'first', Effect.fail(failure));
+        yield* TestClock.adjust('1 millis');
+      }).pipe(Effect.provide(Logger.layer([logger]))),
+    );
+    expect(causes).toContain(failure);
   });
   it('interrupts a stuck operation at the deadline instead of leaving it running forever', async () => {
     await run(
