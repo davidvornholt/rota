@@ -47,7 +47,6 @@ export type GenerateError =
   | NotFoundError;
 
 export type SettlementDeps = {
-  /** Saves every write of the work, or none when one of them fails. */
   readonly atomically: <A, E, R>(
     work: Effect.Effect<A, E, R>,
   ) => Effect.Effect<A, E | DataWriteError, R>;

@@ -84,7 +84,6 @@ const insertImage = (
         bytes = excluded.bytes, created_at = now()
 `;
 
-/** Stores one of a garment's images and, with `show`, makes it the one shown. */
 const attachWith =
   (sql: SqlClient.SqlClient, ownerId: string) =>
   (
@@ -96,13 +95,15 @@ const attachWith =
     sql
       .withTransaction(
         Effect.gen(function* () {
-          yield* insertImage(sql, ownerId, { garmentId, kind, image });
+          // The garment comes first, as in a deletion, which locks it before
+          // its images: the other order can deadlock with one.
           if (show) {
             yield* sql`
               update garment set image_choice = ${kind}, updated_at = now()
               where id = ${garmentId} and owner_id = ${ownerId}
             `;
           }
+          yield* insertImage(sql, ownerId, { garmentId, kind, image });
         }),
       )
       .pipe(Effect.mapError(writeGarment));
