@@ -18,6 +18,7 @@ const entries = [{ garmentId: jumperId, slot: 'top' as const }];
 const depsWith = (logged: ReadonlyArray<WearEntry>) => {
   const written: Array<string> = [];
   const deps = {
+    atomically: <A, E, R>(work: Effect.Effect<A, E, R>) => work,
     proposals: {
       latestForDate: () => Effect.succeed(undefined),
       setStatus: () => Effect.void,

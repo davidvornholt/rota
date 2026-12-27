@@ -84,6 +84,29 @@ const insertImage = (
         bytes = excluded.bytes, created_at = now()
 `;
 
+/** Stores one of a garment's images and, with `show`, makes it the one shown. */
+const attachWith =
+  (sql: SqlClient.SqlClient, ownerId: string) =>
+  (
+    garmentId: string,
+    kind: ImageRow['kind'],
+    image: StoredImage,
+    show: boolean,
+  ) =>
+    sql
+      .withTransaction(
+        Effect.gen(function* () {
+          yield* insertImage(sql, ownerId, { garmentId, kind, image });
+          if (show) {
+            yield* sql`
+              update garment set image_choice = ${kind}, updated_at = now()
+              where id = ${garmentId} and owner_id = ${ownerId}
+            `;
+          }
+        }),
+      )
+      .pipe(Effect.mapError(writeGarment));
+
 /** What `create` answers: the garment, and whether it still waits for its reading. */
 export type CreatedGarment = {
   readonly id: string;
@@ -220,16 +243,6 @@ export class GarmentRepository extends Context.Service<GarmentRepository>()(
           }),
         );
 
-      const attachImage = (
-        garmentId: string,
-        kind: 'original' | 'studio',
-        image: StoredImage,
-      ) =>
-        insertImage(sql, owner.id, { garmentId, kind, image }).pipe(
-          Effect.asVoid,
-          Effect.mapError(writeGarment),
-        );
-
       const create = (original: StoredImage, uploadId: string) =>
         insertGarment(sql, owner.id, original, uploadId).pipe(
           Effect.mapError(writeGarment),
@@ -317,7 +330,7 @@ export class GarmentRepository extends Context.Service<GarmentRepository>()(
         list,
         byId,
         create,
-        attachImage,
+        attachImage: attachWith(sql, owner.id),
         applyExtraction,
         update,
         markProcessingError,

@@ -25,6 +25,7 @@ import { SettingsRepository } from '#/shared/data/settings-repository.ts';
 import { WearLogRepository } from '#/shared/data/wear-log-repository.ts';
 import { MediaStore } from '#/shared/media/media-store.ts';
 import { addDays, localDate } from '#/shared/time/local-date.ts';
+import { verifyAtomicWrites } from './verify-atomic-writes.ts';
 import { verifyCollections } from './verify-collections.ts';
 import { verifyCare, verifyDailyDrafts } from './verify-daily-drafts.ts';
 import { verifyDirectLaundry } from './verify-direct-laundry.ts';
@@ -32,7 +33,7 @@ import { verifyFavourites } from './verify-favourites.ts';
 import { verifyGarmentCreation } from './verify-garment-creation.ts';
 import { verifyPlanningIsolation } from './verify-planning-isolation.ts';
 import { verifyScheduledRetry } from './verify-scheduled-retry.ts';
-import { verifySuggestionRollback } from './verify-suggestion-rollback.ts';
+import { verifySuggestionReplacement } from './verify-suggestion-replacement.ts';
 
 const owner = {
   id: 'planning-demo',
@@ -277,7 +278,7 @@ const verify = Effect.gen(function* () {
     'A failed suggestion preserves the saved plan and forecast.',
   );
   failGeneration = false;
-  yield* verifySuggestionRollback(nextClock, [entries[0]]);
+  yield* verifySuggestionReplacement(nextClock, [entries[0]]);
   yield* changePlanning(nextClock, {
     action: 'plan',
     entries,
@@ -362,10 +363,13 @@ try {
   );
   await Effect.runPromise(verify.pipe(Effect.provide(services)));
   await Effect.runPromise(verifyGarmentCreation.pipe(Effect.provide(services)));
+  await Effect.runPromise(
+    verifyAtomicWrites(clock, entries).pipe(Effect.provide(services)),
+  );
   await verifyPlanningIsolation(pool, databaseUrl.href);
   await Effect.runPromise(
     Effect.logInfo(
-      'Planning integration passed: migrations, garment creation and upload retries, suggestions, pinned garments, saved outfits, collections, favourites, plans, wear, weather changes, laundry and scheduled retries.',
+      'Planning integration passed: migrations, garment creation and upload retries, suggestions, pinned garments, saved outfits, collections, favourites, plans, wear, weather changes, laundry, scheduled retries and failed writes.',
     ),
   );
 } finally {

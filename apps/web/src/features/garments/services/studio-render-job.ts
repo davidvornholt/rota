@@ -30,10 +30,7 @@ export const withStudioPersistenceDeadline = <A, E, R>(
   );
 
 type StudioDependencies = {
-  readonly garments: Pick<
-    GarmentRepository['Service'],
-    'attachImage' | 'setImageChoice'
-  >;
+  readonly garments: Pick<GarmentRepository['Service'], 'attachImage'>;
   readonly media: Pick<MediaStore['Service'], 'put'>;
   readonly studio: Pick<StudioRenderer['Service'], 'render'>;
 };
@@ -81,18 +78,20 @@ export const renderStudio = <E>(
     yield* Effect.gen(function* () {
       const stored = yield* deps.media.put(render.bytes, render.mime);
       const dimensions = imageDimensions(render.bytes);
-      yield* deps.garments.attachImage(garment.id, 'studio', {
-        key: stored.key,
-        mime: render.mime,
-        width: dimensions?.width ?? 0,
-        height: dimensions?.height ?? 0,
-        bytes: stored.bytes,
-      });
-      // A garment that showed its photo only because no render existed now shows
-      // the render; a photo the wearer chose over an earlier render stays.
-      if (garment.images.studio === undefined) {
-        yield* deps.garments.setImageChoice(garment.id, 'studio');
-      }
+      yield* deps.garments.attachImage(
+        garment.id,
+        'studio',
+        {
+          key: stored.key,
+          mime: render.mime,
+          width: dimensions?.width ?? 0,
+          height: dimensions?.height ?? 0,
+          bytes: stored.bytes,
+        },
+        // A garment that showed its photo only because no render existed now
+        // shows the render; a photo the wearer chose over an earlier one stays.
+        garment.images.studio === undefined,
+      );
     }).pipe(withStudioPersistenceDeadline);
   });
 

@@ -62,8 +62,7 @@ const setup = (
       studioError = message;
     }),
   );
-  const attachImage = mock(() => Effect.void);
-  const setImageChoice = mock(() => Effect.void);
+  const attachImage = mock((..._write: ReadonlyArray<unknown>) => Effect.void);
   const put = mock(() => putEffect);
   const work = makeStudioWork({ setStudioError });
   const render = (
@@ -80,7 +79,7 @@ const setup = (
       row.id,
       renderStudio(
         {
-          garments: { attachImage, setImageChoice },
+          garments: { attachImage },
           media: { put },
           studio: { render: () => response },
         },
@@ -100,7 +99,6 @@ const setup = (
     render,
     error: () => studioError,
     attachImage,
-    setImageChoice,
     put,
     setStudioError,
   };
@@ -113,12 +111,11 @@ it('passes lazy source preparation to the renderer and stops storage when it fai
       input.pipe(Effect.andThen(Effect.fail(unavailable))),
   );
   const put = mock(() => Effect.succeed({ key: 'new', bytes: 1 }));
-  const attachImage = mock(() => Effect.void);
-  const setImageChoice = mock(() => Effect.void);
+  const attachImage = mock((..._write: ReadonlyArray<unknown>) => Effect.void);
   const result = await Effect.runPromise(
     renderStudio(
       {
-        garments: { attachImage, setImageChoice },
+        garments: { attachImage },
         media: { put },
         studio: { render },
       },
@@ -142,7 +139,6 @@ it('passes lazy source preparation to the renderer and stops storage when it fai
   expect(render).toHaveBeenCalledTimes(1);
   expect(put).not.toHaveBeenCalled();
   expect(attachImage).not.toHaveBeenCalled();
-  expect(setImageChoice).not.toHaveBeenCalled();
 });
 
 describe('studio render persistence', () => {
@@ -155,7 +151,6 @@ describe('studio render persistence', () => {
       await Effect.runPromise(job.render(Effect.fail(unavailable)));
       expect(job.error()).toBe(unavailable.message);
       expect(job.attachImage).not.toHaveBeenCalled();
-      expect(job.setImageChoice).not.toHaveBeenCalled();
       expect(job.put).not.toHaveBeenCalled();
       expect(row).toEqual(original);
       expect(job.setStudioError).toHaveBeenNthCalledWith(1, row.id, null);
@@ -176,7 +171,7 @@ describe('studio render persistence', () => {
     );
     expect(job.error()).toBeNull();
     expect(job.attachImage).toHaveBeenCalledTimes(1);
-    expect(job.setImageChoice).not.toHaveBeenCalled();
+    expect(job.attachImage.mock.lastCall?.at(-1)).toBeFalse();
     expect(row.status).toBe('active');
   });
 });

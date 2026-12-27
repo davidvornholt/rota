@@ -81,10 +81,7 @@ export const storeUpload = (
   });
 
 type ReplacePhotoDependencies = {
-  readonly garments: Pick<
-    GarmentRepository['Service'],
-    'byId' | 'attachImage' | 'setImageChoice'
-  >;
+  readonly garments: Pick<GarmentRepository['Service'], 'byId' | 'attachImage'>;
   readonly media: Pick<MediaStore['Service'], 'put'>;
 };
 
@@ -109,6 +106,5 @@ export const replaceOriginalPhoto = (
       });
     }
     const image = yield* storeUpload(deps, upload);
-    yield* deps.garments.attachImage(id, 'original', image);
-    yield* deps.garments.setImageChoice(id, 'original');
+    yield* deps.garments.attachImage(id, 'original', image, true);
   });

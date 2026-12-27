@@ -43,17 +43,21 @@ const wearSelected = (
             item.slot === entry.slot && item.garmentId === entry.garmentId,
         ),
       );
-    yield* deps.wearLog.replaceDay(
-      date,
-      entries,
-      accepted ? 'proposed' : 'override',
+    yield* deps.atomically(
+      Effect.gen(function* () {
+        yield* deps.wearLog.replaceDay(
+          date,
+          entries,
+          accepted ? 'proposed' : 'override',
+        );
+        if (latest?.status === 'pending') {
+          yield* deps.proposals.setStatus(
+            latest.id,
+            accepted ? 'confirmed' : 'superseded',
+          );
+        }
+      }),
     );
-    if (latest?.status === 'pending') {
-      yield* deps.proposals.setStatus(
-        latest.id,
-        accepted ? 'confirmed' : 'superseded',
-      );
-    }
   });
 
 /** Any proposal made for a day ends the scheduler's backoff for that day. */
