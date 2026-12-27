@@ -23,3 +23,5 @@ The app runs at `http://localhost:3000`. Run `bun run check:fix` for the full ga
 Merging to `main` releases to prod-1 once Standards passes on that commit. The `Roll back` workflow returns to the previous release without undoing migrations.
 
 <!-- Trial. -->
+
+<!-- Trial 2. -->
