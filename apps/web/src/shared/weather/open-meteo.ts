@@ -44,8 +44,8 @@ const retrySchedule = Schedule.max([
 
 const fetchJson = (url: URL): Effect.Effect<unknown, WeatherError> =>
   Effect.tryPromise({
-    try: async () => {
-      const response = await fetch(url);
+    try: async (signal) => {
+      const response = await fetch(url, { signal });
       if (!response.ok) {
         throw new Error(`Open-Meteo answered ${response.status}.`);
       }

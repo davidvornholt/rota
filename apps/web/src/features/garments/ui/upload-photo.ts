@@ -75,7 +75,8 @@ export const uploadPhoto = Effect.fnUntraced(function* (
   form.append(uploadFieldName, prepared, prepared.name);
   form.append(uploadIdFieldName, uploadId);
   const response = yield* Effect.tryPromise({
-    try: () => fetch(uploadEndpoint, { method: 'POST', body: form }),
+    try: (signal) =>
+      fetch(uploadEndpoint, { method: 'POST', body: form, signal }),
     catch: () => unreachable,
   });
   // The upload route sends a signed-out request to the sign-in page.
