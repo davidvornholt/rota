@@ -22,10 +22,17 @@ import { AccessCode, type IssuedCode } from './access-code.tsx';
 import { PersonAccess } from './person-access.tsx';
 import { UsagePanel } from './usage-panel.tsx';
 
+// An administrator reads these dates where they are, which can be another time
+// zone than the one the outfits are planned in.
+const deviceDate = (value: Date | string | number): string =>
+  // biome-ignore lint/plugin: the device's time zone is meant here.
+  new Date(value).toLocaleDateString();
+
 export const PeoplePage = () => {
   const formId = useId();
   const queryClient = useQueryClient();
   const people = useQuery({ queryKey: ['people'], queryFn: () => peopleFn() });
+  // biome-ignore lint/plugin: without it, only the label of the own row is less precise, and the query retries by itself.
   const currentPerson = useQuery({
     queryKey: ['current-person'],
     queryFn: () => currentPersonFn(),
@@ -111,13 +118,12 @@ export const PeoplePage = () => {
               <p className="mt-1 text-ink-muted text-sm">
                 {personStatus(person)} · Last active:{' '}
                 {person.lastActiveAt
-                  ? new Date(person.lastActiveAt).toLocaleDateString()
+                  ? deviceDate(person.lastActiveAt)
                   : 'Not yet'}
               </p>
               {person.codeExpiresAt ? (
                 <p className="text-ink-muted text-sm">
-                  Code expires{' '}
-                  {new Date(person.codeExpiresAt).toLocaleDateString()}
+                  Code expires {deviceDate(person.codeExpiresAt)}
                 </p>
               ) : null}
             </div>

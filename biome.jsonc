@@ -4,6 +4,12 @@
   // davidvornholt/standards. Add project-specific overrides here; never edit
   // biome.base.jsonc locally.
   "extends": ["./biome.base.jsonc"],
+  // Shared rules that each repository turns on itself.
+  "plugins": [
+    "./biome-plugins/no-open-server-function.grit",
+    "./biome-plugins/no-process-time-zone.grit",
+    "./biome-plugins/no-unlogged-recovery.grit"
+  ],
   "files": {
     // Claude workflow scripts are a sandboxed DSL dialect (ambient
     // orchestration globals, top-level return) that Biome's ES module
