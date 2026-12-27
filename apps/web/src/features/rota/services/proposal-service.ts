@@ -362,6 +362,14 @@ export class ProposalService extends Context.Service<ProposalService>()(
         );
 
       const settlement: SettlementDeps = {
+        atomically: (work) =>
+          sql
+            .withTransaction(work)
+            .pipe(
+              Effect.catchTag('SqlError', (cause) =>
+                Effect.fail(writeError('The outfit')(cause)),
+              ),
+            ),
         outfits,
         proposals,
         wearLog,

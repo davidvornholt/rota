@@ -47,6 +47,9 @@ export type GenerateError =
   | NotFoundError;
 
 export type SettlementDeps = {
+  readonly atomically: <A, E, R>(
+    work: Effect.Effect<A, E, R>,
+  ) => Effect.Effect<A, E | DataWriteError, R>;
   readonly outfits: OutfitRepository['Service'];
   readonly proposals: ProposalRepository['Service'];
   readonly wearLog: WearLogRepository['Service'];
@@ -64,7 +67,7 @@ export type SettlementDeps = {
  * is retired, because the day is decided.
  */
 export const logOutfit = (
-  { proposals, wearLog }: SettlementDeps,
+  { atomically, proposals, wearLog }: SettlementDeps,
   date: LocalDate,
   entries: ReadonlyArray<OutfitEntry>,
   source: WearSource,
@@ -78,11 +81,15 @@ export const logOutfit = (
     if (source === 'backfill' && (yield* wearLog.readDay(date)).length > 0) {
       return yield* dayLoggedMeanwhile();
     }
-    yield* wearLog.replaceDay(date, entries, source);
     const latest = yield* proposals.latestForDate(date);
-    if (latest?.status === 'pending') {
-      yield* proposals.setStatus(latest.id, 'superseded');
-    }
+    yield* atomically(
+      Effect.gen(function* () {
+        yield* wearLog.replaceDay(date, entries, source);
+        if (latest?.status === 'pending') {
+          yield* proposals.setStatus(latest.id, 'superseded');
+        }
+      }),
+    );
   });
 
 export type LoggedDay = {
@@ -92,7 +99,8 @@ export type LoggedDay = {
 
 /**
  * A catch-up of several blank days, oldest first. Every day is checked before
- * any is written, so a day logged meanwhile leaves the whole catch-up unsaved.
+ * any is written and they are saved together, so a day logged meanwhile or a
+ * failed write leaves the whole catch-up unsaved.
  */
 export const logDays = (deps: SettlementDeps, days: ReadonlyArray<LoggedDay>) =>
   Effect.gen(function* () {
@@ -102,9 +110,11 @@ export const logDays = (deps: SettlementDeps, days: ReadonlyArray<LoggedDay>) =>
     if (logged.some((entries) => entries.length > 0)) {
       return yield* dayLoggedMeanwhile();
     }
-    yield* Effect.forEach(
-      [...days].sort((left, right) => (left.date < right.date ? -1 : 1)),
-      (day) => logOutfit(deps, day.date, day.entries, 'backfill'),
-      { discard: true },
+    yield* deps.atomically(
+      Effect.forEach(
+        [...days].sort((left, right) => (left.date < right.date ? -1 : 1)),
+        (day) => logOutfit(deps, day.date, day.entries, 'backfill'),
+        { discard: true },
+      ),
     );
   });

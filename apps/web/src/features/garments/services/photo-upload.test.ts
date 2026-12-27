@@ -30,31 +30,33 @@ const conflict = 409;
 
 const setup = (existing = true) => {
   const attachImage = mock(() => Effect.void);
-  const setImageChoice = mock(() => Effect.void);
   const put = mock(() => Effect.succeed({ key: 'new-key', bytes: 3 }));
   const byId = mock(() =>
     existing ? Effect.succeed(garment) : Effect.fail(notFound('The garment')),
   );
   return {
-    deps: { garments: { byId, attachImage, setImageChoice }, media: { put } },
+    deps: { garments: { byId, attachImage }, media: { put } },
     attachImage,
-    setImageChoice,
     put,
   };
 };
 
 describe('replaceOriginalPhoto', () => {
   it('stores the photo as the original and shows it at once', async () => {
-    const { deps, attachImage, setImageChoice } = setup();
+    const { deps, attachImage } = setup();
     await Effect.runPromise(replaceOriginalPhoto(deps, false, 'shirt', photo));
-    expect(attachImage).toHaveBeenCalledWith('shirt', 'original', {
-      key: 'new-key',
-      mime: 'image/png',
-      width,
-      height,
-      bytes: 3,
-    });
-    expect(setImageChoice).toHaveBeenCalledWith('shirt', 'original');
+    expect(attachImage).toHaveBeenCalledWith(
+      'shirt',
+      'original',
+      {
+        key: 'new-key',
+        mime: 'image/png',
+        width,
+        height,
+        bytes: 3,
+      },
+      true,
+    );
   });
 
   it('refuses while a studio picture is rendering and stores nothing', async () => {

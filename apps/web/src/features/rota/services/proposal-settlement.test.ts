@@ -117,6 +117,7 @@ const depsWith = (
     backoff: undefined,
   };
   const deps = {
+    atomically: <A, E, R>(work: Effect.Effect<A, E, R>) => work,
     outfits: {
       plan: () => Effect.succeed({ entries: null }),
       savePlan: (
