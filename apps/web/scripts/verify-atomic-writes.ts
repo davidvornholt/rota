@@ -1,5 +1,6 @@
 // biome-ignore-all lint/suspicious/noMisplacedAssertion: This helper belongs to the executable planning database smoke check, which uses node:assert.
 import assert from 'node:assert/strict';
+import { failingWrites } from '@davidvornholt/failing-writes';
 import { Effect } from 'effect';
 import { acceptEdited } from '#/features/garments/services/accept-edited.ts';
 import { replaceOriginalPhoto } from '#/features/garments/services/photo-upload.ts';
@@ -15,7 +16,6 @@ import type { OutfitEntry } from '#/shared/data/wear-log-repository.ts';
 import { MediaStore } from '#/shared/media/media-store.ts';
 import { addDays } from '#/shared/time/local-date.ts';
 import type { WardrobeClock } from '#/shared/time/wardrobe-clock.ts';
-import { failingWrites } from './failing-writes.ts';
 
 type Changes = {
   readonly [Action in Exclude<PlanningChange['action'], 'suggest'>]: Extract<

@@ -6,6 +6,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages/browser-testing/package.json ./packages/browser-testing/package.json
+COPY packages/failing-writes/package.json ./packages/failing-writes/package.json
 COPY packages/api/package.json ./packages/api/package.json
 COPY packages/db/package.json ./packages/db/package.json
 COPY packages/typescript-config/package.json ./packages/typescript-config/package.json
@@ -24,6 +25,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages/browser-testing/package.json ./packages/browser-testing/package.json
+COPY packages/failing-writes/package.json ./packages/failing-writes/package.json
 COPY packages/api/package.json ./packages/api/package.json
 COPY packages/db/package.json ./packages/db/package.json
 COPY packages/typescript-config/package.json ./packages/typescript-config/package.json

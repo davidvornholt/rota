@@ -1,6 +1,6 @@
 {
   "upstream": "github:davidvornholt/standards",
-  "sha": "dda9fd51d03b2bab43bf480cb6d1503ba6f1652d",
+  "sha": "24ecc531693e2b84189b9b2fbaaebc4e0bbabef3",
   "files": {
     ".agents/skills/ci-pipelines/SKILL.md": "6d14a3cf4695dd42903d8dc2ce64e0d071a1d2791cd7d2febf8d517980fbd349",
     ".agents/skills/database/agents/openai.yaml": "4c9f47df24219d5b195c88eef374431f64b453ed1ba057f50d4c11e4549343c1",
@@ -76,6 +76,11 @@
     "packages/browser-testing/src/server-output-reporter.test.ts": "48da5788df4c7884d81565b2b6fc0b18d7a34037b765916345bd5655b83473c6",
     "packages/browser-testing/src/server-output-reporter.ts": "59c81c01074576f8e3af28341d60caf605c43bd9040b18f477f813c178d23f16",
     "packages/browser-testing/tsconfig.json": "78e96c84b88e74d1831fef46c6a33f5d0de72035c6d82f7ea160cbe73718cf29",
+    "packages/failing-writes/package.json": "f834da339fb8842a04808085a111b86fb726dc7991d5f7d3f28d2950e479d93e",
+    "packages/failing-writes/src/failing-writes.ts": "664b44c2186cc8786d24ccf9e0767ee19361ffafdc53e6b29a3ddeedd697e296",
+    "packages/failing-writes/src/verdict.test.ts": "0390cbe783ed0c319623b87ac88142f4336c27467d2b0bd96ac47ea1078d7bcf",
+    "packages/failing-writes/src/verdict.ts": "bdd0f50e05c21afaf0a54d5766ea958909815d45e042f77421df01734f2ff374",
+    "packages/failing-writes/tsconfig.json": "78e96c84b88e74d1831fef46c6a33f5d0de72035c6d82f7ea160cbe73718cf29",
     "packages/typescript-config/base.json": "f1b0c9514018f127d44a0704c95a09432b98b40bb870216a9139fa9a0783f36e",
     "packages/typescript-config/base.test.ts": "51c619e48bc470f0923ca3d39ccb03d8940ef36f22d5fbe56b403aeee26e3728",
     "packages/typescript-config/next.json": "ec79fbd3cd2f82ead753a4752b14cb761e33408df2288a6c1be7c13f701e2a84",
@@ -84,6 +89,6 @@
     "packages/typescript-config/tanstack-start.json": "8a9102e47af6a72daab2b9f0baaa53dea98da19651fb01002dfe380ab9056cc5",
     "packages/typescript-config/tsconfig.json": "a7ad2417a335f31b5ce66273618ce64bf365a10a58cb06c598487a68ead7391c",
     "secrets.just": "c1d4d6557df5d96702179717839cee435b63df4f36fe38581a32a6359c6fd548",
-    "sync-standards.json": "851c6e8f26d3a63e3257b9a04641c8f1bbab4c7fb7b9acf333461b3198b95116"
+    "sync-standards.json": "8717b7c1a8ce558a550f0bb46fffb71b34ca9565555698087a54a29a46396f49"
   }
 }

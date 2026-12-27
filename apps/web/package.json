@@ -47,6 +47,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@davidvornholt/browser-testing": "workspace:*",
+    "@davidvornholt/failing-writes": "workspace:*",
     "@davidvornholt/typescript-config": "workspace:*",
     "@playwright/test": "1.65.0",
     "@tanstack/router-cli": "^1.168.2",
