@@ -1,39 +1,17 @@
 import { Effect } from 'effect';
 import { SqlClient } from 'effect/sql';
+import { verdict } from './verdict';
 
 const maximumWrites = 50;
 
 type Snapshot = ReadonlyMap<string, string>;
 
-type Attempt = {
-  readonly nth: number;
-  /** Whether the action got as far as the write that was to fail. */
-  readonly reached: boolean;
-  /** Whether that write was for a table other than the bookkeeping. */
-  readonly lost: boolean;
-  readonly error: string | null;
-  readonly changed: ReadonlyArray<string>;
-};
-
-const verdict = ({ nth, reached, lost, error, changed }: Attempt) => {
-  if (error === null) {
-    if (lost) {
-      return `reports no error when write ${nth} fails.`;
-    }
-    return reached ? 'next' : 'done';
-  }
-  if (!reached) {
-    return `fails without a failed write: ${error}`;
-  }
-  return changed.length === 0
-    ? 'next'
-    : `reports an error when write ${nth} fails, but its changes to ${changed.join(', ')} stay. Put its writes in one sql.withTransaction.`;
-};
-
 /**
  * Lets the caller make the nth write statement fail, whichever table it is for
  * and whichever part of the code sends it. `bookkeeping` names the tables that
- * record failures, which are emptied before each try and never compared.
+ * record failures, which are emptied before each try and never compared. Give it
+ * a database of its own, because its triggers stay there, and call it outside a
+ * transaction, which the first failed write would end.
  */
 export const failingWrites = (bookkeeping: ReadonlyArray<string>) =>
   Effect.gen(function* () {
@@ -107,7 +85,7 @@ export const failingWrites = (bookkeeping: ReadonlyArray<string>) =>
     /**
      * Runs an action with its first write failing, then its second, until it
      * gets through, and returns what is wrong with it, if anything. Each time
-     * it reports an error, the database must be as it was: otherwise the wearer
+     * it reports an error, the database must be as it was: otherwise the user
      * reads "could not be saved" over a change that was half saved. Only
      * a failed bookkeeping write may go unreported.
      */
