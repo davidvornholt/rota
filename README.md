@@ -21,3 +21,5 @@ The app runs at `http://localhost:3000`. Run `bun run check:fix` for the full ga
 [personal-infra](https://github.com/davidvornholt/personal-infra) owns production at `https://rota.vornholt.online` and the media bucket. Jobs and provider cooldowns are process-local: they do not survive restarts or coordinate multiple replicas. Pull request previews are omitted by maintainer decision.
 
 Merging to `main` releases to prod-1 once Standards passes on that commit. The `Roll back` workflow returns to the previous release without undoing migrations.
+
+<!-- Trial. -->
