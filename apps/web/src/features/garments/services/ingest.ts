@@ -38,6 +38,7 @@ import {
   storeUpload,
   type Upload,
 } from './photo-upload.ts';
+import { readOnce } from './read-once.ts';
 import { makeStudioJobs } from './studio-jobs.ts';
 import {
   makeStudioWork,
@@ -129,7 +130,7 @@ const originalPhoto = ({ media }: IngestDependencies, garment: Garment) =>
     return { bytes, mime: original.mime };
   });
 
-/** Claude reads the photo; the reading lands on the row and review opens. */
+/** Claude reads the photo; the reading lands on the row and review opens. Answers nothing if another server's reading landed first. */
 const readGarment = (deps: IngestDependencies, garment: Garment) =>
   Effect.gen(function* () {
     const photo = yield* originalPhoto(deps, garment);
@@ -143,12 +144,12 @@ const readGarment = (deps: IngestDependencies, garment: Garment) =>
       schema: ExtractionSchema,
       jsonSchema: extractionJsonSchema,
     });
-    yield* deps.garments.applyExtraction(
+    const applied = yield* deps.garments.applyExtraction(
       garment.id,
       attributesFromExtraction(extraction),
       extraction,
     );
-    return extraction;
+    return applied ? extraction : undefined;
   });
 
 const renderInProgress = new StudioRenderError({
@@ -156,6 +157,59 @@ const renderInProgress = new StudioRenderError({
     'A studio picture is already in progress. Wait for it to finish before changing the render.',
   cause: undefined,
 });
+
+/** The whole pipeline for one garment. Never fails; failures land on the row. */
+const makeReadAndRender = (
+  deps: IngestDependencies,
+  jobs: ReturnType<typeof makeStudioJobs>,
+  studioWork: ReturnType<typeof makeStudioWork>,
+) => {
+  const { garments } = deps;
+  const recordFailure = (id: string, step: string) => (error: unknown) =>
+    Effect.logWarning(`${step} failed for garment ${id}.`, error).pipe(
+      Effect.andThen(
+        garments.markProcessingError(id, `${step}: ${describeFailure(error)}`),
+      ),
+      Effect.catch((unrecorded) =>
+        Effect.logWarning(
+          `The failure could not be recorded, so garment ${id} shows as being read until the next scheduled look.`,
+          unrecorded,
+        ),
+      ),
+    );
+
+  return (id: string): Effect.Effect<void> =>
+    jobs
+      .start(id, (report) =>
+        whenWaiting(garments, id, (garment) =>
+          Effect.gen(function* () {
+            const extraction = yield* readGarment(deps, garment);
+            if (extraction === undefined) {
+              return;
+            }
+            const read = yield* garments.byId(id);
+            yield* studioWork(
+              id,
+              renderStudio(deps, {
+                garment: read,
+                description: extraction.description,
+                instructions: '',
+                photoEffect: originalPhoto(deps, read).pipe(
+                  Effect.flatMap((photo) =>
+                    rotateImage(photo, extraction.rotationClockwise),
+                  ),
+                ),
+                report,
+              }),
+            );
+          }),
+        ).pipe(
+          Effect.catch(recordFailure(id, 'Reading the photo')),
+          Effect.catchDefect(recordFailure(id, 'Processing')),
+        ),
+      )
+      .pipe(Effect.asVoid);
+};
 
 export class IngestService extends Context.Service<IngestService>()(
   'garments/IngestService',
@@ -179,53 +233,13 @@ export class IngestService extends Context.Service<IngestService>()(
           Effect.flatMap((image) => garments.create(image, uploadId)),
         );
 
-      const recordFailure = (id: string, step: string) => (error: unknown) =>
-        Effect.logWarning(`${step} failed for garment ${id}.`, error).pipe(
-          Effect.andThen(
-            garments.markProcessingError(
-              id,
-              `${step}: ${describeFailure(error)}`,
-            ),
-          ),
-          Effect.catch((unrecorded) =>
-            Effect.logWarning(
-              `The failure could not be recorded, so garment ${id} still shows as being read.`,
-              unrecorded,
-            ),
-          ),
-        );
-
       const studioWork = makeStudioWork(garments);
 
-      /** The whole pipeline for one garment. Never fails; failures land on the row. */
-      const process = (id: string): Effect.Effect<void> =>
-        jobs
-          .start(id, (report) =>
-            whenWaiting(garments, id, (garment) =>
-              Effect.gen(function* () {
-                const extraction = yield* readGarment(deps, garment);
-                const read = yield* garments.byId(id);
-                yield* studioWork(
-                  id,
-                  renderStudio(deps, {
-                    garment: read,
-                    description: extraction.description,
-                    instructions: '',
-                    photoEffect: originalPhoto(deps, read).pipe(
-                      Effect.flatMap((photo) =>
-                        rotateImage(photo, extraction.rotationClockwise),
-                      ),
-                    ),
-                    report,
-                  }),
-                );
-              }),
-            ).pipe(
-              Effect.catch(recordFailure(id, 'Reading the photo')),
-              Effect.catchDefect(recordFailure(id, 'Processing')),
-            ),
-          )
-          .pipe(Effect.asVoid);
+      const process = readOnce({
+        garments,
+        running: (id) => jobs.progress().has(id),
+        read: makeReadAndRender(deps, jobs, studioWork),
+      });
 
       /**
        * Saves the wearer's edit, then renders the studio image again for it.
