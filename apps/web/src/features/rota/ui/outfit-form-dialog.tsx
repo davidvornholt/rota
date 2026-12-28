@@ -66,7 +66,6 @@ export const OutfitFormDialog = ({
       onClose={busy ? () => undefined : onClose}
       size="wide"
     >
-      {error === '' ? null : <FailureNotice message={error} />}
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -113,6 +112,11 @@ export const OutfitFormDialog = ({
           laundryDisabled={busy}
           onLaundry={null}
         />
+        {error === '' ? null : (
+          <div className="mt-6">
+            <FailureNotice message={error} />
+          </div>
+        )}
         <div className="mt-6 flex gap-4">
           <button className={signalButtonClass} disabled={busy} type="submit">
             {busy ? 'Saving …' : 'Save outfit'}

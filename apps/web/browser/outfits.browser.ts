@@ -338,6 +338,7 @@ test('saving an outfit from an older tab is refused and offers a reload', async 
   await expect(older.getByRole('alert')).toContainText(
     'A newer version of this was saved in another tab',
   );
+  await expect(older.getByRole('alert')).toBeInViewport();
   await scan(page);
   await older.getByRole('button', { name: 'Reload' }).click();
   await expect(page.getByRole('heading', { name: 'Office' })).toBeVisible();
