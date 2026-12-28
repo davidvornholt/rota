@@ -100,6 +100,7 @@ export const verifyCollections = (
       entries,
       collections: ['summer', 'Weekend'],
       favourite: false,
+      revision: 0,
     });
     assert.deepEqual(
       (yield* outfits.list()).map((item) => item.name),
@@ -139,6 +140,10 @@ export const verifyCollections = (
       }),
     );
     assert.equal(blank._tag, 'Failure');
+    const weekend = (yield* outfits.list()).find(
+      (item) => item.id === weekendId,
+    );
+    assert(weekend);
     yield* changePlanning(clock, {
       action: 'save-outfit',
       id: weekendId,
@@ -146,6 +151,7 @@ export const verifyCollections = (
       entries,
       collections: ['Trip'],
       favourite: false,
+      revision: weekend.revision,
     });
     yield* changePlanning(clock, { action: 'delete-collection', name: 'Trip' });
     yield* changePlanning(clock, {
@@ -155,6 +161,7 @@ export const verifyCollections = (
       entries,
       collections: [],
       favourite: false,
+      revision: 0,
     });
     assert.deepEqual(
       yield* collectionsByName,

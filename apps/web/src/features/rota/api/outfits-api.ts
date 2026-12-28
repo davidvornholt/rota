@@ -45,17 +45,23 @@ export const outfitsApi = HttpApiBuilder.group(RotaApi, 'outfits', (handlers) =>
       .handle('save', ({ params, payload }) =>
         asMember(() =>
           rotaRuntime.run(
-            Effect.andThen(
-              applyOutfitChange({
+            Effect.gen(function* () {
+              // The command replaces the outfit as it is now, so only a change
+              // during this request is refused.
+              const saved = yield* (yield* OutfitRepository).list();
+              yield* applyOutfitChange({
                 action: 'save-outfit',
                 id: params.id,
                 name: payload.name,
                 entries: payload.items,
                 collections: payload.collections,
                 favourite: payload.favourite,
-              }),
-              savedOutfit(params.id),
-            ),
+                revision:
+                  saved.find((outfit) => outfit.id === params.id)?.revision ??
+                  0,
+              });
+              return yield* savedOutfit(params.id);
+            }),
           ),
         ),
       )

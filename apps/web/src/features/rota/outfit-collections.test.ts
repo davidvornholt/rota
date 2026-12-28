@@ -17,6 +17,7 @@ const outfit = (
   entries: [],
   collections,
   favourite: false,
+  revision: 1,
 });
 
 const outfits = [

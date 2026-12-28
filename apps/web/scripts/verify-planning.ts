@@ -215,6 +215,15 @@ const verifyAutomaticLaundry = Effect.gen(function* () {
 });
 
 const shorterLaundry = 3;
+const blueAndNavy = {
+  action: 'save-outfit' as const,
+  id: outfitId,
+  name: 'Blue and navy',
+  entries,
+  collections: ['Work', ' work ', 'Summer'],
+  favourite: false,
+  revision: 0,
+};
 
 const verify = Effect.gen(function* () {
   const settings = yield* SettingsRepository;
@@ -231,14 +240,7 @@ const verify = Effect.gen(function* () {
   const log = yield* WearLogRepository;
   const proposals = yield* ProposalService;
   yield* verifyDailyDrafts(clock, entries);
-  yield* changePlanning(clock, {
-    action: 'save-outfit',
-    id: outfitId,
-    name: 'Blue and navy',
-    entries,
-    collections: ['Work', ' work ', 'Summer'],
-    favourite: false,
-  });
+  yield* changePlanning(clock, blueAndNavy);
   yield* verifyCollections(clock, entries);
   yield* verifyFavourites(clock, entries);
   yield* changePlanning(nextClock, {

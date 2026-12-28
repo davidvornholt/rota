@@ -4,10 +4,13 @@ import { type createPool, pgClientLayer } from '@rota/db/connections';
 import { Effect, Layer, ManagedRuntime } from 'effect';
 import { WardrobeOwner } from '#/shared/auth/identity.ts';
 import { GarmentRepository } from '#/shared/data/garment-repository.ts';
+import type { SavedOutfit } from '#/shared/data/outfit.ts';
 import { OutfitRepository } from '#/shared/data/outfit-repository.ts';
 import { defaultSettings } from '#/shared/data/settings.ts';
 import { SettingsRepository } from '#/shared/data/settings-repository.ts';
 import { localDate } from '#/shared/time/local-date.ts';
+
+const date = localDate('2026-09-20');
 
 const isolationRuntime = (databaseUrl: string, id: string) =>
   ManagedRuntime.make(
@@ -28,6 +31,18 @@ const isolationRuntime = (databaseUrl: string, id: string) =>
     ),
   );
 
+/** Neither adding nor editing an outfit reaches another wardrobe's. */
+const refusesOverwrite = (outfit: SavedOutfit) =>
+  Effect.gen(function* () {
+    const outfits = yield* OutfitRepository;
+    for (const revision of [0, 1]) {
+      const refused = yield* Effect.flip(
+        outfits.save({ ...outfit, name: 'Attempted overwrite', revision }),
+      );
+      assert.equal(refused._tag, 'NotFoundError');
+    }
+  });
+
 /** Exercise the new planning writes under two distinct wardrobe identities. */
 export const verifyPlanningIsolation = async (
   pool: ReturnType<typeof createPool>,
@@ -38,7 +53,6 @@ export const verifyPlanningIsolation = async (
   );
   const [first, second] = runtimes;
   assert(first && second);
-  const date = localDate('2026-09-20');
   const garmentId = crypto.randomUUID();
   const outfit = {
     id: crypto.randomUUID(),
@@ -46,6 +60,7 @@ export const verifyPlanningIsolation = async (
     entries: [{ garmentId, slot: 'top' as const }],
     collections: ['Work'],
     favourite: false,
+    revision: 0,
   };
   const firstPlan = {
     entries: outfit.entries,
@@ -70,7 +85,7 @@ export const verifyPlanningIsolation = async (
         const outfits = yield* OutfitRepository;
         assert.deepEqual(yield* outfits.list(), []);
         assert.equal((yield* outfits.plan(date)).entries, null);
-        yield* outfits.save({ ...outfit, name: 'Attempted overwrite' });
+        yield* refusesOverwrite(outfit);
         yield* outfits.setCollections(outfit.id, ['Attempted regroup']);
         yield* outfits.setFavourite(outfit.id, true);
         yield* outfits.remove(outfit.id);
@@ -95,7 +110,7 @@ export const verifyPlanningIsolation = async (
     await first.runPromise(
       Effect.gen(function* () {
         const outfits = yield* OutfitRepository;
-        assert.deepEqual(yield* outfits.list(), [outfit]);
+        assert.deepEqual(yield* outfits.list(), [{ ...outfit, revision: 1 }]);
         assert.deepEqual(yield* outfits.plan(date), {
           ...firstPlan,
           cleanTop: true,

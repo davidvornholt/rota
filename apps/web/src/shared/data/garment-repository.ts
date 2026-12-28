@@ -4,7 +4,7 @@ import { WardrobeOwner } from '#/shared/auth/identity.ts';
 
 import { addDays, type LocalDate } from '#/shared/time/local-date.ts';
 import { notFound, readError, writeError } from './errors/data-errors.ts';
-import { staleEdit } from './errors/stale-edit.ts';
+import { savedOrStale } from './errors/stale-edit.ts';
 import { GarmentFromRow, type GarmentImage } from './garment.ts';
 import type {
   GarmentColor,
@@ -151,19 +151,6 @@ const insertGarment = (
       return { id: row.id, status: row.status } as CreatedGarment;
     }),
   );
-
-/**
- * A write guarded by the revision a form loaded, so that a form that is out of
- * date never undoes another save. If it changed no row, the garment has a
- * newer revision or is gone, which `missing` reports first.
- */
-const savedOrStale = <E, R>(
-  rows: ReadonlyArray<unknown>,
-  missing: Effect.Effect<unknown, E, R>,
-) =>
-  rows.length > 0
-    ? Effect.void
-    : Effect.andThen(missing, Effect.fail(staleEdit()));
 
 /**
  * The two stored images folded into one JSON object keyed by kind, so the row

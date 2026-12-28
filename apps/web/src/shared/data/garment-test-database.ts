@@ -4,13 +4,15 @@ import type { SqlClient } from 'effect/sql';
 import { WardrobeOwner } from '#/shared/auth/identity.ts';
 import { createDisposableDatabase } from './disposable-database.ts';
 import { GarmentRepository } from './garment-repository.ts';
+import { OutfitRepository } from './outfit-repository.ts';
 
 /** Creating and dropping a database can take a while on a cold CI runner. */
 export const garmentTestSetupMs = 60_000;
 
 /**
- * A disposable database with one owner's garment repository, for tests that
- * need real Postgres. Call `start` before the tests and `stop` after them.
+ * A disposable database with one owner's garment and outfit repositories, for
+ * tests that need real Postgres. Call `start` before the tests and `stop`
+ * after them.
  */
 export const garmentTestDatabase = (adminUrl: string, prefix: string) => {
   const owner = {
@@ -25,7 +27,7 @@ export const garmentTestDatabase = (adminUrl: string, prefix: string) => {
   let pool: ReturnType<typeof createPool> | undefined;
   let runtime:
     | ManagedRuntime.ManagedRuntime<
-        GarmentRepository | SqlClient.SqlClient,
+        GarmentRepository | OutfitRepository | SqlClient.SqlClient,
         unknown
       >
     | undefined;
@@ -34,7 +36,7 @@ export const garmentTestDatabase = (adminUrl: string, prefix: string) => {
     database = await createDisposableDatabase(adminUrl, prefix);
     pool = createPool(database.url);
     runtime = ManagedRuntime.make(
-      GarmentRepository.layer.pipe(
+      Layer.merge(GarmentRepository.layer, OutfitRepository.layer).pipe(
         Layer.provideMerge(
           Layer.merge(
             pgClientLayer(database.url),
@@ -51,9 +53,13 @@ export const garmentTestDatabase = (adminUrl: string, prefix: string) => {
     await database?.drop();
   };
 
-  /** Runs work that needs the repository or the SQL client. */
+  /** Runs work that needs a repository or the SQL client. */
   const runEffect = <A, E>(
-    work: Effect.Effect<A, E, GarmentRepository | SqlClient.SqlClient>,
+    work: Effect.Effect<
+      A,
+      E,
+      GarmentRepository | OutfitRepository | SqlClient.SqlClient
+    >,
   ) => {
     if (runtime === undefined) {
       throw new Error('The database is not ready.');

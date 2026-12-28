@@ -149,6 +149,7 @@ export const TodayPage = ({
             entries,
             collections: [],
             favourite: false,
+            revision: 0,
           }}
           collections={collectionsOf(view.outfits).map(
             (collection) => collection.name,

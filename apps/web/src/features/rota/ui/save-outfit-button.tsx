@@ -32,6 +32,7 @@ export const SaveOutfitButton = ({
             entries,
             collections: [],
             favourite: false,
+            revision: 0,
           },
         },
         fetch: serverFunctionFetch,

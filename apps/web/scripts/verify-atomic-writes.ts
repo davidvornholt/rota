@@ -87,6 +87,7 @@ const planningChanges = (entries: ReadonlyArray<OutfitEntry>): Changes => {
       entries,
       collections: ['Atomic'],
       favourite: false,
+      revision: 0,
     },
     'favourite-outfit': {
       action: 'favourite-outfit',

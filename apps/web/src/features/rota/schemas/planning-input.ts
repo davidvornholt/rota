@@ -13,6 +13,8 @@ const noteLength = 280;
 const CollectionNameSchema = Schema.String.check(
   Schema.isMaxLength(collectionNameLength),
 );
+/** The version of the outfit the form loaded; 0 for a new outfit. */
+const RevisionSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 export const PlanningDateSchema = Schema.Struct({
   date: Schema.NullOr(LocalDateSchema),
 });
@@ -67,6 +69,7 @@ export const PlanningActionSchema = Schema.Struct({
       ),
       // Applies to a new outfit only; an edit keeps the current mark.
       favourite: Schema.Boolean,
+      revision: RevisionSchema,
     }),
     Schema.Struct({ action: Schema.Literal('delete-outfit'), id: UuidSchema }),
     Schema.Struct({

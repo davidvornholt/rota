@@ -3,7 +3,8 @@ import { Context, Effect, Layer, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { WardrobeOwner } from '#/shared/auth/identity.ts';
 import type { LocalDate } from '#/shared/time/local-date.ts';
-import { readError, writeError } from './errors/data-errors.ts';
+import { notFound, readError, writeError } from './errors/data-errors.ts';
+import { savedOrStale } from './errors/stale-edit.ts';
 import {
   type DayPlan,
   emptyPlan,
@@ -27,30 +28,51 @@ export class OutfitRepository extends Context.Service<OutfitRepository>()(
       const sql = yield* SqlClient.SqlClient;
       const owner = yield* WardrobeOwner;
       const list = () =>
-        sql`select id, name, entries, collections, favourite from saved_outfit where owner_id = ${owner.id} order by updated_at desc`.pipe(
+        sql`select id, name, entries, collections, favourite, revision from saved_outfit where owner_id = ${owner.id} order by updated_at desc`.pipe(
           Effect.flatMap(
             Schema.decodeUnknownEffect(Schema.Array(SavedOutfitSchema)),
           ),
           Effect.mapError(read),
         );
-      // An edit keeps the outfit's favourite mark: only `setFavourite` changes it.
+      const exists = (id: string) =>
+        sql`select id from saved_outfit where id = ${id} and owner_id = ${owner.id}`.pipe(
+          Effect.mapError(read),
+          Effect.flatMap((rows) =>
+            rows.length > 0 ? Effect.void : Effect.fail(notFound('The outfit')),
+          ),
+        );
+      /**
+       * Saves the outfit from the form that loaded `revision`, and refuses it
+       * once the outfit has changed or been deleted since. Revision 0 adds the
+       * outfit. Adding it again, because the first answer was lost, counts as
+       * long as nothing has changed the outfit in between. An edit keeps the
+       * outfit's favourite mark: only `setFavourite` changes it.
+       */
       const save = (outfit: SavedOutfit) =>
         textArray(outfit.collections).pipe(
-          Effect.flatMap(
-            (collections) => sql`
+          Effect.flatMap((collections) =>
+            outfit.revision === 0
+              ? sql`
       insert into saved_outfit (owner_id, id, name, entries, collections, favourite) values (${owner.id}, ${outfit.id}, ${outfit.name}, ${JSON.stringify(outfit.entries)}::jsonb, ${collections}, ${outfit.favourite})
-      on conflict (id) do update set name = excluded.name, entries = excluded.entries, collections = excluded.collections, updated_at = now() where saved_outfit.owner_id = ${owner.id}
+      on conflict (id) do update set name = excluded.name, entries = excluded.entries, collections = excluded.collections, revision = saved_outfit.revision + 1, updated_at = now()
+        where saved_outfit.owner_id = ${owner.id} and saved_outfit.revision = 1
+      returning id
+    `
+              : sql`
+      update saved_outfit set name = ${outfit.name}, entries = ${JSON.stringify(outfit.entries)}::jsonb, collections = ${collections}, revision = revision + 1, updated_at = now()
+      where owner_id = ${owner.id} and id = ${outfit.id} and revision = ${outfit.revision}
+      returning id
     `,
           ),
-          Effect.asVoid,
           Effect.mapError(write),
+          Effect.flatMap((rows) => savedOrStale(rows, exists(outfit.id))),
         );
       // Unlike an edit, regrouping does not move the outfit up the list.
       const setCollections = (id: string, collections: ReadonlyArray<string>) =>
         textArray(collections).pipe(
           Effect.flatMap(
             (parameter) => sql`
-      update saved_outfit set collections = ${parameter} where owner_id = ${owner.id} and id = ${id}
+      update saved_outfit set collections = ${parameter}, revision = revision + 1 where owner_id = ${owner.id} and id = ${id}
     `,
           ),
           Effect.asVoid,
