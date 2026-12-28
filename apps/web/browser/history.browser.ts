@@ -6,7 +6,7 @@ import {
   type LocalDate,
   localDate,
 } from '../src/shared/time/local-date.ts';
-import { mainTab, scan } from './pages.ts';
+import { gate, mainTab, routeServerCall, scan } from './pages.ts';
 import { signInTo } from './sign-in.ts';
 
 const todayPage = /\/(?:\?.*)?$/u;
@@ -151,4 +151,91 @@ test('saving a worn day as an outfit leaves the day as it was', async ({
   await expect(
     page.getByRole('heading', { name: 'A favourite day' }),
   ).toBeVisible();
+});
+
+test('a garment picked while the day is being saved stays picked', async ({
+  page,
+}) => {
+  const { today } = await signInTo(page, 'dressed');
+  await page.goto(`/history/${today}`);
+  const saving = gate();
+  await routeServerCall(page, 'dayLog', async (route) => {
+    await saving.opened;
+    await route.continue();
+  });
+  const picker = page.getByRole('dialog');
+  await page.getByRole('button', { name: topBlueOxfordShirt }).click();
+  await picker.getByRole('button', { name: whiteCottonShirt }).click();
+  const save = page.getByRole('button', { name: 'Save the day' });
+  await save.click();
+  await expect(page.getByRole('button', { name: 'Saving …' })).toBeVisible();
+  await page.getByRole('button', { name: bottomNavyChinos }).click();
+  await picker.getByRole('button', { name: 'Not logged' }).click();
+  saving.release();
+
+  await expect(save).toBeEnabled();
+  await expect(
+    page.getByRole('button', { name: bottomNotLogged }),
+  ).toBeVisible();
+  await expect(page.getByText('Saved', { exact: true })).toHaveCount(0);
+  await save.click();
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await expect(save).toBeDisabled();
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: topWhiteCottonShirt }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: bottomNotLogged }),
+  ).toBeVisible();
+});
+
+test('picks on the catch-up page stay when its days refresh', async ({
+  page,
+  context,
+}) => {
+  const { today } = await signInTo(page, 'gap');
+  const first = addDays(localDate(today), -3);
+  const second = addDays(localDate(today), -2);
+  await page.goto('/history/catch-up');
+  await page.getByRole('link', { name: 'Back to today' }).click();
+  await expect(page).toHaveURL(todayPage);
+
+  const otherTab = await context.newPage();
+  await otherTab.goto(`/history/${first}`);
+  await otherTab.getByRole('button', { name: topNotLogged }).click();
+  await otherTab
+    .getByRole('dialog')
+    .getByRole('button', { name: blueOxfordShirt })
+    .click();
+  await otherTab.getByRole('button', { name: 'Save the day' }).click();
+  await expect(otherTab.getByText('Saved', { exact: true })).toBeVisible();
+
+  const refresh = gate();
+  await page.route('**/_serverFn/**', async (route) => {
+    const response = await route.fetch();
+    if ((await response.text()).includes('lastLogged')) {
+      await refresh.opened;
+    }
+    await route.fulfill({ response });
+  });
+  await page.goBack();
+  await expect(
+    page.getByRole('heading', { level: 1, name: '3 days without a log' }),
+  ).toBeVisible();
+  const secondDay = page.getByRole('group', { name: dayName(second) });
+  await secondDay.getByRole('button', { name: topSlot }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: whiteCottonShirt })
+    .click();
+  refresh.release();
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: '2 days without a log' }),
+  ).toBeVisible();
+  await expect(
+    secondDay.getByRole('button', { name: topWhiteCottonShirt }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save 1 day' })).toBeEnabled();
 });

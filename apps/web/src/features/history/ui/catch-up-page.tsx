@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, useRouter } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import {
   formatLongDate,
@@ -16,12 +16,11 @@ import {
 import { Notice } from '#/shared/ui/notice.tsx';
 import type { CatchUpDay, CatchUpView } from '../services/history-fns.ts';
 import {
-  blankChoices,
-  type Choices,
+  choicesFor,
   type DayToSave,
   dayBefore,
   daysToSave,
-  replaceAt,
+  type Picks,
 } from './catch-up-choices.ts';
 import { type Choice, isBlank, isExpected, slotsToLog } from './day-choice.ts';
 import { SlotPicker } from './slot-picker.tsx';
@@ -69,6 +68,8 @@ type DayFieldsetProps = {
   /** The day this one can copy, and what it currently holds. */
   readonly before: { readonly date: LocalDate; readonly choice: Choice };
   readonly choices: CatchUpView['choices'];
+  /** Set while saving, because the page closes once the days are saved. */
+  readonly disabled: boolean;
   readonly onChange: (choice: Choice) => void;
 };
 
@@ -78,9 +79,10 @@ const DayFieldset = ({
   choice,
   before,
   choices,
+  disabled,
   onChange,
 }: DayFieldsetProps) => (
-  <fieldset className="mt-10 min-w-0">
+  <fieldset className="mt-10 min-w-0" disabled={disabled}>
     <legend className="type-display text-2xl text-ink sm:text-3xl">
       {formatLongDate(day.date)}
     </legend>
@@ -144,15 +146,11 @@ const saveLabel = (pending: boolean, count: number) => {
  */
 export const CatchUpPage = ({ view, save }: CatchUpPageProps) => {
   const router = useRouter();
-  const [picks, setPicks] = useState<Choices>(() =>
-    blankChoices(view.days.length),
-  );
-  useEffect(() => {
-    setPicks(blankChoices(view.days.length));
-  }, [view]);
+  const [picks, setPicks] = useState<Picks>({});
 
   const dates = view.days.map((day) => day.date);
-  const toSave = daysToSave(dates, picks);
+  const choices = choicesFor(dates, picks);
+  const toSave = daysToSave(dates, choices);
   const write = useMutation({
     mutationFn: () => save(toSave),
     onSuccess: async () => {
@@ -190,14 +188,15 @@ export const CatchUpPage = ({ view, save }: CatchUpPageProps) => {
             <DayFieldset
               before={{
                 date: beforeDate ?? lastLogged.date,
-                choice: dayBefore(picks, index, lastLogged.outfit) ?? {},
+                choice: dayBefore(choices, index, lastLogged.outfit) ?? {},
               }}
-              choice={picks[index] ?? {}}
+              choice={choices[index] ?? {}}
               choices={view.choices}
               day={day}
+              disabled={write.isPending}
               key={day.date}
               onChange={(choice) =>
-                setPicks((current) => replaceAt(current, index, choice))
+                setPicks((current) => ({ ...current, [day.date]: choice }))
               }
             />
           );

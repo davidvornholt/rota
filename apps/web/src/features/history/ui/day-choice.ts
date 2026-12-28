@@ -38,3 +38,14 @@ export const slotsToLog = (
 /** Whether leaving the slot empty leaves the outfit unrecorded: a top and a bottom, unless a dress was worn. */
 export const isExpected = (choice: Choice, slot: Slot): boolean =>
   separateSlots.includes(slot) && (choice.dress ?? '') === '';
+
+/** The picks that differ from what is logged. An empty pick clears its slot. */
+export const unsavedPicks = (picks: Choice, logged: Choice): Choice =>
+  Object.fromEntries(
+    slotOrder.flatMap((slot) => {
+      const garmentId = picks[slot];
+      return garmentId === undefined || garmentId === (logged[slot] ?? '')
+        ? []
+        : [[slot, garmentId]];
+    }),
+  );
