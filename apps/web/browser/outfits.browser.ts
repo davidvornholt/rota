@@ -317,3 +317,28 @@ test('collections are renamed, merged and deleted while their outfits stay', asy
   ).toBeFocused();
   await expect(page.getByText('1 saved outfit', { exact: true })).toBeVisible();
 });
+
+test('saving an outfit from an older tab is refused and offers a reload', async ({
+  page,
+  context,
+}) => {
+  await openOutfits(page);
+  await chooseOutfitAction(page, 'Blue and navy', 'Edit');
+  const older = page.getByRole('dialog', { name: 'Edit Blue and navy' });
+
+  const newerTab = await context.newPage();
+  await newerTab.goto('/outfits');
+  await chooseOutfitAction(newerTab, 'Blue and navy', 'Edit');
+  const newer = newerTab.getByRole('dialog', { name: 'Edit Blue and navy' });
+  await newer.getByRole('textbox', { name: 'Outfit name' }).fill('Office');
+  await newer.getByRole('button', { name: 'Save outfit', exact: true }).click();
+  await expect(newer).toHaveCount(0);
+
+  await older.getByRole('button', { name: 'Save outfit', exact: true }).click();
+  await expect(older.getByRole('alert')).toContainText(
+    'A newer version of this was saved in another tab',
+  );
+  await scan(page);
+  await older.getByRole('button', { name: 'Reload' }).click();
+  await expect(page.getByRole('heading', { name: 'Office' })).toBeVisible();
+});

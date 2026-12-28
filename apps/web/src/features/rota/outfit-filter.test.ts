@@ -6,7 +6,14 @@ const outfit = (
   id: string,
   favourite: boolean,
   collections: ReadonlyArray<string>,
-): SavedOutfit => ({ id, name: id, entries: [], collections, favourite });
+): SavedOutfit => ({
+  id,
+  name: id,
+  entries: [],
+  collections,
+  favourite,
+  revision: 1,
+});
 
 const outfits = [
   outfit('liked-work', true, ['Work']),

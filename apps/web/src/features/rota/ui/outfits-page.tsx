@@ -235,6 +235,7 @@ export const OutfitsPage = ({
               entries: [],
               collections: active.collections,
               favourite: active.favourites,
+              revision: 0,
             },
           });
         }}

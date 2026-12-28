@@ -1,10 +1,7 @@
 import { Effect } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { DayNoteRepository } from '#/shared/data/day-note-repository.ts';
-import {
-  type DataWriteError,
-  writeError,
-} from '#/shared/data/errors/data-errors.ts';
+import { writeError } from '#/shared/data/errors/data-errors.ts';
 import { cleanTopOn, garmentCare } from '#/shared/data/garment-care.ts';
 import { GarmentRepository } from '#/shared/data/garment-repository.ts';
 import {
@@ -180,11 +177,9 @@ const applyEntryChange = (
  * each holds the member's lock from that read until it commits. Overlapping
  * changes from two tabs then take turns instead of undoing each other.
  */
-const rewriteOutfits = (
+const rewriteOutfits = <E>(
   what: string,
-  write: (
-    saved: ReadonlyArray<SavedOutfit>,
-  ) => Effect.Effect<void, DataWriteError>,
+  write: (saved: ReadonlyArray<SavedOutfit>) => Effect.Effect<void, E>,
 ) =>
   Effect.gen(function* () {
     const outfits = yield* OutfitRepository;
@@ -243,6 +238,7 @@ export const applyOutfitChange = (
               ).map((collection) => collection.name),
             ),
             favourite: change.favourite,
+            revision: change.revision,
           }),
         );
       }

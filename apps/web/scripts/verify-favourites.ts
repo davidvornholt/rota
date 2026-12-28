@@ -31,6 +31,7 @@ export const verifyFavourites = (
       entries,
       collections: [],
       favourite: true,
+      revision: 0,
     });
     yield* changePlanning(clock, {
       action: 'favourite-outfit',
@@ -52,6 +53,7 @@ export const verifyFavourites = (
       entries: saved.entries,
       collections: saved.collections,
       favourite: false,
+      revision: saved.revision,
     });
     assert.deepEqual(
       yield* favourites,

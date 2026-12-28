@@ -7,7 +7,7 @@ import {
   signalButtonClass,
 } from '#/shared/ui/classes.ts';
 import { Dialog } from '#/shared/ui/dialog.tsx';
-import { Notice } from '#/shared/ui/notice.tsx';
+import { FailureNotice } from '#/shared/ui/failure-notice.tsx';
 import {
   collectionsPerOutfit,
   resolveCollections,
@@ -66,7 +66,7 @@ export const OutfitFormDialog = ({
       onClose={busy ? () => undefined : onClose}
       size="wide"
     >
-      {error === '' ? null : <Notice live={true}>{error}</Notice>}
+      {error === '' ? null : <FailureNotice message={error} />}
       <form
         onSubmit={(event) => {
           event.preventDefault();

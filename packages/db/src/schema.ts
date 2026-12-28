@@ -347,7 +347,10 @@ export const settings = pgTable(
  * A reusable combination; edits to a day's outfit never mutate this record.
  * `collections` are the wearer's own groups, such as an occasion or a season;
  * an outfit can be in several, and a collection exists while an outfit is in it.
- * `favourite` is the wearer's own mark, separate from collections.
+ * `favourite` is the wearer's own mark, separate from collections. `revision`
+ * counts the writes to the name, pieces and collections, so that an outfit form
+ * that is out of date is refused, as with a garment. It starts at 1, because a
+ * form for an outfit that isn't saved yet sends 0.
  */
 export const savedOutfit = pgTable('saved_outfit', {
   ownerId: text('owner_id').notNull(),
@@ -356,6 +359,7 @@ export const savedOutfit = pgTable('saved_outfit', {
   entries: jsonb('entries').notNull(),
   collections: text('collections').array().notNull().default([]),
   favourite: boolean('favourite').notNull().default(false),
+  revision: integer('revision').notNull().default(1),
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .notNull()
     .defaultNow(),

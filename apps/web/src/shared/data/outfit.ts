@@ -23,6 +23,8 @@ export const SavedOutfitSchema = Schema.Struct({
   entries: OutfitEntriesSchema,
   collections: Schema.Array(Schema.String),
   favourite: Schema.Boolean,
+  /** The version of the name, pieces and collections; 0 for an outfit not saved yet. */
+  revision: Schema.Number,
 });
 export type SavedOutfit = Schema.Schema.Type<typeof SavedOutfitSchema>;
 export const PlanSchema = Schema.Struct({
