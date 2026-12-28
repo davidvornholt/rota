@@ -20,6 +20,9 @@ test('the People shortcut opens your own editable wardrobe, and other administra
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sam');
   await expect(page.getByText('Read-only wardrobe')).toBeVisible();
   await page.goBack();
+  // The pointer still rests on Sam's link, whose tooltip would show as well.
+  await page.mouse.move(0, 0);
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
   await keyboardFocus(own);
   await expect(page.getByRole('tooltip')).toHaveText('Open my wardrobe');
   await scan(page);
