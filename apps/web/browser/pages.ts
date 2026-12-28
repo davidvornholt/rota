@@ -74,6 +74,7 @@ const serverCalls = {
   suggestionStart: '["date","entries","requestId"]',
   suggestionStatus: '["date","requestId"]',
   garmentCare: '["id","care"]',
+  dayLog: '["date","entries","source"]',
 } as const;
 
 export type ServerCall = keyof typeof serverCalls;

@@ -23,6 +23,7 @@ import {
   isExpected,
   sameChoice,
   slotsToLog,
+  unsavedPicks,
 } from './day-choice.ts';
 import { SlotPicker } from './slot-picker.tsx';
 import { weatherLine } from './weather-line.ts';
@@ -96,97 +97,115 @@ const saveLabel = (pending: boolean, entries: DayEntries) => {
 };
 
 /**
+ * The day's slots with what the wearer picked over what is logged. Only the
+ * picks are state, so a refresh of the page's data never resets them.
+ */
+const DayForm = ({ view, save, renderSaveOutfit }: DayPageProps) => {
+  const router = useRouter();
+  const [picks, setPicks] = useState<Choice>({});
+  const [saved, setSaved] = useState(false);
+
+  const logged = choiceOf(view);
+  const choice = { ...logged, ...picks };
+  const entries = entriesOf(choice);
+  const changed = !sameChoice(choice, logged);
+  const write = useMutation({
+    mutationFn: () => save(view.date, entries),
+    onSuccess: async () => {
+      await router.invalidate({ sync: true }).catch(() => undefined);
+      setSaved(true);
+    },
+  });
+  const { isPending } = write;
+  useEffect(() => {
+    // While a save runs, the logged day is about to change, so a pick that
+    // matches it now can still be a change.
+    if (!isPending) {
+      setPicks((current) => unsavedPicks(current, choiceOf(view)));
+    }
+  }, [view, isPending]);
+
+  return (
+    <>
+      <form
+        className="mt-8"
+        onSubmit={(event) => {
+          event.preventDefault();
+          write.mutate();
+        }}
+      >
+        <ul className="border-rule border-b">
+          {slotsToLog(view.choices, choice).map((slot) => (
+            <SlotPicker
+              candidates={view.choices[slot]}
+              day={view.date}
+              expected={isExpected(choice, slot)}
+              chosen={view.choices[slot].find(
+                (garment) => garment.id === choice[slot],
+              )}
+              key={slot}
+              onChange={(garmentId) => {
+                setSaved(false);
+                setPicks((current) => ({ ...current, [slot]: garmentId }));
+              }}
+              slot={slot}
+            />
+          ))}
+        </ul>
+        {write.isError ? (
+          <Notice className="mt-4" live={true}>
+            {write.error instanceof Error && write.error.message !== ''
+              ? write.error.message
+              : 'The day could not be saved. Try again.'}
+          </Notice>
+        ) : null}
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <button
+            aria-busy={write.isPending}
+            className={inkButtonClass}
+            disabled={write.isPending || !changed}
+            type="submit"
+          >
+            {saveLabel(write.isPending, entries)}
+          </button>
+          {saved && !changed ? (
+            <span className="text-ink-muted text-sm" role="status">
+              Saved
+            </span>
+          ) : null}
+        </div>
+      </form>
+      <div className="mt-3 flex items-center gap-4">
+        {renderSaveOutfit(entries)}
+        <ShareOutfitButton
+          entries={entries.map((entry) => ({
+            slot: entry.slot,
+            garment: view.choices[entry.slot].find(
+              (garment) => garment.id === entry.garmentId,
+            ),
+          }))}
+          title={formatLongDate(view.date)}
+        />
+      </div>
+    </>
+  );
+};
+
+/**
  * One day of the log, open for correction. Each slot is a select over the
  * garments that fit it; the picture beside it is what is chosen. Saving writes
  * the whole day, so the rotation reads the corrected truth.
  */
-export const DayPage = ({ view, save, renderSaveOutfit }: DayPageProps) => {
-  const router = useRouter();
-  const [choice, setChoice] = useState<Choice>(() => choiceOf(view));
-  const [saved, setSaved] = useState(false);
-  useEffect(() => {
-    setChoice(choiceOf(view));
-    setSaved(false);
-  }, [view]);
-
-  const entries = entriesOf(choice);
-  const changed = !sameChoice(choice, choiceOf(view));
-  const write = useMutation({
-    mutationFn: () => save(view.date, entries),
-    onSuccess: () => {
-      setSaved(true);
-      router.invalidate().catch(() => undefined);
-    },
-  });
-
+export const DayPage = (props: DayPageProps) => {
+  const { view } = props;
   return (
     <div className={frameClass}>
       <DayHeader view={view} />
       {view.date > view.today ? (
         <Notice className="mt-8">This day has not happened yet.</Notice>
       ) : (
-        <>
-          <form
-            className="mt-8"
-            onSubmit={(event) => {
-              event.preventDefault();
-              write.mutate();
-            }}
-          >
-            <ul className="border-rule border-b">
-              {slotsToLog(view.choices, choice).map((slot) => (
-                <SlotPicker
-                  candidates={view.choices[slot]}
-                  day={view.date}
-                  expected={isExpected(choice, slot)}
-                  chosen={view.choices[slot].find(
-                    (garment) => garment.id === choice[slot],
-                  )}
-                  key={slot}
-                  onChange={(garmentId) => {
-                    setSaved(false);
-                    setChoice((current) => ({ ...current, [slot]: garmentId }));
-                  }}
-                  slot={slot}
-                />
-              ))}
-            </ul>
-            {write.isError ? (
-              <Notice className="mt-4" live={true}>
-                {write.error instanceof Error && write.error.message !== ''
-                  ? write.error.message
-                  : 'The day could not be saved. Try again.'}
-              </Notice>
-            ) : null}
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <button
-                aria-busy={write.isPending}
-                className={inkButtonClass}
-                disabled={write.isPending || !changed}
-                type="submit"
-              >
-                {saveLabel(write.isPending, entries)}
-              </button>
-              {saved ? (
-                <span className="text-ink-muted text-sm" role="status">
-                  Saved
-                </span>
-              ) : null}
-            </div>
-          </form>
-          <div className="mt-3 flex items-center gap-4">
-            {renderSaveOutfit(entries)}
-            <ShareOutfitButton
-              entries={entries.map((entry) => ({
-                slot: entry.slot,
-                garment: view.choices[entry.slot].find(
-                  (garment) => garment.id === entry.garmentId,
-                ),
-              }))}
-              title={formatLongDate(view.date)}
-            />
-          </div>
-        </>
+        // Another day starts without this day's picks.
+        <DayForm key={view.date} {...props} />
       )}
     </div>
   );
