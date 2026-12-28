@@ -38,7 +38,7 @@ import {
   storeUpload,
   type Upload,
 } from './photo-upload.ts';
-import { makeResumableReading } from './resume-reading.ts';
+import { readOnce } from './read-once.ts';
 import { makeStudioJobs } from './studio-jobs.ts';
 import {
   makeStudioWork,
@@ -130,7 +130,7 @@ const originalPhoto = ({ media }: IngestDependencies, garment: Garment) =>
     return { bytes, mime: original.mime };
   });
 
-/** Claude reads the photo; the reading lands on the row and review opens. */
+/** Claude reads the photo; the reading lands on the row and review opens. Answers nothing if another server's reading landed first. */
 const readGarment = (deps: IngestDependencies, garment: Garment) =>
   Effect.gen(function* () {
     const photo = yield* originalPhoto(deps, garment);
@@ -144,12 +144,12 @@ const readGarment = (deps: IngestDependencies, garment: Garment) =>
       schema: ExtractionSchema,
       jsonSchema: extractionJsonSchema,
     });
-    yield* deps.garments.applyExtraction(
+    const applied = yield* deps.garments.applyExtraction(
       garment.id,
       attributesFromExtraction(extraction),
       extraction,
     );
-    return extraction;
+    return applied ? extraction : undefined;
   });
 
 const renderInProgress = new StudioRenderError({
@@ -184,6 +184,9 @@ const makeReadAndRender = (
         whenWaiting(garments, id, (garment) =>
           Effect.gen(function* () {
             const extraction = yield* readGarment(deps, garment);
+            if (extraction === undefined) {
+              return;
+            }
             const read = yield* garments.byId(id);
             yield* studioWork(
               id,
@@ -232,10 +235,10 @@ export class IngestService extends Context.Service<IngestService>()(
 
       const studioWork = makeStudioWork(garments);
 
-      const { process, resume } = makeResumableReading({
+      const process = readOnce({
         garments,
         running: (id) => jobs.progress().has(id),
-        process: makeReadAndRender(deps, jobs, studioWork),
+        read: makeReadAndRender(deps, jobs, studioWork),
       });
 
       /**
@@ -283,7 +286,6 @@ export class IngestService extends Context.Service<IngestService>()(
       return {
         start,
         process,
-        resume,
         retryStudio,
         replacePhoto: (id: string, upload: Upload) =>
           replaceOriginalPhoto(deps, jobs.progress().has(id), id, upload),

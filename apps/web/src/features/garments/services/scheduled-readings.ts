@@ -21,7 +21,9 @@ export const resumeReadings = async (): Promise<number> => {
         member,
         () =>
           garmentsRuntime.run(
-            Effect.flatMap(IngestService, (ingest) => ingest.resume(garmentId)),
+            Effect.flatMap(IngestService, (ingest) =>
+              ingest.process(garmentId),
+            ),
           ),
         // The runtime has logged the failure, and the next tick tries again.
       ).catch(() => undefined),

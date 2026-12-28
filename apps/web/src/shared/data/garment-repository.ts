@@ -249,20 +249,28 @@ export class GarmentRepository extends Context.Service<GarmentRepository>()(
           Effect.mapError(writeGarment),
         );
 
-      /** The model's reading lands, the raw answer is kept, and review opens. */
+      /**
+       * The model's reading lands, the raw answer is kept, and review opens.
+       * Answers false, changing nothing, if the garment no longer waits for a
+       * reading: during a release, the old and the new server can both read it.
+       */
       const applyExtraction = (
         id: string,
         attributes: GarmentAttributes,
         extraction: unknown,
       ) =>
-        sql`
+        sql<{ readonly id: string }>`
           update garment
           ${attributeUpdate(sql, attributes)},
               extraction = ${JSON.stringify(extraction)}::jsonb,
               processing_error = null,
               status = 'review'
-          where id = ${id} and owner_id = ${owner.id}
-        `.pipe(Effect.asVoid, Effect.mapError(writeGarment));
+          where id = ${id} and owner_id = ${owner.id} and status = 'processing'
+          returning id
+        `.pipe(
+          Effect.map((rows) => rows.length > 0),
+          Effect.mapError(writeGarment),
+        );
 
       const update = (
         id: string,
@@ -277,11 +285,12 @@ export class GarmentRepository extends Context.Service<GarmentRepository>()(
           Effect.flatMap((rows) => savedOrStale(rows, byId(id))),
         );
 
+      /** Opens review with the failure, if the garment still waits for its reading. */
       const markProcessingError = (id: string, message: string) =>
         sql`
           update garment
           set processing_error = ${message}, status = 'review', updated_at = now()
-          where id = ${id} and owner_id = ${owner.id}
+          where id = ${id} and owner_id = ${owner.id} and status = 'processing'
         `.pipe(Effect.asVoid, Effect.mapError(writeGarment));
 
       const setStudioError = (id: string, message: string | null) =>
