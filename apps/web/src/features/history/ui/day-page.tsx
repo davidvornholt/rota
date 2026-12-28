@@ -104,9 +104,6 @@ const DayForm = ({ view, save, renderSaveOutfit }: DayPageProps) => {
   const router = useRouter();
   const [picks, setPicks] = useState<Choice>({});
   const [saved, setSaved] = useState(false);
-  useEffect(() => {
-    setPicks((current) => unsavedPicks(current, choiceOf(view)));
-  }, [view]);
 
   const logged = choiceOf(view);
   const choice = { ...logged, ...picks };
@@ -119,6 +116,14 @@ const DayForm = ({ view, save, renderSaveOutfit }: DayPageProps) => {
       setSaved(true);
     },
   });
+  const { isPending } = write;
+  useEffect(() => {
+    // While a save runs, the logged day is about to change, so a pick that
+    // matches it now can still be a change.
+    if (!isPending) {
+      setPicks((current) => unsavedPicks(current, choiceOf(view)));
+    }
+  }, [view, isPending]);
 
   return (
     <>
