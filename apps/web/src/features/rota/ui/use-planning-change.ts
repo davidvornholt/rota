@@ -24,15 +24,17 @@ export const usePlanningChange = (initial: PlanningView) => {
   useEffect(() => {
     setView(initial);
   }, [initial]);
-  // The page names days relative to the day it was loaded on, so it has to
-  // follow when it stays open overnight. Reloading the route instead would
-  // replace the page with an error on a phone that wakes without a connection.
+  // Follows the day on a page left open overnight. Reloading the route instead
+  // would replace the page with an error on a phone that wakes without a
+  // connection.
   // biome-ignore lint/plugin: a failed check is repeated, and until then the page stays as it is.
   const newDay = useQuery({
     queryKey: ['new-day-planning', view.actualToday],
     queryFn: () => newDayPlanningFn({ data: { date: view.actualToday } }),
     refetchInterval: dayCheckInterval,
     refetchOnWindowFocus: 'always',
+    // A kept answer could bring back a plan older than the one saved since.
+    gcTime: 0,
   });
   useEffect(() => {
     if (newDay.data) {

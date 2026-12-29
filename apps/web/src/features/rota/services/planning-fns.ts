@@ -34,7 +34,6 @@ export const planningFn = createServerFn({ method: 'GET' })
     ),
   );
 
-/** Today's plan if the day is no longer `date`, otherwise null. */
 export const newDayPlanningFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodePlanningDate(input))
