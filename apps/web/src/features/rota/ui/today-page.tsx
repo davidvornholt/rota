@@ -26,10 +26,12 @@ export const TodayPage = ({
   initial,
   seed,
   savedOutfitId,
+  onNewDay,
 }: {
   readonly initial: PlanningView;
   readonly seed?: string;
   readonly savedOutfitId?: string;
+  readonly onNewDay: (today: PlanningView) => void;
 }) => {
   const controller = usePlanning(initial, {
     garment: seed,
@@ -40,16 +42,22 @@ export const TodayPage = ({
   const backfill = useBackfill();
   const worn = view.day.worn !== null;
   const { failure } = controller;
-  const { passed, holdsUnsaved } = usePassedDay(controller, {
-    pending: backfill.pending,
-    unsaved: saving,
-  });
+  const { heldBack, isSameDay } = usePassedDay(
+    controller,
+    { pending: backfill.pending, unsaved: saving },
+    onNewDay,
+  );
   const complete = completeOutfit(entries);
   return (
     <div className={frameClass}>
       <PlanningNavigation controller={controller} />
       <UnsavedPlanDialog controller={controller} />
-      {holdsUnsaved ? <PassedDayNotice day={view.day.today} /> : null}
+      {heldBack === null ? null : (
+        <PassedDayNotice
+          day={view.day.today}
+          onOpenToday={() => onNewDay(heldBack)}
+        />
+      )}
       <WeatherStrip
         locationLabel={view.day.locationLabel}
         stale={view.day.forecastStale}
@@ -63,9 +71,9 @@ export const TodayPage = ({
             onDismiss={backfill.dismiss}
             pending={busy || backfill.pending}
             onSame={(gap) =>
-              backfill.copy(gap, () => {
-                // Reloading a passed day opens today.
-                if (!passed) {
+              backfill.copy(gap, async () => {
+                // Reloading a passed day would drop what is unsaved here.
+                if (await isSameDay()) {
                   controller.refresh();
                 }
               })

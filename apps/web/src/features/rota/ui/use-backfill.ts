@@ -7,13 +7,13 @@ export const useBackfill = () => {
   const [dismissed, setDismissed] = useState(false);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
-  const copy = (gap: UnloggedGap, onLogged: () => void) => {
+  const copy = (gap: UnloggedGap, onLogged: () => Promise<void>) => {
     setPending(true);
     setError('');
     backfillFn({ data: { date: gap.from, copyFrom: gap.lastLogged } })
       .then(() => {
         setDismissed(true);
-        onLogged();
+        return onLogged();
       })
       .catch((failure: unknown) =>
         setError(

@@ -36,7 +36,6 @@ export const planningFn = createServerFn({ method: 'GET' })
     ),
   );
 
-/** The plan a planning address opens. */
 export const openPlanningFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodePlanningDay(input))

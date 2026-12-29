@@ -1,8 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
+import type { PlanningView } from '#/features/rota/schemas/planning-view.ts';
 import { openPlanningFn } from '#/features/rota/services/planning-fns.ts';
 import { TodayPage } from '#/features/rota/ui/today-page.tsx';
 import { addDays, isLocalDate } from '#/shared/time/local-date.ts';
+import { useFollowed } from '#/shared/time/use-followed-day.ts';
 import { pageTitle } from '#/shared/ui/page-title.ts';
 
 const searchSchema = z.object({
@@ -11,14 +13,19 @@ const searchSchema = z.object({
   outfit: z.string().optional(),
 });
 const TodayRoute = () => {
-  const initial = Route.useLoaderData();
+  const loaded = Route.useLoaderData();
   const search = Route.useSearch();
+  const { data: initial, follow } = useFollowed<PlanningView>(loaded);
+  // The address keeps a passed day until the next load, but its garment and
+  // outfit were meant for that day only.
+  const seed = initial.day.today === loaded.day.today ? search : {};
   return (
     <TodayPage
       key={initial.day.today}
       initial={initial}
-      seed={search.garment}
-      savedOutfitId={search.outfit}
+      seed={seed.garment}
+      savedOutfitId={seed.outfit}
+      onNewDay={follow}
     />
   );
 };
