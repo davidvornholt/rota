@@ -33,6 +33,21 @@ export const planningFn = createServerFn({ method: 'GET' })
       }),
     ),
   );
+
+export const newDayPlanningFn = createServerFn({ method: 'GET' })
+  .middleware([sessionRequired])
+  .validator((input: unknown) => decodePlanningDate(input))
+  .handler(({ data }) =>
+    rotaRuntime.run(
+      Effect.gen(function* () {
+        const clock = yield* readWardrobeClock();
+        return clock.actualToday === data.date
+          ? null
+          : yield* planningView(clock);
+      }),
+    ),
+  );
+
 export const changePlanningFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => {

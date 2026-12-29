@@ -1,5 +1,7 @@
 import type * as playwright from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { addDays, todayIn } from '../src/shared/time/local-date.ts';
+import { fallbackTimeZone } from '../src/shared/time/wardrobe-clock.ts';
 import {
   dayMonth,
   emptySlot,
@@ -364,4 +366,43 @@ test('laundry lists pieces worn since washing, the longest rested first, sends o
     page.getByText('Last 7 days', { exact: true }).locator('..'),
   ).toContainText('1×');
   await scan(page);
+});
+
+test('a laundry page left open overnight names days from the new day, also after waking without a connection', async ({
+  page,
+}) => {
+  const today = todayIn(fallbackTimeZone);
+  const yesterday = addDays(today, -1);
+  const lookAtPage = () =>
+    page.evaluate(() =>
+      globalThis.dispatchEvent(new Event('visibilitychange')),
+    );
+  // The evening before: the server answers as if yesterday were its day.
+  await page.route('**/_serverFn/**', async (route) => {
+    const response = await route.fetch({
+      url: route.request().url().replaceAll(yesterday, today),
+    });
+    await route.fulfill({
+      response,
+      body: (await response.text()).replaceAll(today, yesterday),
+    });
+  });
+  await signInTo(page, 'worn');
+  await mainTab(page, 'Laundry').click();
+  const chinos = page
+    .getByRole('region', { name: 'Worn since washing' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Navy chinos' });
+  await expect(chinos).toContainText('last worn today');
+  await page.unrouteAll({ behavior: 'wait' });
+
+  await page.route('**/_serverFn/**', (route) => route.abort());
+  const failed = page.waitForEvent('requestfailed');
+  await lookAtPage();
+  await failed;
+  await expect(chinos).toContainText('last worn today');
+  await page.unrouteAll({ behavior: 'wait' });
+
+  await lookAtPage();
+  await expect(chinos).toContainText('last worn yesterday');
 });

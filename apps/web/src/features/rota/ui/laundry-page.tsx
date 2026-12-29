@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { hasWearBudget } from '#/shared/data/garment-types.ts';
-import { formatDayMonth } from '#/shared/time/local-date.ts';
+import { addDays, formatDayMonth } from '#/shared/time/local-date.ts';
 import { frameClass, linkButtonClass } from '#/shared/ui/classes.ts';
 import { GarmentPicker } from '#/shared/ui/garment-picker.tsx';
 import { IconButton } from '#/shared/ui/icon-button.tsx';
@@ -56,7 +56,7 @@ export const LaundryPage = ({
       setEarly('');
       setMessage(
         next === 'postpone'
-          ? 'Kept in laundry until tomorrow.'
+          ? `Kept in laundry until ${formatDayMonth(addDays(view.day.today, 1))}.`
           : 'Laundry updated.',
       );
     } catch (failure) {
