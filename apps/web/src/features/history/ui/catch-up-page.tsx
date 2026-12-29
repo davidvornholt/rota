@@ -7,6 +7,7 @@ import {
   formatWeekday,
   type LocalDate,
 } from '#/shared/time/local-date.ts';
+import { useFollowedDay } from '#/shared/time/use-followed-day.ts';
 import {
   frameClass,
   inkButtonClass,
@@ -14,7 +15,11 @@ import {
   quietButtonClass,
 } from '#/shared/ui/classes.ts';
 import { Notice } from '#/shared/ui/notice.tsx';
-import type { CatchUpDay, CatchUpView } from '../services/history-fns.ts';
+import {
+  type CatchUpDay,
+  type CatchUpView,
+  catchUpFn,
+} from '../services/history-fns.ts';
 import {
   choicesFor,
   type DayToSave,
@@ -144,9 +149,16 @@ const saveLabel = (pending: boolean, count: number) => {
  * worn. Days start empty: nothing is assumed about a day you did not log. One
  * save writes every day with a garment picked and leaves the rest blank.
  */
-export const CatchUpPage = ({ view, save }: CatchUpPageProps) => {
+export const CatchUpPage = ({ view: loaded, save }: CatchUpPageProps) => {
   const router = useRouter();
   const [picks, setPicks] = useState<Picks>({});
+  // Once today's outfit has become yesterday's, the days before it are no
+  // longer listed, so days being filled in stay until they are saved.
+  const view = useFollowedDay(loaded, {
+    page: 'catch-up',
+    load: (signal) => catchUpFn({ signal }),
+    holds: () => Object.values(picks).some((choice) => !isBlank(choice)),
+  });
 
   const dates = view.days.map((day) => day.date);
   const choices = choicesFor(dates, picks);

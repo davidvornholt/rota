@@ -1,15 +1,17 @@
 import type * as playwright from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { addDays, todayIn } from '../src/shared/time/local-date.ts';
+import { todayIn } from '../src/shared/time/local-date.ts';
 import { fallbackTimeZone } from '../src/shared/time/wardrobe-clock.ts';
 import {
   dayMonth,
   emptySlot,
   expectSaved,
   gate,
+  lookAgain,
   mainTab,
   routeServerCall,
   scan,
+  showEveningBefore,
   swapPiece,
 } from './pages.ts';
 import { signInTo } from './sign-in.ts';
@@ -372,21 +374,7 @@ test('a laundry page left open overnight names days from the new day, also after
   page,
 }) => {
   const today = todayIn(fallbackTimeZone);
-  const yesterday = addDays(today, -1);
-  const lookAtPage = () =>
-    page.evaluate(() =>
-      globalThis.dispatchEvent(new Event('visibilitychange')),
-    );
-  // The evening before: the server answers as if yesterday were its day.
-  await page.route('**/_serverFn/**', async (route) => {
-    const response = await route.fetch({
-      url: route.request().url().replaceAll(yesterday, today),
-    });
-    await route.fulfill({
-      response,
-      body: (await response.text()).replaceAll(today, yesterday),
-    });
-  });
+  await showEveningBefore(page, today);
   await signInTo(page, 'worn');
   await mainTab(page, 'Laundry').click();
   const chinos = page
@@ -398,11 +386,11 @@ test('a laundry page left open overnight names days from the new day, also after
 
   await page.route('**/_serverFn/**', (route) => route.abort());
   const failed = page.waitForEvent('requestfailed');
-  await lookAtPage();
+  await lookAgain(page);
   await failed;
   await expect(chinos).toContainText('last worn today');
   await page.unrouteAll({ behavior: 'wait' });
 
-  await lookAtPage();
+  await lookAgain(page);
   await expect(chinos).toContainText('last worn yesterday');
 });

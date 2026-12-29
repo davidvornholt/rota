@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   checkClass,
   fieldClass,
@@ -11,8 +10,7 @@ export const DayPreferences = ({
 }: {
   readonly controller: PlanningController;
 }) => {
-  const { view, busy } = controller;
-  const [note, setNote] = useState(view.day.occasion ?? '');
+  const { view, busy, note } = controller;
   const cleanTop = useCleanTop(controller);
   const tomorrow = view.day.today > view.actualToday;
   return (
@@ -38,7 +36,7 @@ export const DayPreferences = ({
         onSubmit={(event) => {
           event.preventDefault();
           controller
-            .change({ action: 'note', text: note })
+            .change({ action: 'note', text: note.text })
             .catch(() => undefined);
         }}
       >
@@ -49,15 +47,15 @@ export const DayPreferences = ({
             rows={3}
             placeholder="Office, dinner out, or a quiet day at home…"
             maxLength={280}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
+            value={note.text}
+            onChange={(event) => note.write(event.target.value)}
           />
         </label>
-        {note === (view.day.occasion ?? '') ? null : (
+        {note.unsaved ? (
           <button className={linkButtonClass} disabled={busy} type="submit">
             Save note
           </button>
-        )}
+        ) : null}
       </form>
     </>
   );

@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import {
   type Dispatch,
@@ -10,11 +10,13 @@ import {
 } from 'react';
 import type { OutfitEntry } from '#/shared/data/wear-log-repository.ts';
 import { serverFunctionFetch } from '#/shared/runtime/server-function-fetch.ts';
+import { newDayKey } from '#/shared/time/use-new-day.ts';
 import type { PlanningChange } from '../schemas/planning-input.ts';
 import type { PlanningView } from '../schemas/planning-view.ts';
 import type { SuggestionJob } from '../schemas/suggestion-job.ts';
 import { changePlanningFn } from '../services/planning-fns.ts';
 import { dayEntries } from './day-entries.ts';
+import { planningPage } from './planning-page-key.ts';
 import { recoverSuggestion, runSuggestion } from './suggestion-client.ts';
 
 type PlanningOperation =
@@ -42,6 +44,26 @@ const successMessage = (change: PlanningOperation): string => {
   }
 };
 
+const savesDay = (change: PlanningOperation): boolean =>
+  change.action === 'plan' ||
+  change.action === 'suggest' ||
+  change.action === 'resume-suggestion' ||
+  change.action === 'wear' ||
+  (change.action === 'care' && change.draft !== null);
+
+/**
+ * Tomorrow's page after midnight takes over what a change saved, but stays the
+ * page from before midnight, so that its unsaved note still shows and holds it.
+ */
+const changedView = (view: PlanningView, next: PlanningView): PlanningView =>
+  next.actualToday === view.actualToday
+    ? next
+    : {
+        ...next,
+        actualToday: view.actualToday,
+        day: { ...next.day, worn: view.day.worn },
+      };
+
 export const usePlanningMutation = ({
   view,
   seed,
@@ -63,10 +85,29 @@ export const usePlanningMutation = ({
   readonly setMessage: Dispatch<SetStateAction<string>>;
 }) => {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const mutationScopeId = useId();
   const startedRef = useRef(false);
   const [recovering, setRecovering] = useState(true);
   const requestRef = useRef(new AbortController());
+  const reload = async (change: PlanningOperation, next: PlanningView) => {
+    if (
+      savesDay(change) &&
+      (seed.garment !== undefined || seed.outfit !== undefined)
+    ) {
+      // A consumed seed must not remount from an older cached outfit.
+      router.clearCache({ filter: (match) => match.pathname === '/' });
+      await router.navigate({
+        to: '/',
+        search: { date: next.day.today },
+        replace: true,
+        resetScroll: false,
+        ignoreBlocker: true,
+      });
+    } else {
+      await router.invalidate({ sync: true });
+    }
+  };
   const mutation = useMutation({
     scope: { id: mutationScopeId },
     mutationFn: (change: PlanningOperation) => {
@@ -92,7 +133,13 @@ export const usePlanningMutation = ({
     },
     onError: () => setMessage(''),
     onSuccess: async (next, change) => {
-      setView(next);
+      if (next.day.today !== view.day.today) {
+        // An outfit saved from a page whose day has passed answers with today.
+        // The page keeps its day until nothing on it is unsaved.
+        setMessage(successMessage(change));
+        return;
+      }
+      setView(changedView(view, next));
       if (
         change.action === 'suggest' ||
         change.action === 'resume-suggestion'
@@ -113,29 +160,15 @@ export const usePlanningMutation = ({
         );
       }
       setMessage(successMessage(change));
+      if (next.actualToday !== view.actualToday) {
+        // The new day's plan was loaded before this change.
+        queryClient
+          .invalidateQueries({ queryKey: newDayKey(planningPage) })
+          .catch(() => undefined);
+        return;
+      }
       try {
-        const savedDay =
-          change.action === 'plan' ||
-          change.action === 'suggest' ||
-          change.action === 'resume-suggestion' ||
-          change.action === 'wear' ||
-          (change.action === 'care' && change.draft !== null);
-        if (
-          savedDay &&
-          (seed.garment !== undefined || seed.outfit !== undefined)
-        ) {
-          // A consumed seed must not remount from an older cached outfit.
-          router.clearCache({ filter: (match) => match.pathname === '/' });
-          await router.navigate({
-            to: '/',
-            search: { date: next.day.today },
-            replace: true,
-            resetScroll: false,
-            ignoreBlocker: true,
-          });
-        } else {
-          await router.invalidate({ sync: true });
-        }
+        await reload(change, next);
       } catch {
         setMessage('Saved. Refresh to see your outfit.');
       }

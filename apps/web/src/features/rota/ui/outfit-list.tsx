@@ -6,7 +6,6 @@ import {
   hasCollagePieces,
 } from '#/shared/collage/collage-entries.ts';
 import type { SavedOutfit } from '#/shared/data/outfit.ts';
-import { addDays } from '#/shared/time/local-date.ts';
 import { linkButtonClass, quietButtonClass } from '#/shared/ui/classes.ts';
 import { IconButton } from '#/shared/ui/icon-button.tsx';
 import { MenuButton } from '#/shared/ui/menu-button.tsx';
@@ -81,12 +80,13 @@ const OutfitCard = ({
   const moreRef = useRef<HTMLElement>(null);
   const [sharing, setSharing] = useState(false);
   const entries = collageEntries(outfit.entries, view.wardrobe);
-  // Choosing opens Today with the outfit, which plans it for that day.
+  // Choosing opens Today with the outfit, which plans it for that day. The
+  // server decides the date, because this page may be from the day before.
   const days = [
     ...(view.day.worn === null
-      ? [{ label: 'Choose for today', date: view.actualToday }]
+      ? [{ label: 'Choose for today', date: 'today' } as const]
       : []),
-    { label: 'Choose for tomorrow', date: addDays(view.actualToday, 1) },
+    { label: 'Choose for tomorrow', date: 'tomorrow' } as const,
   ];
   return (
     <li>

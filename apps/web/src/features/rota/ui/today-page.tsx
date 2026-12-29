@@ -7,14 +7,16 @@ import { Notice } from '#/shared/ui/notice.tsx';
 import { ShareOutfitButton } from '#/shared/ui/share-outfit-dialog.tsx';
 import { collectionsOf } from '../outfit-collections.ts';
 import type { PlanningView } from '../schemas/planning-view.ts';
-import { backfillFn } from '../services/today-fns.ts';
 import { BackfillPrompt } from './backfill-prompt.tsx';
 import { completeOutfit } from './draft-status.ts';
 import { OutfitEditor } from './outfit-editor.tsx';
 import { OutfitFormDialog } from './outfit-form-dialog.tsx';
+import { PassedDayNotice } from './passed-day-notice.tsx';
 import { PlanningActions } from './planning-actions.tsx';
 import { PlanningHeading, PlanningNavigation } from './planning-header.tsx';
 import { UnsavedPlanDialog } from './unsaved-plan-dialog.tsx';
+import { useBackfill } from './use-backfill.ts';
+import { usePassedDay } from './use-passed-day.ts';
 import { usePlanning } from './use-planning.ts';
 import { WeatherStrip } from './weather-strip.tsx';
 
@@ -24,10 +26,12 @@ export const TodayPage = ({
   initial,
   seed,
   savedOutfitId,
+  onNewDay,
 }: {
   readonly initial: PlanningView;
   readonly seed?: string;
   readonly savedOutfitId?: string;
+  readonly onNewDay: (today: PlanningView) => void;
 }) => {
   const controller = usePlanning(initial, {
     garment: seed,
@@ -35,50 +39,48 @@ export const TodayPage = ({
   });
   const { view, entries, busy } = controller;
   const [saving, setSaving] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const [backfillError, setBackfillError] = useState('');
-  const [backfilling, setBackfilling] = useState(false);
+  const backfill = useBackfill();
   const worn = view.day.worn !== null;
   const { failure } = controller;
+  const passedDay = usePassedDay(
+    controller,
+    { pending: backfill.pending, unsaved: saving },
+    onNewDay,
+  );
   const complete = completeOutfit(entries);
   return (
     <div className={frameClass}>
-      <PlanningNavigation controller={controller} />
+      <PlanningNavigation
+        controller={controller}
+        today={passedDay.today ?? view.actualToday}
+      />
       <UnsavedPlanDialog controller={controller} />
+      <PassedDayNotice day={view.day.today} passedDay={passedDay} />
       <WeatherStrip
         locationLabel={view.day.locationLabel}
         stale={view.day.forecastStale}
         today={view.day.today}
         weather={view.day.weather}
       />
-      {view.day.unlogged === null || dismissed ? null : (
+      {view.day.unlogged === null || backfill.dismissed ? null : (
         <div className="mt-6">
           <BackfillPrompt
             gap={view.day.unlogged}
-            onDismiss={() => setDismissed(true)}
-            pending={busy || backfilling}
-            onSame={(gap) => {
-              setBackfilling(true);
-              setBackfillError('');
-              backfillFn({ data: { date: gap.from, copyFrom: gap.lastLogged } })
-                .then(() => {
-                  setDismissed(true);
+            onDismiss={backfill.dismiss}
+            pending={busy || backfill.pending}
+            onSame={(gap) =>
+              backfill.copy(gap, async () => {
+                // Reloading a passed day would drop what is unsaved here.
+                if (await passedDay.isSameDay()) {
                   controller.refresh();
-                })
-                .catch((error: unknown) =>
-                  setBackfillError(
-                    error instanceof Error
-                      ? error.message
-                      : 'Could not log the day. Try again.',
-                  ),
-                )
-                .finally(() => setBackfilling(false));
-            }}
+                }
+              })
+            }
           />
         </div>
       )}
-      {backfillError === '' ? null : (
-        <Notice live={true}>{backfillError}</Notice>
+      {backfill.error === '' ? null : (
+        <Notice live={true}>{backfill.error}</Notice>
       )}
       {failure === null ? null : (
         <Notice className="mt-5" live={true}>

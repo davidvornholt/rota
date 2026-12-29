@@ -1,5 +1,9 @@
 import { Link } from '@tanstack/react-router';
-import { addDays, formatDayMonth } from '#/shared/time/local-date.ts';
+import {
+  addDays,
+  formatDayMonth,
+  type LocalDate,
+} from '#/shared/time/local-date.ts';
 import {
   linkButtonClass,
   tabActiveClass,
@@ -10,16 +14,18 @@ import { DayPreferences } from './day-preferences.tsx';
 import type { PlanningController } from './use-planning.ts';
 export const PlanningNavigation = ({
   controller,
+  today,
 }: {
   readonly controller: PlanningController;
+  readonly today: LocalDate;
 }) => {
   const { view, busy } = controller;
   return (
     <div className="mb-6 border-rule border-b">
       <nav aria-label="Outfit day" className="flex gap-6">
         {[
-          { label: 'Today', date: view.actualToday },
-          { label: 'Tomorrow', date: addDays(view.actualToday, 1) },
+          { label: 'Today', date: today },
+          { label: 'Tomorrow', date: addDays(today, 1) },
         ].map(({ label, date }) => (
           <Link
             aria-current={view.day.today === date ? 'page' : undefined}

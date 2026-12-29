@@ -8,6 +8,7 @@ import { localDate } from '#/shared/time/local-date.ts';
 import {
   dateClock,
   forecastChanged,
+  openedClock,
   projectedLog,
   validateEntries,
 } from './planning-rules.ts';
@@ -31,6 +32,19 @@ it('restricts planning to the wardrobe’s today and tomorrow', async () => {
       Effect.runSync(Effect.result(dateClock(clock, localDate(date))))._tag,
     ).toBe('Failure');
   }
+});
+it('opens today for an address without a day or with a passed one', () => {
+  const opened = (day: Parameters<typeof openedClock>[1]) =>
+    Effect.runSync(openedClock(clock, day)).today;
+  for (const day of [null, 'today', localDate('2026-09-18'), today] as const) {
+    expect(opened(day)).toBe(today);
+  }
+  expect(opened('tomorrow')).toBe(tomorrow);
+  expect(opened(tomorrow)).toBe(tomorrow);
+  expect(
+    Effect.runSync(Effect.result(openedClock(clock, localDate('2026-09-21'))))
+      ._tag,
+  ).toBe('Failure');
 });
 it('projects a saved plan only when actual wear is not known', () => {
   const plan = { ...emptyPlan, entries };
