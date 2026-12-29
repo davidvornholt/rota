@@ -343,3 +343,13 @@ test('a dress takes the place of the top and bottom and saves as a whole outfit'
     page.getByRole('heading', { name: 'Linen dress day' }),
   ).toBeVisible();
 });
+
+test('a planning page whose day has passed opens today', async ({ page }) => {
+  const { today } = await signInTo(page, 'planned');
+  await page.goto(`/?date=${addDays(localDate(today), -1)}`);
+  await expect(page).toHaveURL('/');
+  await expect(dayLink(page, 'Today')).toHaveAttribute('aria-current', 'page');
+  await expect(
+    page.getByRole('button', { name: 'Change Blue Oxford shirt' }),
+  ).toBeVisible();
+});

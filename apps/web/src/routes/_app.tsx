@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { createIsomorphicFn } from '@tanstack/react-start';
-
+import { useNewDayRefresh } from '#/features/settings/ui/use-new-day-refresh.ts';
 import { hasAuthorizedSessionFn } from '#/shared/auth/session-fn.ts';
 import { AppShell } from '#/shared/ui/app-shell.tsx';
 
@@ -16,7 +16,12 @@ const requireSession = createIsomorphicFn()
   })
   .client(() => undefined);
 
+const SignedInApp = () => {
+  useNewDayRefresh();
+  return <AppShell />;
+};
+
 export const Route = createFileRoute('/_app')({
   beforeLoad: () => requireSession(),
-  component: AppShell,
+  component: SignedInApp,
 });

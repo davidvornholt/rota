@@ -29,6 +29,10 @@ export const Route = createFileRoute('/_app/')({
     const view = await planningFn({
       data: { date: deps.date === undefined ? null : localDate(deps.date) },
     });
+    if (deps.date !== undefined && deps.date !== view.day.today) {
+      const { date: _passed, ...search } = deps;
+      throw redirect({ to: '/', search });
+    }
     if (
       deps.date === undefined &&
       (deps.garment !== undefined || deps.outfit !== undefined)

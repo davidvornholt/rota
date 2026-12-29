@@ -20,6 +20,7 @@ import {
 import { rotaRuntime } from './rota-runtime.ts';
 import { SuggestionJobs } from './suggestion-jobs.ts';
 
+/** A day that has passed can't be planned any more, so asking for it returns today. */
 export const planningFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodePlanningDate(input))
@@ -28,7 +29,12 @@ export const planningFn = createServerFn({ method: 'GET' })
       Effect.gen(function* () {
         const clock = yield* readWardrobeClock();
         return yield* planningView(
-          yield* dateClock(clock, data.date ?? clock.today),
+          yield* dateClock(
+            clock,
+            data.date === null || data.date < clock.actualToday
+              ? clock.today
+              : data.date,
+          ),
         );
       }),
     ),
