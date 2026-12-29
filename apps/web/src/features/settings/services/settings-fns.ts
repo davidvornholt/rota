@@ -4,8 +4,6 @@ import { Effect } from 'effect';
 import { sessionRequired } from '#/shared/auth/auth-middleware.ts';
 import type { Settings } from '#/shared/data/settings.ts';
 import { SettingsRepository } from '#/shared/data/settings-repository.ts';
-import type { LocalDate } from '#/shared/time/local-date.ts';
-import { readWardrobeClock } from '#/shared/time/wardrobe-clock.ts';
 import type { Location } from '#/shared/weather/location.ts';
 import { WeatherApi } from '#/shared/weather/open-meteo.ts';
 import {
@@ -21,16 +19,6 @@ export const readSettingsFn = createServerFn({ method: 'GET' })
     (): Promise<Settings> =>
       runtime.run(
         Effect.flatMap(SettingsRepository, (settings) => settings.read()),
-      ),
-  );
-
-/** The day it is where the wardrobe stands. */
-export const wardrobeDayFn = createServerFn({ method: 'GET' })
-  .middleware([sessionRequired])
-  .handler(
-    (): Promise<LocalDate> =>
-      runtime.run(
-        Effect.map(readWardrobeClock(), (clock) => clock.actualToday),
       ),
   );
 
