@@ -16,12 +16,12 @@ const TodayRoute = () => {
   const loaded = Route.useLoaderData();
   const search = Route.useSearch();
   const { data: initial, times, follow } = useFollowed<PlanningView>(loaded);
-  // The address stays the same until the next load, but its garment and outfit
-  // were meant for the page before.
-  const seed = initial === loaded ? search : {};
+  // The address stays the same after the swap, but its garment and outfit were
+  // meant for the page before.
+  const seed = times === 0 ? search : {};
   return (
     <TodayPage
-      key={`${initial.day.today}-${times}`}
+      key={`${initial.day.today}-${initial.actualToday}-${times}`}
       initial={initial}
       seed={seed.garment}
       savedOutfitId={seed.outfit}

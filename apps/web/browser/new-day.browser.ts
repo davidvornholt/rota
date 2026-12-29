@@ -1,3 +1,4 @@
+import type * as playwright from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { addDays, todayIn } from '../src/shared/time/local-date.ts';
 import { fallbackTimeZone } from '../src/shared/time/wardrobe-clock.ts';
@@ -24,6 +25,7 @@ const sameAs = /^Same as /u;
 const topSlot = /^Top/u;
 const topBlueOxfordShirt = /^Top Blue Oxford shirt/u;
 const topWhiteCottonShirt = /^Top White cotton shirt/u;
+const navyChinos = /^Navy chinos/u;
 const whiteCottonShirt = /^White cotton shirt/u;
 
 test('today’s plan left open overnight becomes the new day’s, once nothing on it is unsaved', async ({
@@ -103,15 +105,43 @@ test('a passed plan with unsaved work saves its outfit and opens today when aske
   await expect(
     page.getByText('Saved to your outfits.', { exact: true }),
   ).toBeVisible();
-  await expect(dayLink(page, 'Today')).toContainText(dayMonth(yesterday));
+  await expect(openToday).toBeVisible();
 
   // The notice already warns about the plan change, so nothing asks again.
   await page.getByRole('button', { name: 'Remove top', exact: true }).click();
   await expect(page.getByLabel('Plan saving status')).toContainText(
     'Could not save',
   );
+  // Without a connection the page stays, and says so.
+  await page.route('**/_serverFn/**', (route) => route.abort());
   await openToday.click();
-  await expect(dayLink(page, 'Today')).toContainText(dayMonth(today));
+  await expect(page.getByText('Could not load today.')).toBeVisible({
+    timeout: 20_000,
+  });
+  await page.unrouteAll({ behavior: 'wait' });
+
+  // What is typed while today loads holds the page again.
+  const loading = gate();
+  await page.route('**/_serverFn/**', async (route) => {
+    await loading.opened;
+    await route.continue();
+  });
+  await openToday.click();
+  await expect(
+    page.getByRole('button', { name: 'Opening today …' }),
+  ).toBeDisabled();
+  const note = page.getByRole('textbox', {
+    name: 'Plans for the day (optional)',
+  });
+  await note.fill('Dinner out at eight');
+  const loaded = page.waitForResponse('**/_serverFn/**');
+  loading.release();
+  await loaded;
+  await expect(openToday).toBeEnabled();
+  await expect(note).toHaveValue('Dinner out at eight');
+  await page.unrouteAll({ behavior: 'wait' });
+  await openToday.click();
+  await expect(note).toHaveValue('');
   await expect(
     page.getByRole('button', { name: 'Change Blue Oxford shirt' }),
   ).toBeVisible();
@@ -256,20 +286,25 @@ test('filling in a day after midnight keeps an unsaved note', async ({
   await expect(note).toHaveValue('Dinner out');
 });
 
-test('tomorrow’s plan left open overnight becomes today’s latest plan', async ({
-  page,
-}) => {
+const pickPiece = async (
+  page: playwright.Page,
+  slot: 'top' | 'bottom',
+  piece: RegExp,
+) => {
+  await emptySlot(page, slot).click();
+  await page.getByRole('dialog').getByRole('button', { name: piece }).click();
+};
+
+/** Tomorrow with another outfit than the server has, and an unsaved note, after midnight. */
+const holdTomorrow = async (page: playwright.Page) => {
   await showEveningBefore(page, today);
   await signInTo(page, 'planned');
   await dayLink(page, 'Tomorrow').click();
   await expect(
     page.getByRole('heading', { name: 'Tomorrow starts here.' }),
   ).toBeVisible();
-  await emptySlot(page, 'top').click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: whiteCottonShirt })
-    .click();
+  await pickPiece(page, 'top', whiteCottonShirt);
+  await pickPiece(page, 'bottom', navyChinos);
   await expectSaved(page);
   const note = page.getByRole('textbox', {
     name: 'Plans for the day (optional)',
@@ -281,14 +316,46 @@ test('tomorrow’s plan left open overnight becomes today’s latest plan', asyn
     page.getByRole('alert').filter({ hasText: `It is ${dayMonth(today)} now` }),
   ).toBeVisible();
   await expect(note).toHaveValue('Dinner out');
+  await expect(dayLink(page, 'Tomorrow')).toContainText(dayMonth(tomorrow));
+  return note;
+};
 
-  // The day's plan on the server is another one, as if changed elsewhere.
-  await page.getByRole('button', { name: 'Open today' }).click();
+test('tomorrow’s plan left open overnight becomes today’s latest plan once its note is saved', async ({
+  page,
+}) => {
+  const note = await holdTomorrow(page);
+  await page.getByRole('button', { name: 'Save note' }).click();
   await expect(
     page.getByRole('button', { name: 'Change Blue Oxford shirt' }),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Wear this', exact: true }),
   ).toBeEnabled();
-  await expect(note).toHaveValue('');
+  await expect(note).toHaveValue('Dinner out');
+});
+
+test('an unsaved note stays when its day was logged elsewhere and its outfit is saved', async ({
+  page,
+  context,
+}) => {
+  const note = await holdTomorrow(page);
+  const otherTab = await context.newPage();
+  await otherTab.goto('/');
+  await otherTab
+    .getByRole('button', { name: 'Wear this', exact: true })
+    .click();
+  await expect(otherTab.getByText('Worn today', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Save as a reusable outfit' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox', { name: 'Outfit name' }).fill('Evening');
+  await dialog
+    .getByRole('button', { name: 'Save outfit', exact: true })
+    .click();
+  await expect(
+    page.getByText('Saved to your outfits.', { exact: true }),
+  ).toBeVisible();
+  await expect(note).toHaveValue('Dinner out');
+  await page.getByRole('button', { name: 'Open today' }).click();
+  await expect(page.getByText('Worn today', { exact: true })).toBeVisible();
 });

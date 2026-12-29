@@ -42,7 +42,7 @@ export const TodayPage = ({
   const backfill = useBackfill();
   const worn = view.day.worn !== null;
   const { failure } = controller;
-  const { today, openToday, isSameDay } = usePassedDay(
+  const passedDay = usePassedDay(
     controller,
     { pending: backfill.pending, unsaved: saving },
     onNewDay,
@@ -50,15 +50,12 @@ export const TodayPage = ({
   const complete = completeOutfit(entries);
   return (
     <div className={frameClass}>
-      <PlanningNavigation controller={controller} />
+      <PlanningNavigation
+        controller={controller}
+        today={passedDay.today ?? view.actualToday}
+      />
       <UnsavedPlanDialog controller={controller} />
-      {today === null ? null : (
-        <PassedDayNotice
-          day={view.day.today}
-          today={today}
-          onOpenToday={openToday}
-        />
-      )}
+      <PassedDayNotice day={view.day.today} passedDay={passedDay} />
       <WeatherStrip
         locationLabel={view.day.locationLabel}
         stale={view.day.forecastStale}
@@ -74,7 +71,7 @@ export const TodayPage = ({
             onSame={(gap) =>
               backfill.copy(gap, async () => {
                 // Reloading a passed day would drop what is unsaved here.
-                if (await isSameDay()) {
+                if (await passedDay.isSameDay()) {
                   controller.refresh();
                 }
               })

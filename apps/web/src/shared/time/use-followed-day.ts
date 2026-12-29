@@ -3,7 +3,6 @@ import type { LocalDate } from './local-date.ts';
 import { todayFn } from './today-fn.ts';
 import { useNewDay } from './use-new-day.ts';
 
-/** What the route loaded, until `follow` replaces it or the route loads again. */
 export const useFollowed = <Data>(loaded: Data) => {
   const [followed, setFollowed] = useState({ loaded, data: loaded, times: 0 });
   return {

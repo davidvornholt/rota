@@ -4,6 +4,8 @@ import type { LocalDate } from './local-date.ts';
 
 const dayCheckInterval = 60_000;
 
+export const newDayKey = (page: string) => ['new-day', page] as const;
+
 /**
  * Asks for the new day's data once the day is no longer `today`, which a page
  * left open overnight needs, and hands it to `onNewDay` when nothing holds the
@@ -20,7 +22,6 @@ export const useNewDay = <Data>({
   holds = () => false,
   onNewDay,
 }: {
-  /** Tells apart pages that load different data. */
   readonly page: string;
   readonly today: LocalDate;
   readonly load: (signal: AbortSignal) => Promise<Data | null>;
@@ -28,9 +29,8 @@ export const useNewDay = <Data>({
   readonly holds?: (next: Data) => boolean;
   readonly onNewDay: (data: Data) => void;
 }) => {
-  // biome-ignore lint/plugin: a failed check is repeated, and until then the page stays as it is.
   const check = useQuery({
-    queryKey: ['new-day', page, today],
+    queryKey: [...newDayKey(page), today],
     queryFn: ({ signal }) => load(signal),
     refetchInterval: dayCheckInterval,
     refetchOnWindowFocus: 'always',
@@ -39,9 +39,10 @@ export const useNewDay = <Data>({
     gcTime: 0,
   });
   const next = check.data ?? null;
-  const held = next !== null && holds(next);
-  // A check under way, as after waking, may bring newer data.
-  const ready = next !== null && !held && !check.isFetching;
+  // A check under way or failed keeps the data of the one before, which may be
+  // older than the plan by now.
+  const latest = check.isSuccess && check.fetchStatus === 'idle';
+  const ready = next !== null && latest && !holds(next);
   const show = useEffectEvent(onNewDay);
   useEffect(() => {
     if (ready && next !== null) {
@@ -49,8 +50,12 @@ export const useNewDay = <Data>({
     }
   }, [next, ready]);
   return {
-    /** The new day's data while the page is held. */
-    heldBack: held ? next : null,
+    next,
+    checking: check.isFetching,
+    failed: check.isError || check.isPaused,
+    checkAgain: () => {
+      check.refetch().catch(() => undefined);
+    },
     isSameDay: async () => {
       const { isSuccess, data } = await check.refetch();
       return isSuccess && data === null;

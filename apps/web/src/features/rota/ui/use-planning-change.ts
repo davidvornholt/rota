@@ -10,6 +10,7 @@ import {
   changePlanningFn,
   newDayPlanningFn,
 } from '../services/planning-fns.ts';
+import { planningPage } from './planning-page-key.ts';
 
 /**
  * Applies planning changes from a page that keeps no outfit draft, such as
@@ -24,7 +25,7 @@ export const usePlanningChange = (initial: PlanningView) => {
     setView(initial);
   }, [initial]);
   useNewDay({
-    page: 'planning',
+    page: planningPage,
     today: view.actualToday,
     load: (signal) =>
       newDayPlanningFn({ data: { date: view.actualToday }, signal }),
