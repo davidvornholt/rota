@@ -7,6 +7,7 @@ import {
   formatWeekday,
   type LocalDate,
 } from '#/shared/time/local-date.ts';
+import { useNewDay } from '#/shared/time/use-new-day.ts';
 import {
   frameClass,
   inkButtonClass,
@@ -158,6 +159,10 @@ export const CatchUpPage = ({ view, save }: CatchUpPageProps) => {
       await router.navigate({ to: '/' });
     },
   });
+
+  // Once today's outfit has become yesterday's, the days before it are no
+  // longer listed, so days being filled in stay until they are saved.
+  useNewDay(view.today, () => Object.keys(picks).length === 0);
 
   const { lastLogged } = view;
   if (lastLogged === null || view.days.length === 0) {

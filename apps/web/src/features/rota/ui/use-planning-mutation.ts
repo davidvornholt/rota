@@ -42,6 +42,13 @@ const successMessage = (change: PlanningOperation): string => {
   }
 };
 
+const savesDay = (change: PlanningOperation): boolean =>
+  change.action === 'plan' ||
+  change.action === 'suggest' ||
+  change.action === 'resume-suggestion' ||
+  change.action === 'wear' ||
+  (change.action === 'care' && change.draft !== null);
+
 export const usePlanningMutation = ({
   view,
   seed,
@@ -92,6 +99,12 @@ export const usePlanningMutation = ({
     },
     onError: () => setMessage(''),
     onSuccess: async (next, change) => {
+      if (next.day.today !== view.day.today) {
+        // An outfit saved from a page whose day has passed answers with today.
+        // The page keeps its day until nothing on it is unsaved.
+        setMessage(successMessage(change));
+        return;
+      }
       setView(next);
       if (
         change.action === 'suggest' ||
@@ -114,14 +127,8 @@ export const usePlanningMutation = ({
       }
       setMessage(successMessage(change));
       try {
-        const savedDay =
-          change.action === 'plan' ||
-          change.action === 'suggest' ||
-          change.action === 'resume-suggestion' ||
-          change.action === 'wear' ||
-          (change.action === 'care' && change.draft !== null);
         if (
-          savedDay &&
+          savesDay(change) &&
           (seed.garment !== undefined || seed.outfit !== undefined)
         ) {
           // A consumed seed must not remount from an older cached outfit.

@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { historyFn } from '#/features/history/services/history-fns.ts';
 import { HistoryPage } from '#/features/history/ui/history-page.tsx';
+import { useNewDay } from '#/shared/time/use-new-day.ts';
 import { pageTitle } from '#/shared/ui/page-title.ts';
 
 type HistorySearch = { readonly year?: number };
@@ -17,7 +18,11 @@ const parseSearch = (search: Record<string, unknown>): HistorySearch => {
     : {};
 };
 
-const HistoryRoute = () => <HistoryPage view={Route.useLoaderData()} />;
+const HistoryRoute = () => {
+  const view = Route.useLoaderData();
+  useNewDay(view.today);
+  return <HistoryPage view={view} />;
+};
 
 export const Route = createFileRoute('/_app/history/')({
   validateSearch: parseSearch,

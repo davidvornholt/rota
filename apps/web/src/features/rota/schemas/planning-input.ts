@@ -18,6 +18,13 @@ const RevisionSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 export const PlanningDateSchema = Schema.Struct({
   date: Schema.NullOr(LocalDateSchema),
 });
+/** The day a planning address asks for; null for one without a day. */
+const PlanningDaySchema = Schema.Struct({
+  day: Schema.NullOr(
+    Schema.Union([Schema.Literals(['today', 'tomorrow']), LocalDateSchema]),
+  ),
+});
+export type PlanningDay = Schema.Schema.Type<typeof PlanningDaySchema>['day'];
 const entryAction = <Action extends 'suggest' | 'plan' | 'wear'>(
   action: Action,
 ) =>
@@ -92,5 +99,6 @@ export type PlanningChange = Schema.Schema.Type<
   typeof PlanningActionSchema
 >['change'];
 export const decodePlanningDate = Schema.decodeUnknownSync(PlanningDateSchema);
+export const decodePlanningDay = Schema.decodeUnknownSync(PlanningDaySchema);
 export const decodePlanningAction =
   Schema.decodeUnknownSync(PlanningActionSchema);

@@ -1,7 +1,12 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import type * as playwright from '@playwright/test';
 import { expect } from '@playwright/test';
-import { formatDayMonth, localDate } from '../src/shared/time/local-date.ts';
+import {
+  addDays,
+  formatDayMonth,
+  type LocalDate,
+  localDate,
+} from '../src/shared/time/local-date.ts';
 
 /** Fails on any automated WCAG 2.2 AA violation, at the page's width and a phone's. */
 export const scan = async (page: playwright.Page) => {
@@ -131,3 +136,29 @@ export const keyboardFocus = async (control: playwright.Locator) => {
   await control.page().keyboard.press('Shift');
   await control.focus();
 };
+
+/**
+ * Lets a page load as it would have the evening before: until the page's
+ * routes are removed, the server answers as if yesterday were its day.
+ */
+export const showEveningBefore = (page: playwright.Page, today: LocalDate) => {
+  const yesterday = addDays(today, -1);
+  const tomorrow = addDays(today, 1);
+  const dayLater = (text: string) =>
+    text.replaceAll(today, tomorrow).replaceAll(yesterday, today);
+  const dayEarlier = (text: string) =>
+    text.replaceAll(today, yesterday).replaceAll(tomorrow, today);
+  return page.route('**/_serverFn/**', async (route) => {
+    const request = route.request();
+    const postData = request.postData();
+    const response = await route.fetch({
+      url: dayLater(request.url()),
+      ...(postData === null ? {} : { postData: dayLater(postData) }),
+    });
+    await route.fulfill({ response, body: dayEarlier(await response.text()) });
+  });
+};
+
+/** What a tab does when the wearer returns to it. */
+export const lookAgain = (page: playwright.Page) =>
+  page.evaluate(() => globalThis.dispatchEvent(new Event('visibilitychange')));

@@ -9,11 +9,25 @@ import type {
 import { addDays, type LocalDate } from '#/shared/time/local-date.ts';
 import type { WardrobeClock } from '#/shared/time/wardrobe-clock.ts';
 import { ProposalStateError } from '../errors/rota-errors.ts';
+import type { PlanningDay } from '../schemas/planning-input.ts';
 
 export const dateClock = (clock: WardrobeClock, date: LocalDate) =>
   date < clock.actualToday || date > addDays(clock.actualToday, 1)
     ? Effect.fail(new ProposalStateError('Choose today or tomorrow.'))
     : Effect.succeed({ ...clock, today: date });
+
+/** The day a planning address opens. One whose day has passed opens today. */
+export const openedClock = (clock: WardrobeClock, day: PlanningDay) => {
+  if (day === 'tomorrow') {
+    return dateClock(clock, addDays(clock.actualToday, 1));
+  }
+  return dateClock(
+    clock,
+    day === null || day === 'today' || day < clock.actualToday
+      ? clock.actualToday
+      : day,
+  );
+};
 
 /**
  * Each slot holds one piece and each piece fills one slot. A logged day needs

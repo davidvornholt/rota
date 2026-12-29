@@ -30,6 +30,8 @@ export const usePlanning = (
     seed.garment === undefined ? [] : [seed.garment],
   );
   const [message, setMessage] = useState('');
+  const [typedNote, setTypedNote] = useState<string | null>(null);
+  const savedNote = view.day.occasion ?? '';
   useEffect(() => {
     setView(initial);
   }, [initial]);
@@ -86,6 +88,15 @@ export const usePlanning = (
     setEntries: (next: ReadonlyArray<OutfitEntry>) => select(next, basedOn),
     pinned,
     basedOn,
+    note: {
+      text: typedNote ?? savedNote,
+      write: setTypedNote,
+      // The server trims the note it saves.
+      unsaved:
+        view.day.worn === null &&
+        typedNote !== null &&
+        typedNote.trim() !== savedNote,
+    },
     message: mutation.recovering
       ? 'Checking for an ongoing suggestion …'
       : message,

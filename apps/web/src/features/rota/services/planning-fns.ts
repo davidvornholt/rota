@@ -6,12 +6,14 @@ import { ProposalStateError } from '../errors/rota-errors.ts';
 import {
   decodePlanningAction,
   decodePlanningDate,
+  decodePlanningDay,
+  type PlanningChange,
 } from '../schemas/planning-input.ts';
 import {
   decodeSuggestionStart,
   decodeSuggestionStatus,
 } from '../schemas/suggestion-job.ts';
-import { dateClock } from './planning-rules.ts';
+import { dateClock, openedClock } from './planning-rules.ts';
 import {
   changePlanning,
   planningView,
@@ -34,6 +36,19 @@ export const planningFn = createServerFn({ method: 'GET' })
     ),
   );
 
+/** The plan a planning address opens. */
+export const openPlanningFn = createServerFn({ method: 'GET' })
+  .middleware([sessionRequired])
+  .validator((input: unknown) => decodePlanningDay(input))
+  .handler(({ data }) =>
+    rotaRuntime.run(
+      Effect.gen(function* () {
+        const clock = yield* readWardrobeClock();
+        return yield* planningView(yield* openedClock(clock, data.day));
+      }),
+    ),
+  );
+
 export const newDayPlanningFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodePlanningDate(input))
@@ -48,6 +63,10 @@ export const newDayPlanningFn = createServerFn({ method: 'GET' })
     ),
   );
 
+/** Saved outfits belong to no day, so a page from an earlier day can still change them. */
+const belongsToDay = (change: PlanningChange) =>
+  !(change.action.endsWith('-outfit') || change.action.endsWith('-collection'));
+
 export const changePlanningFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => {
@@ -60,7 +79,10 @@ export const changePlanningFn = createServerFn({ method: 'POST' })
   .handler(({ data }) =>
     rotaRuntime.run(
       Effect.gen(function* () {
-        const clock = yield* dateClock(yield* readWardrobeClock(), data.date);
+        const now = yield* readWardrobeClock();
+        const clock = yield* belongsToDay(data.change)
+          ? dateClock(now, data.date)
+          : openedClock(now, data.date);
         return yield* changePlanning(clock, data.change);
       }),
     ),
