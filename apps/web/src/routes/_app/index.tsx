@@ -15,13 +15,13 @@ const searchSchema = z.object({
 const TodayRoute = () => {
   const loaded = Route.useLoaderData();
   const search = Route.useSearch();
-  const { data: initial, follow } = useFollowed<PlanningView>(loaded);
-  // The address keeps a passed day until the next load, but its garment and
-  // outfit were meant for that day only.
-  const seed = initial.day.today === loaded.day.today ? search : {};
+  const { data: initial, times, follow } = useFollowed<PlanningView>(loaded);
+  // The address stays the same until the next load, but its garment and outfit
+  // were meant for the page before.
+  const seed = initial === loaded ? search : {};
   return (
     <TodayPage
-      key={initial.day.today}
+      key={`${initial.day.today}-${times}`}
       initial={initial}
       seed={seed.garment}
       savedOutfitId={seed.outfit}

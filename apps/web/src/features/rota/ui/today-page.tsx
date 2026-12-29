@@ -42,7 +42,7 @@ export const TodayPage = ({
   const backfill = useBackfill();
   const worn = view.day.worn !== null;
   const { failure } = controller;
-  const { heldBack, isSameDay } = usePassedDay(
+  const { today, openToday, isSameDay } = usePassedDay(
     controller,
     { pending: backfill.pending, unsaved: saving },
     onNewDay,
@@ -52,10 +52,11 @@ export const TodayPage = ({
     <div className={frameClass}>
       <PlanningNavigation controller={controller} />
       <UnsavedPlanDialog controller={controller} />
-      {heldBack === null ? null : (
+      {today === null ? null : (
         <PassedDayNotice
           day={view.day.today}
-          onOpenToday={() => onNewDay(heldBack)}
+          today={today}
+          onOpenToday={openToday}
         />
       )}
       <WeatherStrip

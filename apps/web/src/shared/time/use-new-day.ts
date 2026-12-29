@@ -40,14 +40,16 @@ export const useNewDay = <Data>({
   });
   const next = check.data ?? null;
   const held = next !== null && holds(next);
+  // A check under way, as after waking, may bring newer data.
+  const ready = next !== null && !held && !check.isFetching;
   const show = useEffectEvent(onNewDay);
   useEffect(() => {
-    if (next !== null && !held) {
+    if (ready && next !== null) {
       show(next);
     }
-  }, [next, held]);
+  }, [next, ready]);
   return {
-    /** The new day's data while it is held back. */
+    /** The new day's data while the page is held. */
     heldBack: held ? next : null,
     isSameDay: async () => {
       const { isSuccess, data } = await check.refetch();

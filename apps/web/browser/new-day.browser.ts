@@ -4,6 +4,7 @@ import { fallbackTimeZone } from '../src/shared/time/wardrobe-clock.ts';
 import {
   dayLink,
   dayMonth,
+  emptySlot,
   expectSaved,
   gate,
   lookAgain,
@@ -253,4 +254,41 @@ test('filling in a day after midnight keeps an unsaved note', async ({
   await page.getByRole('button', { name: sameAs }).click();
   await expect(page.getByRole('button', { name: 'Open today' })).toBeVisible();
   await expect(note).toHaveValue('Dinner out');
+});
+
+test('tomorrow’s plan left open overnight becomes today’s latest plan', async ({
+  page,
+}) => {
+  await showEveningBefore(page, today);
+  await signInTo(page, 'planned');
+  await dayLink(page, 'Tomorrow').click();
+  await expect(
+    page.getByRole('heading', { name: 'Tomorrow starts here.' }),
+  ).toBeVisible();
+  await emptySlot(page, 'top').click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: whiteCottonShirt })
+    .click();
+  await expectSaved(page);
+  const note = page.getByRole('textbox', {
+    name: 'Plans for the day (optional)',
+  });
+  await note.fill('Dinner out');
+  await page.unrouteAll({ behavior: 'wait' });
+  await lookAgain(page);
+  await expect(
+    page.getByRole('alert').filter({ hasText: `It is ${dayMonth(today)} now` }),
+  ).toBeVisible();
+  await expect(note).toHaveValue('Dinner out');
+
+  // The day's plan on the server is another one, as if changed elsewhere.
+  await page.getByRole('button', { name: 'Open today' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Change Blue Oxford shirt' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Wear this', exact: true }),
+  ).toBeEnabled();
+  await expect(note).toHaveValue('');
 });

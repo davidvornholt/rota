@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { UnloggedGap } from '../schemas/today-view.ts';
 import { backfillFn } from '../services/today-fns.ts';
 
-/** Fills in a day without a log from the prompt on Today, until it is dismissed. */
 export const useBackfill = () => {
   const [dismissed, setDismissed] = useState(false);
   const [error, setError] = useState('');

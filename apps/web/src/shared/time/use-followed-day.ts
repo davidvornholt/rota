@@ -5,10 +5,13 @@ import { useNewDay } from './use-new-day.ts';
 
 /** What the route loaded, until `follow` replaces it or the route loads again. */
 export const useFollowed = <Data>(loaded: Data) => {
-  const [followed, setFollowed] = useState({ loaded, data: loaded });
+  const [followed, setFollowed] = useState({ loaded, data: loaded, times: 0 });
   return {
     data: followed.loaded === loaded ? followed.data : loaded,
-    follow: (data: Data) => setFollowed({ loaded, data }),
+    /** How often the page has been replaced, for a key that starts it afresh. */
+    times: followed.times,
+    follow: (data: Data) =>
+      setFollowed(({ times }) => ({ loaded, data, times: times + 1 })),
   };
 };
 

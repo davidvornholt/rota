@@ -18,7 +18,6 @@ const RevisionSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 export const PlanningDateSchema = Schema.Struct({
   date: Schema.NullOr(LocalDateSchema),
 });
-/** The day a planning address asks for; null for one without a day. */
 const PlanningDaySchema = Schema.Struct({
   day: Schema.NullOr(
     Schema.Union([Schema.Literals(['today', 'tomorrow']), LocalDateSchema]),

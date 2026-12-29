@@ -7,7 +7,6 @@ import { readWardrobeClock } from './wardrobe-clock.ts';
 
 const runtime = featureRuntime('today', () => Layer.empty);
 
-/** The day it is now where the wardrobe stands. */
 export const todayFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
   .handler(
