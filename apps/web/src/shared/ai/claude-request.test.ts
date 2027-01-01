@@ -98,6 +98,7 @@ describe('Claude answer endings', () => {
         fallback_credit_token: null,
         fallback_has_prefill_claim: null,
         recommended_model: null,
+        resumption: null,
       },
       'refusal (general_harms)',
     ],

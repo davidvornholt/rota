@@ -109,10 +109,14 @@ const safeCause = (cause: unknown): unknown => {
 };
 
 /** Why an answer stopped short, without anything the model wrote. */
-const stopCause = ({ stop_reason, stop_details }: MessageAnswer): string =>
-  stop_reason === 'refusal'
-    ? `refusal (${stop_details?.category ?? 'uncategorized'})`
-    : String(stop_reason);
+const stopCause = ({ stop_reason, stop_details }: MessageAnswer): string => {
+  if (stop_reason !== 'refusal') {
+    return String(stop_reason);
+  }
+  const category =
+    stop_details?.type === 'refusal' ? stop_details.category : null;
+  return `refusal (${category ?? 'uncategorized'})`;
+};
 
 /**
  * The text of the model that served the answer. After a server-side fallback,
