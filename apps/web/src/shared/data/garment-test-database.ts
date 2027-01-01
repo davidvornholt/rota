@@ -22,8 +22,7 @@ export const garmentTestDatabase = (adminUrl: string, prefix: string) => {
     admin: false,
   };
   let database:
-    | Awaited<ReturnType<typeof createDisposableDatabase>>
-    | undefined;
+    Awaited<ReturnType<typeof createDisposableDatabase>> | undefined;
   let pool: ReturnType<typeof createPool> | undefined;
   let runtime:
     | ManagedRuntime.ManagedRuntime<

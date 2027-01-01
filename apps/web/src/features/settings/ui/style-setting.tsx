@@ -21,7 +21,7 @@ export const StyleSetting = ({
         rows={3}
         value={value}
       />
-      <span className="mt-2 block text-ink-muted text-xs">
+      <span className="text-ink-muted mt-2 block text-xs">
         Every morning suggestion follows this. A day's own plans come first.
       </span>
     </label>

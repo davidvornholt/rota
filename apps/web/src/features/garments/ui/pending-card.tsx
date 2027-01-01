@@ -84,7 +84,7 @@ export const PendingCard = ({
         title="The photo did not go through"
         titleRef={titleRef}
       >
-        <p className="mt-2 max-w-prose text-ink text-sm" role="alert">
+        <p className="text-ink mt-2 max-w-prose text-sm" role="alert">
           {state.message}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -111,7 +111,7 @@ export const PendingCard = ({
       title={words.title}
       titleRef={titleRef}
     >
-      <p className="mt-2 max-w-prose text-ink-muted text-sm">{words.body}</p>
+      <p className="text-ink-muted mt-2 max-w-prose text-sm">{words.body}</p>
     </QueueCard>
   );
 };

@@ -1,11 +1,5 @@
 import { Schema } from 'effect';
 import {
-  GarmentCategorySchema,
-  GarmentColorSchema,
-  GarmentScaleSchema,
-  SlotSchema,
-} from '#/shared/data/garment.ts';
-import {
   formalityInstruction,
   warmthInstruction,
 } from '#/shared/data/garment-scales.ts';
@@ -16,8 +10,14 @@ import {
   slotOrder,
 } from '#/shared/data/garment-types.ts';
 import {
-  PhotoOrientationSchema,
+  GarmentCategorySchema,
+  GarmentColorSchema,
+  GarmentScaleSchema,
+  SlotSchema,
+} from '#/shared/data/garment.ts';
+import {
   photoOrientationProperties,
+  PhotoOrientationSchema,
 } from './photo-orientation.ts';
 
 /** The longest rotation the model may suggest from material alone. */

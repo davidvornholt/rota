@@ -8,8 +8,8 @@ import {
   toGarmentView,
   wearFactsByGarment,
 } from '#/shared/data/garment-view.ts';
-import type { SavedOutfit } from '#/shared/data/outfit.ts';
 import { OutfitRepository } from '#/shared/data/outfit-repository.ts';
+import type { SavedOutfit } from '#/shared/data/outfit.ts';
 import type { OutfitEntry } from '#/shared/data/wear-log-repository.ts';
 import { WearLogRepository } from '#/shared/data/wear-log-repository.ts';
 import { MediaStore } from '#/shared/media/media-store.ts';
@@ -17,8 +17,8 @@ import { addDays } from '#/shared/time/local-date.ts';
 import type { WardrobeClock } from '#/shared/time/wardrobe-clock.ts';
 import { ProposalStateError } from '../errors/rota-errors.ts';
 import {
-  type CollectionUpdate,
   collectionsOf,
+  type CollectionUpdate,
   removeCollection,
   renameCollection,
   resolveCollections,

@@ -47,19 +47,19 @@ const SearchResults = ({
   readonly saving: boolean;
 }) =>
   results.length === 0 ? (
-    <p className="mt-3 text-ink-muted text-sm">
+    <p className="text-ink-muted mt-3 text-sm">
       No place by that name. Try the nearest larger town.
     </p>
   ) : (
-    <ul className="mt-3 max-w-prose border-rule border-t">
+    <ul className="border-rule mt-3 max-w-prose border-t">
       {results.map((location) => (
         <li
-          className="flex items-center justify-between gap-4 border-rule border-b py-2"
+          className="border-rule flex items-center justify-between gap-4 border-b py-2"
           key={`${location.latitude}-${location.longitude}`}
         >
           <span className="text-ink text-sm">
             {locationSearchLabel(location)}
-            <span className="type-data ml-2 text-ink-faint text-xs">
+            <span className="type-data text-ink-faint ml-2 text-xs">
               {location.timezone}
             </span>
           </span>
@@ -104,14 +104,14 @@ const LocationSection = ({
 
   return (
     <section aria-labelledby={headingId} className="mt-10">
-      <h2 className="type-display text-3xl text-ink" id={headingId}>
+      <h2 className="type-display text-ink text-3xl" id={headingId}>
         Where you dress
       </h2>
-      <p className="mt-2 max-w-prose text-ink-muted text-sm">
+      <p className="text-ink-muted mt-2 max-w-prose text-sm">
         The forecast for this place decides the day; its time zone decides when
         the day starts.
       </p>
-      <p className="mt-4 text-ink">
+      <p className="text-ink mt-4">
         {settings.location === null ? (
           <span className="text-ink-faint">No place chosen yet.</span>
         ) : (
@@ -119,7 +119,7 @@ const LocationSection = ({
             <span className="type-display text-2xl">
               {locationLabel(settings.location)}
             </span>
-            <span className="type-data ml-3 text-ink-faint text-sm">
+            <span className="type-data text-ink-faint ml-3 text-sm">
               {settings.location.timezone}
             </span>
           </>
@@ -155,7 +155,7 @@ const LocationSection = ({
         </button>
       </form>
       {results.isFetching ? (
-        <p className="mt-3 text-ink-muted text-sm" role="status">
+        <p className="text-ink-muted mt-3 text-sm" role="status">
           Searching …
         </p>
       ) : null}
@@ -221,7 +221,7 @@ const RotationSection = ({
 
   return (
     <section aria-labelledby={headingId} className="mt-12">
-      <h2 className="type-display text-3xl text-ink" id={headingId}>
+      <h2 className="type-display text-ink text-3xl" id={headingId}>
         The rotation
       </h2>
       <form
@@ -288,7 +288,7 @@ const RotationSection = ({
               })
             }
           />
-          <span className="mt-2 block text-ink-muted text-xs">
+          <span className="text-ink-muted mt-2 block text-xs">
             Leave blank to choose each day.
           </span>
         </label>
@@ -300,7 +300,7 @@ const RotationSection = ({
           <legend className={labelClass}>
             Wears between washes, by category
           </legend>
-          <p className="mt-1 max-w-prose text-ink-muted text-sm">
+          <p className="text-ink-muted mt-1 max-w-prose text-sm">
             A garment can carry its own number, set on its page; these are the
             defaults.
           </p>
@@ -372,7 +372,7 @@ export const SettingsPage = ({ initial }: { readonly initial: Settings }) => {
   };
   return (
     <div className={frameClass}>
-      <h1 className="type-display border-rule border-b pb-4 text-4xl text-ink sm:text-5xl">
+      <h1 className="type-display border-rule text-ink border-b pb-4 text-4xl sm:text-5xl">
         Settings
       </h1>
       <LocationSection onSaved={onSaved} settings={settings} />

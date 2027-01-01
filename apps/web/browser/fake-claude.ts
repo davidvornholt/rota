@@ -1,4 +1,3 @@
-// biome-ignore-all lint/style/useNamingConvention: Anthropic's API names its fields in snake_case.
 /**
  * Answers the app's Claude requests in place of Anthropic's API, which the
  * server reaches through ANTHROPIC_BASE_URL. An outfit request gets the first

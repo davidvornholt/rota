@@ -77,7 +77,7 @@ const ImageChoiceControl = ({
                 sizes="(min-width: 1024px) 9rem, 50vw"
               />
             </div>
-            <label className="mt-1 flex min-h-11 cursor-pointer items-center justify-center gap-2 text-ink-muted text-xs">
+            <label className="text-ink-muted mt-1 flex min-h-11 cursor-pointer items-center justify-center gap-2 text-xs">
               <input
                 checked={selected}
                 className={checkClass}
@@ -104,7 +104,7 @@ const ProcessingCard = ({ garment }: { readonly garment: GarmentView }) => (
     image={garment.original}
     title={readingWords.title}
   >
-    <p className="mt-2 max-w-prose text-ink-muted text-sm">
+    <p className="text-ink-muted mt-2 max-w-prose text-sm">
       {readingWords.body}
     </p>
   </QueueCard>
@@ -164,7 +164,7 @@ export const ReviewCard = ({
     (isCategory(edit.category) ? categoryDefaults[edit.category].budget : 2);
 
   return (
-    <li className="grid gap-6 border-rule border-t py-6 lg:grid-cols-[18rem_1fr] lg:gap-10">
+    <li className="border-rule grid gap-6 border-t py-6 lg:grid-cols-[18rem_1fr] lg:gap-10">
       <div className="grid content-start gap-4">
         <ImageChoiceControl
           choice={choice}

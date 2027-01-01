@@ -1,7 +1,7 @@
 import { Effect } from 'effect';
 import {
-  type CollageInput,
   collageFailure,
+  type CollageInput,
   requestCollage,
 } from './collage-request.ts';
 import { CollageError } from './errors/ai-errors.ts';

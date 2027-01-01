@@ -2,8 +2,8 @@ import { createMiddleware } from '@tanstack/react-start';
 import { getRequest, setResponseStatus } from '@tanstack/react-start/server';
 import { asIdentity, type Identity } from './identity.ts';
 import { publishPrivateResponseHeaders } from './publish-private-headers.ts';
-import { authorizedIdentity } from './session.ts';
 import { runSessionRequired } from './session-required.ts';
+import { authorizedIdentity } from './session.ts';
 
 /** Attach to every server function that reads or writes wardrobe data. */
 export const sessionRequired = createMiddleware().server(({ next }) => {

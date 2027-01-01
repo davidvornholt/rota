@@ -2,14 +2,14 @@ import { Schema } from 'effect';
 
 import { LocalDateSchema } from '#/shared/time/local-date-schema.ts';
 import {
+  garmentCategories,
   type GarmentCategory,
   type GarmentColor,
   type GarmentStatus,
-  garmentCategories,
   type ImageChoice,
-  type Slot,
   scaleMaximum,
   scaleMinimum,
+  type Slot,
 } from './garment-types.ts';
 import { UuidSchema } from './uuid-schema.ts';
 

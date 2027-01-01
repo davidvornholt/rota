@@ -20,9 +20,7 @@ it('asks OpenAI for a high-quality edit without the input fidelity parameter Fla
             form.has('input_fidelity')
               ? new Response('invalid_input_fidelity_model', { status: 400 })
               : Response.json({
-                  data: [
-                    { ...Object.fromEntries([['b64_json', 'cGljdHVyZQ==']]) },
-                  ],
+                  data: [Object.fromEntries([['b64_json', 'cGljdHVyZQ==']])],
                 }),
           );
         },

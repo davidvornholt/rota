@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { todayIn } from '../src/shared/time/local-date.ts';
 import { fallbackTimeZone } from '../src/shared/time/wardrobe-clock.ts';
@@ -24,7 +24,7 @@ const blueShirt = /^Blue Oxford shirt/u;
 const accessories = /White trainers|Tan leather bag/u;
 const backFromWash = /^In laundry · back /u;
 
-const openEarlyLaundry = async (page: playwright.Page) => {
+const openEarlyLaundry = async (page: Page) => {
   await mainTab(page, 'Laundry').click();
   const laundry = page.getByRole('main');
   await laundry
@@ -33,7 +33,7 @@ const openEarlyLaundry = async (page: playwright.Page) => {
   return laundry;
 };
 
-const pictureLoaded = (picture: playwright.Locator) =>
+const pictureLoaded = (picture: Locator) =>
   expect
     .poll(() =>
       picture.evaluate((image: HTMLImageElement) => image.naturalWidth),

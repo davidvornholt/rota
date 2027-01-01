@@ -10,14 +10,15 @@
   "scripts": {
     "dev": "turbo run dev --filter=./apps/*",
     "standards": "bash .agents/skills/standards-sync/scripts/standards.sh",
-    "check": "bun run standards check && turbo run lint check-types test build test:browser --output-logs=errors-only && turbo run test:planning-db --output-logs=errors-only",
+    "check": "bun run standards check && turbo run lint fmt:check check-types test build test:browser --output-logs=errors-only && turbo run test:planning-db --output-logs=errors-only",
     "check:fix": "bun run standards check && turbo run lint:fix check-types test build test:browser --output-logs=errors-only && turbo run test:planning-db --output-logs=errors-only",
-    "lint": "biome check --error-on-warnings .",
-    "lint:fix": "biome check --write --error-on-warnings .",
+    "lint": "bun lint --ignore-pattern=apps/web/scripts/tmp/",
+    "lint:fix": "bun lint --fix && bun fmt",
+    "fmt": "bun fmt --ignore-pattern=apps/web/scripts/tmp/",
+    "fmt:check": "bun fmt --check",
     "test:browser": "turbo run test:browser"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
     "turbo": "^2.11.17",
     "typescript": "7.0.2"
   },

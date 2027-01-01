@@ -4,11 +4,14 @@ import { fieldClass } from '#/shared/ui/classes.ts';
 import { Notice } from '#/shared/ui/notice.tsx';
 import { usageFn } from '../services/people-fns.ts';
 
+type Period = 7 | 30 | 365;
+
 const defaultPeriod = 30;
 const costDecimals = 4;
+
 export const UsagePanel = () => {
   const formId = useId();
-  const [days, setDays] = useState<7 | 30 | 365>(defaultPeriod);
+  const [days, setDays] = useState<Period>(defaultPeriod);
   const usage = useQuery({
     queryKey: ['usage', days],
     queryFn: () => usageFn({ data: { days } }),
@@ -28,9 +31,7 @@ export const UsagePanel = () => {
           <select
             className={fieldClass}
             id={`${formId}-usage-period`}
-            onChange={(event) =>
-              setDays(Number(event.target.value) as 7 | 30 | 365)
-            }
+            onChange={(event) => setDays(Number(event.target.value) as Period)}
             value={days}
           >
             <option value={7}>Last 7 days</option>
@@ -43,7 +44,7 @@ export const UsagePanel = () => {
         USD {total.toFixed(costDecimals)} estimated · {unknown}{' '}
         {unknown === 1 ? 'attempt' : 'attempts'} with unknown cost
       </p>
-      <p className="mt-2 text-ink-muted text-sm">
+      <p className="text-ink-muted mt-2 text-sm">
         Estimates use published rates defined in code and saved with each
         request. Provider invoices are authoritative. Missing usage or rates
         stays unknown.
@@ -56,7 +57,7 @@ export const UsagePanel = () => {
       <section
         aria-label="API usage"
         className="mt-6 overflow-x-auto"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable table needs keyboard access on narrow screens.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The scrollable table needs keyboard access on narrow screens.
         tabIndex={0}
       >
         <table className="w-full min-w-160 text-left text-sm">
@@ -90,7 +91,7 @@ export const UsagePanel = () => {
               >
                 <th className="border-rule border-b p-3" scope="row">
                   {row.name}
-                  <span className="block font-normal text-ink-muted">
+                  <span className="text-ink-muted block font-normal">
                     {row.provider} · {row.model}
                   </span>
                 </th>
@@ -107,7 +108,7 @@ export const UsagePanel = () => {
         </table>
       </section>
       {usage.data?.length === 0 ? (
-        <p className="mt-4 text-ink-muted">
+        <p className="text-ink-muted mt-4">
           No API requests recorded in this period.
         </p>
       ) : null}

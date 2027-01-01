@@ -81,7 +81,7 @@ export const PlanningActions = ({
           </button>
         ) : null}
       </div>
-      <p className="max-w-sm text-ink-muted text-xs">
+      <p className="text-ink-muted max-w-sm text-xs">
         Checked pieces stay in your next suggestion. Keeping a piece does not
         record wear.
       </p>

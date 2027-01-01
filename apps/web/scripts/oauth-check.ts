@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noMisplacedAssertion: This standalone integration executable uses assertions without a test runner.
 import assert from 'node:assert/strict';
 import { createPool } from '@rota/db/connections';
 import { migrateDatabase } from '@rota/db/migrate';
@@ -55,9 +54,7 @@ try {
     providerRequests += 1;
     if (url === 'https://github.com/login/oauth/access_token') {
       return Response.json({
-        // biome-ignore lint/style/useNamingConvention: GitHub OAuth wire field.
         access_token: token,
-        // biome-ignore lint/style/useNamingConvention: GitHub OAuth wire field.
         token_type: 'bearer',
         scope: 'read:user,user:email',
       });
@@ -68,7 +65,6 @@ try {
         login: 'fixture-owner',
         name: 'Owner fixture',
         email,
-        // biome-ignore lint/style/useNamingConvention: GitHub OAuth wire field.
         avatar_url: null,
       });
     }

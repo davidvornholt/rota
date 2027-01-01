@@ -26,7 +26,7 @@ const input = {
 };
 const success = () =>
   Response.json({
-    data: [{ ...Object.fromEntries([['b64_json', 'cGljdHVyZQ==']]) }],
+    data: [Object.fromEntries([['b64_json', 'cGljdHVyZQ==']])],
   });
 const fetchSpy = spyOn(globalThis, 'fetch');
 afterEach(() => {
@@ -39,7 +39,7 @@ afterAll(() => {
   fetchSpy.mockRestore();
 });
 
-const run = <A, E>(effect: Effect.Effect<A, E, never>) =>
+const run = <A, E>(effect: Effect.Effect<A, E>) =>
   Effect.runPromise(effect.pipe(Effect.provide(TestClock.layer())));
 
 const renderThroughWait = (progress: Array<StudioProgress>) =>

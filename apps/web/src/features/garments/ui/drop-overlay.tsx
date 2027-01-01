@@ -14,17 +14,17 @@ const corners = [
 export const DropOverlay = () => (
   <div
     aria-hidden="true"
-    className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center bg-paper/90 p-10 motion-safe:animate-soft-reveal"
+    className="bg-paper/90 motion-safe:animate-soft-reveal pointer-events-none fixed inset-0 z-30 flex items-center justify-center p-10"
   >
-    <div className="relative flex aspect-3/4 w-full max-w-60 flex-col items-center justify-center bg-paper-deep px-6 text-center">
+    <div className="bg-paper-deep relative flex aspect-3/4 w-full max-w-60 flex-col items-center justify-center px-6 text-center">
       {corners.map((placement) => (
         <span
-          className={`absolute size-7 border-ink ${placement}`}
+          className={`border-ink absolute size-7 ${placement}`}
           key={placement}
         />
       ))}
-      <p className="type-display text-4xl text-ink">Drop to add</p>
-      <p className="mt-3 text-ink-muted text-sm">
+      <p className="type-display text-ink text-4xl">Drop to add</p>
+      <p className="text-ink-muted mt-3 text-sm">
         Each picture becomes a garment in the queue.
       </p>
     </div>

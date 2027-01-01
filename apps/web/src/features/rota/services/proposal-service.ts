@@ -12,11 +12,11 @@ import { SqlClient } from 'effect/sql';
 import { Claude } from '#/shared/ai/claude.ts';
 import { DayNoteRepository } from '#/shared/data/day-note-repository.ts';
 import { writeError } from '#/shared/data/errors/data-errors.ts';
-import { displayImage } from '#/shared/data/garment.ts';
 import { cleanTopOn } from '#/shared/data/garment-care.ts';
 import { GarmentRepository } from '#/shared/data/garment-repository.ts';
-import type { SavedOutfit } from '#/shared/data/outfit.ts';
+import { displayImage } from '#/shared/data/garment.ts';
 import { OutfitRepository } from '#/shared/data/outfit-repository.ts';
+import type { SavedOutfit } from '#/shared/data/outfit.ts';
 import {
   type ProposalPayload,
   ProposalRepository,
@@ -33,8 +33,8 @@ import {
 } from '../errors/rota-errors.ts';
 import { continuations, type RotationInput } from '../rotation.ts';
 import {
-  ProposalAnswerSchema,
   proposalAnswerJsonSchema,
+  ProposalAnswerSchema,
 } from '../schemas/proposal-answer.ts';
 import { tasteWindowDays } from '../taste.ts';
 import { ForecastService, type ForecastWindow } from './forecast-service.ts';
@@ -47,8 +47,8 @@ import {
 import { proposalImages } from './proposal-images.ts';
 import { makeProposalOperations } from './proposal-operations.ts';
 import {
-  type BuiltPrompt,
   buildProposalPrompt,
+  type BuiltPrompt,
   proposalSystemPrompt,
 } from './proposal-prompt.ts';
 import type { SettlementDeps } from './proposal-settlement.ts';

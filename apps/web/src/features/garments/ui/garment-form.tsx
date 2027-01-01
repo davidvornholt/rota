@@ -87,7 +87,7 @@ const SlotFields = ({ value, set }: FieldsProps) => (
     <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
       {slotOrder.map((slot: Slot) => (
         <label
-          className="inline-flex min-h-11 items-center gap-2 text-ink text-sm"
+          className="text-ink inline-flex min-h-11 items-center gap-2 text-sm"
           key={slot}
         >
           <input
@@ -195,7 +195,7 @@ export const GarmentForm = ({
             value={value.warmth}
             options={warmthOptions}
           />
-          <label className="mt-2 inline-flex min-h-11 items-center gap-2 text-ink text-sm">
+          <label className="text-ink mt-2 inline-flex min-h-11 items-center gap-2 text-sm">
             <input
               checked={value.rainOk}
               className={checkClass}

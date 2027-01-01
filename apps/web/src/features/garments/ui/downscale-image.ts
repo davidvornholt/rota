@@ -16,9 +16,9 @@ export class DownscaleError extends Error {
 const decode = async (file: File): Promise<ImageBitmap> => {
   try {
     return await createImageBitmap(file, { imageOrientation: 'from-image' });
-  } catch (cause) {
+  } catch (error) {
     throw new DownscaleError(`${file.name} could not be read as an image.`, {
-      cause,
+      cause: error,
     });
   }
 };

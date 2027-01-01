@@ -59,10 +59,10 @@ export const LaundryPage = ({
           ? `Kept in laundry until ${formatDayMonth(addDays(view.day.today, 1))}.`
           : 'Laundry updated.',
       );
-    } catch (failure) {
+    } catch (error) {
       setError(
-        failure instanceof Error
-          ? failure.message
+        error instanceof Error
+          ? error.message
           : 'Could not update laundry. Try again.',
       );
     }
@@ -70,8 +70,8 @@ export const LaundryPage = ({
   return (
     <div className={frameClass}>
       <div className="border-rule border-b pb-4">
-        <h1 className="type-display text-4xl text-ink sm:text-5xl">Laundry</h1>
-        <p className="type-data mt-1 text-ink-muted text-sm">
+        <h1 className="type-display text-ink text-4xl sm:text-5xl">Laundry</h1>
+        <p className="type-data text-ink-muted mt-1 text-sm">
           {waiting.length} piece{waiting.length === 1 ? '' : 's'} in laundry
         </p>
       </div>
@@ -82,7 +82,7 @@ export const LaundryPage = ({
         keeps one column in the same order.
       */}
       <div className="max-w-2xl lg:grid lg:max-w-none lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:items-start lg:gap-x-16">
-        <p className="mt-5 text-ink-muted text-sm lg:col-start-2 lg:row-start-2 lg:mt-6">
+        <p className="text-ink-muted mt-5 text-sm lg:col-start-2 lg:row-start-2 lg:mt-6">
           After its final wear before washing, each piece is expected back clean
           in {view.laundryDays} days.{' '}
           <Link to="/settings" className={linkButtonClass}>
@@ -95,7 +95,7 @@ export const LaundryPage = ({
           </Notice>
         )}
         {waiting.length === 0 ? (
-          <p className="mt-6 text-ink-muted lg:col-start-1 lg:row-start-2">
+          <p className="text-ink-muted mt-6 lg:col-start-1 lg:row-start-2">
             Nothing waiting on laundry.
           </p>
         ) : (
@@ -104,7 +104,7 @@ export const LaundryPage = ({
             aria-label="In laundry"
           >
             <h2 className="type-eyebrow">In laundry</h2>
-            <ul className="mt-2 divide-y divide-rule">
+            <ul className="divide-rule mt-2 divide-y">
               {waiting.map((garment) => (
                 <LaundryItem
                   key={garment.id}
@@ -146,7 +146,7 @@ export const LaundryPage = ({
               care(early, 'laundry').catch(() => undefined);
             }}
           />
-          <p role="status" className="mt-3 text-ink-muted text-sm">
+          <p role="status" className="text-ink-muted mt-3 text-sm">
             {message}
           </p>
         </div>
@@ -156,7 +156,7 @@ export const LaundryPage = ({
             aria-label="Back from laundry"
           >
             <h2 className="type-eyebrow">Back from laundry</h2>
-            <ul className="mt-2 divide-y divide-rule">
+            <ul className="divide-rule mt-2 divide-y">
               {returned.map((garment) => (
                 <LaundryItem
                   key={garment.id}

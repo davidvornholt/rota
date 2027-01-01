@@ -19,8 +19,8 @@ import {
 } from './proposal-backoff.ts';
 import type { GenerateOptions } from './proposal-service.ts';
 import {
-  type LoggedDay,
   logDays,
+  type LoggedDay,
   logOutfit,
   type SettlementDeps,
 } from './proposal-settlement.ts';

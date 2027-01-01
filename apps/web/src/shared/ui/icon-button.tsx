@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import {
-  type KeyboardEvent as ReactKeyboardEvent,
+  type KeyboardEvent,
   type RefObject,
   useEffect,
   useId,
@@ -72,7 +72,7 @@ type IconButtonProps = {
   readonly menu?: {
     readonly id: string;
     readonly expanded: boolean;
-    readonly onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => void;
+    readonly onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   };
   readonly ref?: RefObject<HTMLElement | null>;
   readonly onClick?: () => void;
@@ -109,7 +109,7 @@ const useTooltipDismiss = (
     if (!open) {
       return;
     }
-    const dismiss = (event: KeyboardEvent) => {
+    const dismiss = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         // Dismiss the tooltip before Escape can also close its containing dialog.
         event.preventDefault();
@@ -215,7 +215,7 @@ export const IconButton = ({
         aria-disabled={unavailable}
         aria-label={label}
         aria-pressed={pressed}
-        className="inline-flex size-11 shrink-0 items-center justify-center text-ink-muted hover:bg-paper-deep hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-pressed:text-ink aria-pressed:*:fill-current motion-safe:transition-[background-color,color,transform] motion-safe:duration-150 motion-safe:active:scale-95"
+        className="text-ink-muted hover:bg-paper-deep hover:text-ink aria-pressed:text-ink inline-flex size-11 shrink-0 items-center justify-center disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-pressed:*:fill-current motion-safe:transition-[background-color,color,transform] motion-safe:duration-150 motion-safe:active:scale-95"
         onBlur={() => setFocused(false)}
         onClick={(event) => {
           if (unavailable) {
@@ -242,8 +242,7 @@ export const IconButton = ({
       {open && anchorRef.current
         ? createPortal(
             <span
-              className="fixed z-50 w-max max-w-56 py-1 motion-safe:animate-soft-reveal"
-              // biome-ignore lint/nursery/noInlineStyles: Tooltip placement uses measured viewport coordinates to avoid clipping and extra modal scrollbars.
+              className="motion-safe:animate-soft-reveal fixed z-50 w-max max-w-56 py-1"
               style={position}
               id={id}
               ref={bubbleRef}
@@ -251,7 +250,7 @@ export const IconButton = ({
               onPointerEnter={holdTooltip}
               onPointerLeave={leaveTooltip}
             >
-              <span className="block border border-rule-strong bg-paper px-2 py-1 text-ink text-xs">
+              <span className="border-rule-strong bg-paper text-ink block border px-2 py-1 text-xs">
                 {tooltip}
               </span>
             </span>,

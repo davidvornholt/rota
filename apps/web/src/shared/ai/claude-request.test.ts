@@ -2,15 +2,15 @@ import { describe, expect, it } from 'bun:test';
 import { Effect, Schema } from 'effect';
 import {
   type ImageRotation,
-  ImageRotationSchema,
   imageRotations,
+  ImageRotationSchema,
 } from '#/shared/media/rotate-image.ts';
+import { answer, input, message, text } from './claude-request-test-support.ts';
 import {
   claudeModel,
   type GenerateJsonInput,
   makeGenerateJson,
 } from './claude-request.ts';
-import { answer, input, message, text } from './claude-request-test-support.ts';
 
 const orientation: GenerateJsonInput<
   { rotationClockwise: ImageRotation },

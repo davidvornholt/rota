@@ -9,9 +9,6 @@ const runtime = featureRuntime('today', () => Layer.empty);
 
 export const todayFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
-  .handler(
-    (): Promise<LocalDate> =>
-      runtime.run(
-        Effect.map(readWardrobeClock(), (clock) => clock.actualToday),
-      ),
+  .handler((): Promise<LocalDate> =>
+    runtime.run(Effect.map(readWardrobeClock(), (clock) => clock.actualToday)),
   );

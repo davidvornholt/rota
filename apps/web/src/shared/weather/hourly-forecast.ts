@@ -1,6 +1,6 @@
 import { Effect, Schema } from 'effect';
-import { type LocalDate, localDate } from '#/shared/time/local-date.ts';
 import { LocalDateSchema } from '#/shared/time/local-date-schema.ts';
+import { type LocalDate, localDate } from '#/shared/time/local-date.ts';
 import { WeatherError } from './errors/weather-errors.ts';
 import { forecastEndHour, forecastStartHour } from './forecast-window.ts';
 

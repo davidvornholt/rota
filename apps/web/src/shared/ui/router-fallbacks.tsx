@@ -38,7 +38,7 @@ const FallbackBody = ({ heading, message }: FallbackContent) => {
 
   return (
     <section>
-      <h1 className="type-display text-5xl text-ink sm:text-6xl">{heading}</h1>
+      <h1 className="type-display text-ink text-5xl sm:text-6xl">{heading}</h1>
       <p
         className={[
           proseClass,
@@ -69,7 +69,7 @@ const FallbackPage = ({ heading, message }: FallbackContent) => {
   return useContext(MainLandmarkContext) ? (
     frame
   ) : (
-    <main className="flex min-h-svh flex-col justify-center bg-paper py-16">
+    <main className="bg-paper flex min-h-svh flex-col justify-center py-16">
       {frame}
     </main>
   );

@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve Playwright's re-exports; TypeScript and the browser run verify these exports.
 import { type CDPSession, expect, type Page } from '@playwright/test';
 import { pool } from '../src/shared/db/database.ts';
 

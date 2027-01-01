@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { chooseOutfitAction, emptySlot, mainTab, scan } from './pages.ts';
 import { signInTo } from './sign-in.ts';
@@ -10,7 +10,7 @@ const whiteShirt = /^White cotton shirt/u;
 const chinos = /^Navy chinos/u;
 
 /** Signs in to a wardrobe with one saved outfit, Blue and navy, and opens Outfits. */
-const openOutfits = async (page: playwright.Page) => {
+const openOutfits = async (page: Page) => {
   await signInTo(page, 'planned');
   await mainTab(page, 'Outfits').click();
   await expect(

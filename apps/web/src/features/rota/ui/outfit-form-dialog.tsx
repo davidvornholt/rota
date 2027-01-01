@@ -51,11 +51,9 @@ export const OutfitFormDialog = ({
         ),
       });
       onClose();
-    } catch (failure) {
+    } catch (error) {
       setError(
-        failure instanceof Error
-          ? failure.message
-          : 'Could not save. Try again.',
+        error instanceof Error ? error.message : 'Could not save. Try again.',
       );
     }
   };
@@ -72,7 +70,7 @@ export const OutfitFormDialog = ({
           save().catch(() => undefined);
         }}
       >
-        <p className="mb-4 text-ink-muted text-sm">
+        <p className="text-ink-muted mb-4 text-sm">
           Keep this combination to choose again on any day. Your daily plan is
           saved separately.
         </p>

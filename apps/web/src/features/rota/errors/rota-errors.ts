@@ -1,7 +1,7 @@
 import { Schema } from 'effect';
 
-import { SlotSchema } from '#/shared/data/garment.ts';
 import { type Slot, slotLabel } from '#/shared/data/garment-types.ts';
+import { SlotSchema } from '#/shared/data/garment.ts';
 
 /** Every failure here carries a status so its message reaches the wearer. */
 const conflict = 409;

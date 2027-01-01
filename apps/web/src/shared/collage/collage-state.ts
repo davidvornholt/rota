@@ -1,7 +1,7 @@
 import { Schema } from 'effect';
 import type { StudioProgress } from '#/shared/ai/studio-progress.ts';
-import { SlotSchema } from '#/shared/data/garment.ts';
 import { slotOrder } from '#/shared/data/garment-types.ts';
+import { SlotSchema } from '#/shared/data/garment.ts';
 import { UuidSchema } from '#/shared/data/uuid-schema.ts';
 
 export type CollagePicture = {

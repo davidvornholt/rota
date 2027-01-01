@@ -1,7 +1,7 @@
 import { Schema } from 'effect';
 import { UuidSchema } from '#/shared/data/uuid-schema.ts';
-import { SlotSchema } from './garment.ts';
 import { slotOrder } from './garment-types.ts';
+import { SlotSchema } from './garment.ts';
 
 export const OutfitEntriesSchema = Schema.Array(
   Schema.Struct({

@@ -16,10 +16,10 @@ export const PersonAccess = ({
 }) =>
   person.admin ? null : (
     <details className="min-w-0">
-      <summary className="min-h-11 cursor-pointer py-3 text-ink text-sm underline decoration-rule-strong underline-offset-4 hover:decoration-ink">
+      <summary className="text-ink decoration-rule-strong hover:decoration-ink min-h-11 cursor-pointer py-3 text-sm underline underline-offset-4">
         Manage access
       </summary>
-      <div className="mt-3 flex flex-col items-start gap-3 border-rule border-l pl-4">
+      <div className="border-rule mt-3 flex flex-col items-start gap-3 border-l pl-4">
         {person.enabled ? (
           <button
             className={quietButtonClass}

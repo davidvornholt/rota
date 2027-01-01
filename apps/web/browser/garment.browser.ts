@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { keyboardFocus, mainTab, scan } from './pages.ts';
 import { signInTo } from './sign-in.ts';
@@ -16,7 +16,7 @@ const mediumHelp = /Some insulation/u;
 const formalHelp = /Dressy occasion clothing/u;
 
 /** Opens a garment's own page. */
-const openGarment = async (page: playwright.Page, name: string) => {
+const openGarment = async (page: Page, name: string) => {
   await signInTo(page, 'planned');
   await page.goto('/wardrobe');
   await page.getByRole('link', { name: new RegExp(`^${name}`, 'u') }).click();
@@ -25,7 +25,7 @@ const openGarment = async (page: playwright.Page, name: string) => {
 };
 
 /** Opens the wardrobe with two garments waiting for review and returns one card. */
-const openReview = async (page: playwright.Page, name: string) => {
+const openReview = async (page: Page, name: string) => {
   await signInTo(page, 'review');
   await mainTab(page, 'Wardrobe').click();
   return page
@@ -35,7 +35,7 @@ const openReview = async (page: playwright.Page, name: string) => {
 };
 
 /** Rates a garment with the pointer and the keyboard, and checks the help each rating gives. */
-const rate = async (page: playwright.Page, form: playwright.Locator) => {
+const rate = async (page: Page, form: Locator) => {
   const budget = form.getByRole('spinbutton', {
     name: 'Wears between washes',
   });
@@ -95,7 +95,7 @@ const rate = async (page: playwright.Page, form: playwright.Locator) => {
 };
 
 /** Checks that the garment's page shows the ratings `rate` left. */
-const expectRated = async (page: playwright.Page) => {
+const expectRated = async (page: Page) => {
   const saved = page.getByRole('main');
   await expect(
     saved.getByRole('spinbutton', { name: 'Wears between washes' }),

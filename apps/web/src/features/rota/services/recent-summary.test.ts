@@ -1,6 +1,6 @@
 import { expect, it } from 'bun:test';
-import type { Garment } from '#/shared/data/garment.ts';
 import type { Slot } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import type { Proposal } from '#/shared/data/proposal-repository.ts';
 import type {
   WearEntry,

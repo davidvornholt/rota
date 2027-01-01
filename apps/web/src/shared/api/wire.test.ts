@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { GarmentSchema, slots, WeatherSchema } from '@rota/api/wardrobe';
 import { Schema } from 'effect';
-import type { Garment } from '#/shared/data/garment.ts';
 import { slotOrder } from '#/shared/data/garment-types.ts';
 import { toGarmentView } from '#/shared/data/garment-view.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import { localDate } from '#/shared/time/local-date.ts';
 import { outfitItems, toApiGarment, toApiWeather } from './wire.ts';
 

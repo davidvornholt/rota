@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import {
   dayLink,
@@ -90,7 +90,7 @@ const tabNames = [
 ] as const;
 
 const emulateRoundedPhone = async (
-  page: playwright.Page,
+  page: Page,
   viewport: { readonly width: number; readonly height: number },
   insets: { readonly bottom?: number; readonly right?: number },
 ) => {
@@ -99,7 +99,7 @@ const emulateRoundedPhone = async (
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
 };
 
-const bottomOf = async (locator: playwright.Locator) => {
+const bottomOf = async (locator: Locator) => {
   const box = await locator.boundingBox();
   return (box?.y ?? Number.POSITIVE_INFINITY) + (box?.height ?? 0);
 };

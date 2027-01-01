@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import type { Garment } from '#/shared/data/garment.ts';
 import { garmentCare } from '#/shared/data/garment-care.ts';
 import type { Slot } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
 import { localDate } from '#/shared/time/local-date.ts';
 import {

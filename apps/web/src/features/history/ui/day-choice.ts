@@ -1,8 +1,8 @@
 /** A day's outfit as the editor holds it: a garment id per slot, or nothing. */
 
 import {
-  type Slot,
   separateSlots,
+  type Slot,
   slotOrder,
 } from '#/shared/data/garment-types.ts';
 

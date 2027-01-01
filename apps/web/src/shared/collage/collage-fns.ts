@@ -11,11 +11,10 @@ const runtime = featureRuntime('collage', () => OutfitCollages.layer);
 export const outfitCollageFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeCollageRequest(input))
-  .handler(
-    ({ data }): Promise<CollageState> =>
-      runtime.run(
-        Effect.flatMap(OutfitCollages, (collages) =>
-          collages.state(data.entries, data.retry),
-        ),
+  .handler(({ data }): Promise<CollageState> =>
+    runtime.run(
+      Effect.flatMap(OutfitCollages, (collages) =>
+        collages.state(data.entries, data.retry),
       ),
+    ),
   );

@@ -35,7 +35,7 @@ export const runSessionRequired = async <T>({
     }
     if (transport === 'server-function') {
       publishStatus(error.status);
-      // biome-ignore lint/style/useErrorCause: The Error travels to the browser through seroval, which keeps only its message and cannot carry a Response as the cause.
+      // eslint-disable-next-line preserve-caught-error -- The Error travels to the browser through seroval, which keeps only its message and cannot carry a Response as the cause.
       throw new Error(await error.text());
     }
     if (error.status === unauthorized) {

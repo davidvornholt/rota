@@ -65,7 +65,7 @@ export const GarmentFigure = ({
           className="flex size-full items-center justify-center"
         >
           {dominant === undefined ? (
-            <span className="type-display text-4xl text-ink-faint">
+            <span className="type-display text-ink-faint text-4xl">
               {name.trim().charAt(0).toUpperCase() || '·'}
             </span>
           ) : (

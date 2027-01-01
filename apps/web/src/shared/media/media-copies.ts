@@ -8,9 +8,9 @@ import { Effect, Result, Semaphore } from 'effect';
 import type { MediaStoreError } from './errors/media-errors.ts';
 import { mimeOfKey } from './media-keys.ts';
 import {
-  type VariantWidth,
   variantKey,
   variantMime,
+  type VariantWidth,
   variantWidths,
 } from './media-variants.ts';
 import { resizeImage } from './resize-image.ts';

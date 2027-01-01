@@ -29,13 +29,13 @@ export const LaundryItem = ({
     />
     <span className="min-w-0 flex-1 break-words">
       <Link
-        className="after:absolute after:inset-0 group-hover:underline"
+        className="group-hover:underline after:absolute after:inset-0"
         params={{ garmentId: garment.id }}
         to="/wardrobe/$garmentId"
       >
         {garment.name}
       </Link>
-      <span className="mt-1 block text-ink-muted text-xs">{status}</span>
+      <span className="text-ink-muted mt-1 block text-xs">{status}</span>
     </span>
     <div className="relative">{children}</div>
   </li>

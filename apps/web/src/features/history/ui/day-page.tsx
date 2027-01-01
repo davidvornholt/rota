@@ -47,8 +47,8 @@ const DayHeader = ({ view }: { readonly view: DayView }) => (
       <span> / </span>
       {view.date === view.today ? 'Today' : formatDayMonth(view.date)}
     </p>
-    <div className="mt-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-rule border-b pb-4">
-      <h1 className="type-display text-4xl text-ink sm:text-5xl">
+    <div className="border-rule mt-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b pb-4">
+      <h1 className="type-display text-ink text-4xl sm:text-5xl">
         {formatLongDate(view.date)}
       </h1>
       <p className="type-data text-ink-muted text-sm">
@@ -77,12 +77,12 @@ const DayHeader = ({ view }: { readonly view: DayView }) => (
       ) : null}
     </nav>
     {view.headline === null ? null : (
-      <p className="mt-6 max-w-prose text-ink-muted italic">
+      <p className="text-ink-muted mt-6 max-w-prose italic">
         “{view.headline}”
       </p>
     )}
     {view.occasion === null ? null : (
-      <p className="mt-2 max-w-prose text-ink-muted text-sm">
+      <p className="text-ink-muted mt-2 max-w-prose text-sm">
         Occasion: {view.occasion}
       </p>
     )}

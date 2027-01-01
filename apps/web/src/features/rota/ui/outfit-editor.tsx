@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   hasWearBudget,
-  type Slot,
   separateSlots,
+  type Slot,
   slotLabel,
   slotOrder,
 } from '#/shared/data/garment-types.ts';
@@ -120,7 +120,7 @@ const OutfitPiece = ({
         }
       >
         {garment === undefined ? (
-          <span className="garment-frame flex items-center justify-center border border-rule-strong border-dashed text-ink-muted text-sm">
+          <span className="garment-frame border-rule-strong text-ink-muted flex items-center justify-center border border-dashed text-sm">
             {entry === undefined ? 'Choose a piece' : 'Choose a replacement'}
           </span>
         ) : (
@@ -132,7 +132,7 @@ const OutfitPiece = ({
             sizes="(min-width: 1024px) 19rem, 50vw"
           />
         )}
-        <span className="type-display mt-2 block text-ink text-xl sm:text-2xl">
+        <span className="type-display text-ink mt-2 block text-xl sm:text-2xl">
           {garment?.name ??
             (entry === undefined
               ? `Add ${slotLabel[slot].toLowerCase()}`
@@ -140,7 +140,7 @@ const OutfitPiece = ({
         </span>
       </button>
       {garment === undefined ? null : (
-        <p className="mt-1 text-ink-muted text-xs">{careLabel(garment)}</p>
+        <p className="text-ink-muted mt-1 text-xs">{careLabel(garment)}</p>
       )}
       {entry === undefined ? null : (
         <PieceActions

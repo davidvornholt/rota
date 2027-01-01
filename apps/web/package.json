@@ -51,7 +51,7 @@
     "@davidvornholt/typescript-config": "workspace:*",
     "@playwright/test": "1.65.0",
     "@tanstack/router-cli": "^1.168.2",
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.5.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

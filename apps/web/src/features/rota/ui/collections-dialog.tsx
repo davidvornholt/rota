@@ -55,7 +55,7 @@ const CollectionRow = ({
             onChange={(event) => setName(event.target.value)}
             value={name}
           />
-          <p className="type-data mt-1 text-ink-muted text-xs" id={countId}>
+          <p className="type-data text-ink-muted mt-1 text-xs" id={countId}>
             {outfitCount(collection.count)}
           </p>
         </div>
@@ -109,11 +109,9 @@ export const CollectionsDialog = ({
         // The row that held focus is replaced or gone.
         statusRef.current?.focus();
       })
-      .catch((failure: unknown) =>
+      .catch((error: unknown) =>
         setError(
-          failure instanceof Error
-            ? failure.message
-            : 'Could not save. Try again.',
+          error instanceof Error ? error.message : 'Could not save. Try again.',
         ),
       );
   };
@@ -142,9 +140,9 @@ export const CollectionsDialog = ({
         {message}
       </p>
       {collections.length === 0 ? (
-        <p className="mt-3 text-ink-muted">No collections left.</p>
+        <p className="text-ink-muted mt-3">No collections left.</p>
       ) : (
-        <ul className="mt-3 border-rule border-b">
+        <ul className="border-rule mt-3 border-b">
           {collections.map((collection) => (
             <CollectionRow
               key={collection.name}

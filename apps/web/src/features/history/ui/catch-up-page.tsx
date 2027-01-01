@@ -17,14 +17,14 @@ import {
 import { Notice } from '#/shared/ui/notice.tsx';
 import {
   type CatchUpDay,
-  type CatchUpView,
   catchUpFn,
+  type CatchUpView,
 } from '../services/history-fns.ts';
 import {
   choicesFor,
-  type DayToSave,
   dayBefore,
   daysToSave,
+  type DayToSave,
   type Picks,
 } from './catch-up-choices.ts';
 import { type Choice, isBlank, isExpected, slotsToLog } from './day-choice.ts';
@@ -46,7 +46,7 @@ const Header = ({ title }: { readonly title: string }) => (
       <span> / </span>
       Catch up
     </p>
-    <h1 className="type-display mt-2 text-4xl text-ink sm:text-5xl">{title}</h1>
+    <h1 className="type-display text-ink mt-2 text-4xl sm:text-5xl">{title}</h1>
   </>
 );
 
@@ -54,7 +54,7 @@ const Header = ({ title }: { readonly title: string }) => (
 const NothingToCatchUp = ({ view }: { readonly view: CatchUpView }) => (
   <div className={frameClass}>
     <Header title="Nothing to catch up on" />
-    <p className="mt-6 max-w-prose text-ink-muted">
+    <p className="text-ink-muted mt-6 max-w-prose">
       {view.lastLogged === null
         ? 'Nothing is logged yet. Rota starts counting from the first day you log.'
         : 'Every day up to yesterday is logged.'}
@@ -88,14 +88,14 @@ const DayFieldset = ({
   onChange,
 }: DayFieldsetProps) => (
   <fieldset className="mt-10 min-w-0" disabled={disabled}>
-    <legend className="type-display text-2xl text-ink sm:text-3xl">
+    <legend className="type-display text-ink text-2xl sm:text-3xl">
       {formatLongDate(day.date)}
     </legend>
-    <p className="type-data mt-1 text-ink-muted text-sm">
+    <p className="type-data text-ink-muted mt-1 text-sm">
       {weatherLine(day.weather)}
     </p>
     {day.occasion === null ? null : (
-      <p className="mt-1 max-w-prose text-ink-muted text-sm">
+      <p className="text-ink-muted mt-1 max-w-prose text-sm">
         Occasion: {day.occasion}
       </p>
     )}
@@ -118,7 +118,7 @@ const DayFieldset = ({
         </button>
       )}
     </div>
-    <ul className="mt-3 border-rule border-b sm:grid sm:grid-cols-2 sm:gap-x-8">
+    <ul className="border-rule mt-3 border-b sm:grid sm:grid-cols-2 sm:gap-x-8">
       {slotsToLog(choices, choice).map((slot) => (
         <SlotPicker
           candidates={choices[slot]}
@@ -183,7 +183,7 @@ export const CatchUpPage = ({ view: loaded, save }: CatchUpPageProps) => {
           count === 1 ? 'A day without a log' : `${count} days without a log`
         }
       />
-      <p className="mt-6 max-w-prose text-ink-muted">
+      <p className="text-ink-muted mt-6 max-w-prose">
         You last logged {formatLongDate(lastLogged.date)}:{' '}
         {lastLogged.names.join(', ')}. Fill in what you remember; a day you
         leave blank stays blank.

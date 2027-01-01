@@ -7,12 +7,12 @@
 
 import type { ImagePart, PromptPart } from '#/shared/ai/claude-request.ts';
 import { colorName, colorTone } from '#/shared/data/color-name.ts';
-import type { Garment } from '#/shared/data/garment.ts';
 import {
   hasWearBudget,
   type Slot,
   slotLabel,
 } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import type { WeatherDay } from '#/shared/data/weather-repository.ts';
 import {
   formatDayMonth,

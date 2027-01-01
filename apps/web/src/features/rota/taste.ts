@@ -5,8 +5,8 @@
  * towards what the wearer picks without ruling any garment out.
  */
 
+import { separateSlots, type Slot } from '#/shared/data/garment-types.ts';
 import type { Garment } from '#/shared/data/garment.ts';
-import { type Slot, separateSlots } from '#/shared/data/garment-types.ts';
 import type { Proposal } from '#/shared/data/proposal-repository.ts';
 import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
 import {

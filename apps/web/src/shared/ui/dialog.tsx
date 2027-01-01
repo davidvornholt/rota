@@ -84,14 +84,14 @@ export const Dialog = ({
       }}
       ref={ref}
     >
-      <div className="px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] motion-safe:animate-dialog-in sm:px-8 sm:pt-6 sm:pb-8">
-        <div className="flex items-start justify-between gap-6 border-rule border-b pb-4">
+      <div className="motion-safe:animate-dialog-in px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-6 sm:pb-8">
+        <div className="border-rule flex items-start justify-between gap-6 border-b pb-4">
           <div>
             {eyebrow === undefined ? null : (
               <p className="type-eyebrow">{eyebrow}</p>
             )}
             <h2
-              className="type-display mt-1 text-2xl text-ink outline-none sm:text-3xl"
+              className="type-display text-ink mt-1 text-2xl outline-none sm:text-3xl"
               id={titleId}
               ref={headingRef}
               tabIndex={-1}

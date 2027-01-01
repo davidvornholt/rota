@@ -1,5 +1,4 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve Playwright's re-exports; TypeScript and the browser run verify these exports.
 import { chromium, expect, type Page } from '@playwright/test';
 import { pgClientLayer } from '@rota/db/connections';
 import { Effect, Layer, ManagedRuntime } from 'effect';
@@ -15,8 +14,8 @@ import {
 import { WardrobeOwner } from '../src/shared/auth/identity.ts';
 import { DayNoteRepository } from '../src/shared/data/day-note-repository.ts';
 import { GarmentRepository } from '../src/shared/data/garment-repository.ts';
-import { defaultSettings } from '../src/shared/data/settings.ts';
 import { SettingsRepository } from '../src/shared/data/settings-repository.ts';
+import { defaultSettings } from '../src/shared/data/settings.ts';
 import { pool } from '../src/shared/db/database.ts';
 import {
   checkCodeActions,
@@ -54,15 +53,10 @@ const server = Bun.spawn(['bun', 'run', 'scripts/serve.ts'], {
     ...Object.fromEntries(
       Object.entries(Bun.env).map(([key, value]) => [key, String(value)]),
     ),
-    // biome-ignore lint/style/useNamingConvention: Environment variable wire name.
     PORT: String(port),
-    // biome-ignore lint/style/useNamingConvention: Environment variable wire name.
     BETTER_AUTH_URL: origin,
-    // biome-ignore lint/style/useNamingConvention: Environment variable wire name.
     ANTHROPIC_API_KEY: 'family-test',
-    // biome-ignore lint/style/useNamingConvention: Environment variable wire name.
     OPENAI_API_KEY: 'family-test',
-    // biome-ignore lint/style/useNamingConvention: Environment variable wire name.
     MEDIA_LOCAL_DIR: mediaDirectory,
   },
   stdout: 'ignore',
@@ -231,7 +225,11 @@ try {
   const photoKey = `${'a'.repeat(hashLength)}.png`;
   await Bun.write(
     `${mediaDirectory}/${photoKey}`,
-    await sharp(await Bun.file('browser/garment.png').arrayBuffer())
+    await sharp(
+      await Bun.file(
+        `${import.meta.dirname}/../browser/garment.png`,
+      ).arrayBuffer(),
+    )
       .png()
       .toBuffer(),
   );

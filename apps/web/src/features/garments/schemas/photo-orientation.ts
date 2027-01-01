@@ -1,7 +1,7 @@
 import { Schema } from 'effect';
 import {
-  ImageRotationSchema,
   imageRotations,
+  ImageRotationSchema,
 } from '#/shared/media/rotate-image.ts';
 
 export const PhotoOrientationSchema = Schema.Struct({

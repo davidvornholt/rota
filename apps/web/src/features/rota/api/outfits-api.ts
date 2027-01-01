@@ -6,8 +6,8 @@ import { asMember } from '#/shared/api/member-runtime.ts';
 import { outfitItems } from '#/shared/api/wire.ts';
 import { notFound } from '#/shared/data/errors/data-errors.ts';
 import { GarmentRepository } from '#/shared/data/garment-repository.ts';
-import type { SavedOutfit } from '#/shared/data/outfit.ts';
 import { OutfitRepository } from '#/shared/data/outfit-repository.ts';
+import type { SavedOutfit } from '#/shared/data/outfit.ts';
 import { applyOutfitChange } from '../services/planning-service.ts';
 import { rotaRuntime } from '../services/rota-runtime.ts';
 

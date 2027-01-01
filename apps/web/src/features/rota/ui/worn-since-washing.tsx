@@ -20,7 +20,7 @@ export const WornSinceWashing = ({
   garments.length === 0 ? null : (
     <section className="mt-6" aria-label="Worn since washing">
       <h2 className="type-eyebrow">Worn since washing</h2>
-      <ul className="mt-2 divide-y divide-rule">
+      <ul className="divide-rule mt-2 divide-y">
         {garments.map((garment) => (
           <LaundryItem
             key={garment.id}

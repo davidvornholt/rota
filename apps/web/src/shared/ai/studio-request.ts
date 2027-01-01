@@ -98,8 +98,10 @@ export const sendImageRequest = (
   url: string,
   init: RequestInit,
 ): Promise<Response> =>
-  fetch(url, init).catch((cause: unknown) => {
-    throw init.signal?.aborted ? cause : new ImageConnectionFailed({ cause });
+  fetch(url, init).catch((error: unknown) => {
+    throw init.signal?.aborted
+      ? error
+      : new ImageConnectionFailed({ cause: error });
   });
 
 /**

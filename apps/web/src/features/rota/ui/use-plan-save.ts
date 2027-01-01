@@ -1,4 +1,3 @@
-// biome-ignore lint/suspicious/noDeprecatedImports: Only useBlocker's positional overload is deprecated; this hook uses the supported options object.
 import { useBlocker } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import type { OutfitEntry } from '#/shared/data/wear-log-repository.ts';
@@ -46,7 +45,7 @@ export const usePlanSave = (persist: (draft: Draft) => Promise<unknown>) => {
     enableBeforeUnload: () => unsavedRef.current,
     shouldBlockFn: async () => {
       while (pendingRef.current !== null) {
-        // biome-ignore lint/performance/noAwaitInLoops: New edits can queue while navigation waits; every pending write must settle before leaving.
+        // eslint-disable-next-line no-await-in-loop -- New edits can queue while navigation waits; every pending write must settle before leaving.
         await pendingRef.current;
       }
       return unsavedRef.current;

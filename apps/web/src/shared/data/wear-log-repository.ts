@@ -2,11 +2,11 @@ import { Context, Effect, Layer, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { WardrobeOwner } from '#/shared/auth/identity.ts';
 import { UuidSchema } from '#/shared/data/uuid-schema.ts';
-import type { LocalDate } from '#/shared/time/local-date.ts';
 import { LocalDateSchema } from '#/shared/time/local-date-schema.ts';
+import type { LocalDate } from '#/shared/time/local-date.ts';
 import { readError, writeError } from './errors/data-errors.ts';
-import { SlotSchema } from './garment.ts';
 import type { Slot } from './garment-types.ts';
+import { SlotSchema } from './garment.ts';
 
 export const WearSourceSchema = Schema.Literals([
   'proposed',

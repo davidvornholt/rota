@@ -14,8 +14,8 @@ import {
   accessFn,
   cancelCodeFn,
   inviteFn,
-  type Person,
   peopleFn,
+  type Person,
   recoverFn,
 } from '../services/people-fns.ts';
 import { AccessCode, type IssuedCode } from './access-code.tsx';
@@ -25,14 +25,14 @@ import { UsagePanel } from './usage-panel.tsx';
 // An administrator reads these dates where they are, which can be another time
 // zone than the one the outfits are planned in.
 const deviceDate = (value: Date | string | number): string =>
-  // biome-ignore lint/plugin: the device's time zone is meant here.
+  // eslint-disable-next-line standards/no-process-time-zone -- the device's time zone is meant here
   new Date(value).toLocaleDateString();
 
 export const PeoplePage = () => {
   const formId = useId();
   const queryClient = useQueryClient();
   const people = useQuery({ queryKey: ['people'], queryFn: () => peopleFn() });
-  // biome-ignore lint/plugin: without it, only the label of the own row is less precise, and the query retries by itself.
+  // eslint-disable-next-line standards/no-unread-query-error -- without it, only the label of the own row is less precise, and the query retries by itself.
   const currentPerson = useQuery({
     queryKey: ['current-person'],
     queryFn: () => currentPersonFn(),
@@ -50,7 +50,7 @@ export const PeoplePage = () => {
     <div className={frameClass}>
       <p className="type-eyebrow">Administration</p>
       <h1 className="type-display mt-3 text-5xl">People</h1>
-      <p className="mt-4 text-ink-muted">
+      <p className="text-ink-muted mt-4">
         Manage access, look through wardrobes, and follow API usage.
       </p>
       <form
@@ -107,7 +107,7 @@ export const PeoplePage = () => {
           People could not be loaded. Refresh to try again.
         </Notice>
       ) : null}
-      <ul className="mt-8 divide-y divide-rule border-rule border-y">
+      <ul className="divide-rule border-rule mt-8 divide-y border-y">
         {people.data?.map((person) => (
           <li
             className="flex flex-wrap items-center justify-between gap-4 py-5"
@@ -115,7 +115,7 @@ export const PeoplePage = () => {
           >
             <div>
               <h2 className="text-xl">{person.name}</h2>
-              <p className="mt-1 text-ink-muted text-sm">
+              <p className="text-ink-muted mt-1 text-sm">
                 {personStatus(person)} · Last active:{' '}
                 {person.lastActiveAt
                   ? deviceDate(person.lastActiveAt)

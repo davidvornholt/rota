@@ -97,8 +97,8 @@ export const UploadControl = ({ onIntake }: UploadControlProps) => {
         />
         Paste
         {pasteKeys === null ? null : (
-          <span aria-hidden="true" className="pointer-fine:inline hidden">
-            <kbd className="type-data font-sans text-ink-faint text-xs">
+          <span aria-hidden="true" className="hidden pointer-fine:inline">
+            <kbd className="type-data text-ink-faint font-sans text-xs">
               {pasteKeys.label}
             </kbd>
           </span>

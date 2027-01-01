@@ -3,8 +3,8 @@ import { StudioRenderError } from '#/shared/ai/errors/ai-errors.ts';
 import { studioPersistenceTimeout } from '#/shared/ai/studio-budgets.ts';
 import type { StudioRenderer } from '#/shared/ai/studio-renderer.ts';
 import type { ReportStudioProgress } from '#/shared/ai/studio-scheduler.ts';
-import type { Garment } from '#/shared/data/garment.ts';
 import type { GarmentRepository } from '#/shared/data/garment-repository.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import { imageDimensions } from '#/shared/media/image-dimensions.ts';
 import type { MediaStore } from '#/shared/media/media-store.ts';
 

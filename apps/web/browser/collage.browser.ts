@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { test } from './journey.ts';
 import { mainTab, scan } from './pages.ts';
@@ -28,7 +28,7 @@ test.describe.configure({ mode: 'serial' });
 
 /** Signs in to a wardrobe with three saved outfits and opens Outfits. */
 const openOutfits = async (
-  page: playwright.Page,
+  page: Page,
   journey: string,
   answers: ImageAnswers,
 ) => {
@@ -43,7 +43,7 @@ const openOutfits = async (
   });
 };
 
-const shareDialog = async (page: playwright.Page) => {
+const shareDialog = async (page: Page) => {
   const more = page.getByRole('button', {
     name: 'More actions for Blue and navy',
     exact: true,

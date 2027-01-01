@@ -41,7 +41,7 @@ export const SlotPicker = ({
       >
         <GarmentFigure
           alt=""
-          className="border border-transparent transition-colors group-hover:border-ink"
+          className="group-hover:border-ink border border-transparent transition-colors"
           colors={chosen?.colors}
           image={chosen?.image}
           name={chosen?.name ?? '·'}
@@ -49,12 +49,12 @@ export const SlotPicker = ({
         />
         <span className="block min-w-0">
           <span className="type-eyebrow block">{slotLabel[slot]}</span>
-          <span className="mt-1 block truncate text-base text-ink">
+          <span className="text-ink mt-1 block truncate text-base">
             {chosen?.name ?? emptyLabel}
           </span>
           <span className="mt-1 flex items-center gap-2">
             {chosen === undefined ? null : <Swatches colors={chosen.colors} />}
-            <span className="text-ink-faint text-xs underline decoration-rule-strong underline-offset-4 group-hover:decoration-ink">
+            <span className="text-ink-faint decoration-rule-strong group-hover:decoration-ink text-xs underline underline-offset-4">
               Change
             </span>
           </span>

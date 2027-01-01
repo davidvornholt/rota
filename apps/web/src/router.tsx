@@ -24,7 +24,7 @@ export const getRouter = () => {
 };
 
 declare module '@tanstack/react-router' {
-  // biome-ignore lint/style/useConsistentTypeDefinitions: TanStack Router requires interface merging for router registration.
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- TanStack Router requires interface merging for router registration.
   interface Register {
     router: ReturnType<typeof getRouter>;
   }

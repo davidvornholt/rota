@@ -17,9 +17,9 @@ const fileNameFor = (title: string) =>
   `${
     title
       .normalize('NFKD')
-      .replace(/[^\w\s-]/gu, '')
+      .replaceAll(/[^\w\s-]/gu, '')
       .trim()
-      .replace(/\s+/gu, '-')
+      .replaceAll(/\s+/gu, '-')
       .toLowerCase() || 'outfit'
   }.png`;
 
@@ -137,7 +137,7 @@ export const ShareOutfitDialog = ({
       title={title}
     >
       <OutfitCollage
-        className="mx-auto max-w-sm border border-rule"
+        className="border-rule mx-auto max-w-sm border"
         entries={entries}
         label={collageLabel(title, entries)}
         loading="eager"

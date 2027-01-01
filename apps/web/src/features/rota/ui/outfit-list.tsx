@@ -101,7 +101,7 @@ const OutfitCard = ({
             {outfit.name}
           </h2>
           {outfit.collections.length === 0 ? null : (
-            <p className="mt-1 text-ink-muted text-sm">
+            <p className="text-ink-muted mt-1 text-sm">
               {outfit.collections.join(' · ')}
             </p>
           )}
@@ -200,14 +200,14 @@ export const OutfitList = ({
 }) => {
   if (view.outfits.length === 0) {
     return (
-      <p className="mt-5 text-ink-muted">
+      <p className="text-ink-muted mt-5">
         Save combinations you like, then wear them any day.
       </p>
     );
   }
   if (outfits.length === 0) {
     return (
-      <p className="mt-5 text-ink-muted">
+      <p className="text-ink-muted mt-5">
         {/* Favourites alone always show one, so collections are chosen. */}
         No {filter.favourites ? 'favourite' : 'saved outfit'} is in{' '}
         {filter.collections.join(' and ')}.{' '}

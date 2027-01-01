@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-magic-numbers -- The matrices are constants of the OKLab definition. */
 /**
  * Names a garment colour by the nearest reference colour as people see it.
  * Distances are measured in OKLab, a space where equal steps look equally
@@ -65,7 +66,6 @@ const srgbSlope = 12.92;
 const srgbOffset = 0.055;
 const srgbScale = 1.055;
 const srgbGamma = 2.4;
-// biome-ignore-start lint/style/noMagicNumbers: the published sRGB-to-OKLab coefficients (Björn Ottosson, 2020) have no shorter meaning.
 const lmsFromLinearRgb: readonly [Triple, Triple, Triple] = [
   [0.412_221_470_8, 0.536_332_536_3, 0.051_445_992_9],
   [0.211_903_498_2, 0.680_699_545_1, 0.107_396_956_6],
@@ -76,7 +76,6 @@ const oklabFromLms: readonly [Triple, Triple, Triple] = [
   [1.977_998_495_1, -2.428_592_205, 0.450_593_709_9],
   [0.025_904_037_1, 0.782_771_766_2, -0.808_675_766],
 ];
-// biome-ignore-end lint/style/noMagicNumbers: end of the OKLab coefficients.
 
 const radix = 16;
 const channelMax = 255;

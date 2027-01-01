@@ -1,4 +1,3 @@
-// biome-ignore-all lint/style/useNamingConvention: OpenAI's API names its fields in snake_case.
 import sharp from 'sharp';
 
 /**

@@ -5,8 +5,8 @@ import {
   garmentTestDatabase,
   garmentTestSetupMs,
 } from './garment-test-database.ts';
-import type { SavedOutfit } from './outfit.ts';
 import { OutfitRepository } from './outfit-repository.ts';
+import type { SavedOutfit } from './outfit.ts';
 
 const adminDatabaseUrl = env.DATABASE_URL?.trim() ?? '';
 
