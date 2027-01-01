@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noMisplacedAssertion: This executable database smoke check runs directly with Bun and uses node:assert, not a test-runner callback.
 import assert from 'node:assert/strict';
 import { createPool, pgClientLayer } from '@rota/db/connections';
 import { migrateDatabase } from '@rota/db/migrate';
@@ -12,16 +11,16 @@ import {
 } from '#/features/rota/services/planning-service.ts';
 import { ProposalService } from '#/features/rota/services/proposal-service.ts';
 import { TodayService } from '#/features/rota/services/today-service.ts';
-import { Claude } from '#/shared/ai/claude.ts';
 import { claudeModel } from '#/shared/ai/claude-request.ts';
+import { Claude } from '#/shared/ai/claude.ts';
 import { ClaudeError } from '#/shared/ai/errors/ai-errors.ts';
 import { WardrobeOwner } from '#/shared/auth/identity.ts';
 import { DayNoteRepository } from '#/shared/data/day-note-repository.ts';
 import { GarmentRepository } from '#/shared/data/garment-repository.ts';
 import { OutfitRepository } from '#/shared/data/outfit-repository.ts';
 import { ProposalRepository } from '#/shared/data/proposal-repository.ts';
-import { defaultSettings } from '#/shared/data/settings.ts';
 import { SettingsRepository } from '#/shared/data/settings-repository.ts';
+import { defaultSettings } from '#/shared/data/settings.ts';
 import { WearLogRepository } from '#/shared/data/wear-log-repository.ts';
 import { MediaStore } from '#/shared/media/media-store.ts';
 import { addDays, localDate } from '#/shared/time/local-date.ts';

@@ -96,7 +96,7 @@ export const run = (...args: ReadonlyArray<string>) =>
 export const runOk = async (...args: ReadonlyArray<string>) => {
   const result = await run(...args);
   if (result._tag === 'Failure') {
-    throw new Error(`rota ${args.join(' ')} failed: ${result.failure}`);
+    throw new Error(`rota ${args.join(' ')} failed: ${String(result.failure)}`);
   }
 };
 
@@ -119,10 +119,10 @@ export const startCommandTest = async () => {
     JSON.stringify({ [origin]: { token } }),
   );
   written = [];
-  process.stdout.write = ((chunk: unknown) => {
+  process.stdout.write = (chunk: unknown) => {
     written.push(String(chunk));
     return true;
-  }) as typeof process.stdout.write;
+  };
 };
 
 /** Restores stdout and removes the test's home; run after each test. */

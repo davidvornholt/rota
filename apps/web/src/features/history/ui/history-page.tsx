@@ -18,7 +18,7 @@ const Section = ({
   const id = useId();
   return (
     <section aria-labelledby={id} className="mt-12">
-      <h2 className="type-display text-3xl text-ink" id={id}>
+      <h2 className="type-display text-ink text-3xl" id={id}>
         {title}
       </h2>
       {children}
@@ -34,8 +34,8 @@ const percent = (part: number, whole: number) =>
 /** Looking back: the board, the year, and what the numbers say. */
 export const HistoryPage = ({ view }: { readonly view: HistoryView }) => (
   <div className={frameClass}>
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-rule border-b pb-4">
-      <h1 className="type-display text-4xl text-ink sm:text-5xl">History</h1>
+    <div className="border-rule flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b pb-4">
+      <h1 className="type-display text-ink text-4xl sm:text-5xl">History</h1>
       <nav aria-label="Year">
         <ul className="flex gap-5">
           {view.years.map((year) => (
@@ -77,7 +77,7 @@ export const HistoryPage = ({ view }: { readonly view: HistoryView }) => (
     </Section>
 
     <Section title={String(view.year)}>
-      <p className="mt-2 max-w-prose text-ink-muted text-sm">
+      <p className="text-ink-muted mt-2 max-w-prose text-sm">
         Each day stacks the colours of what you wore, trousers at the bottom.
         Open a day to correct it.
       </p>

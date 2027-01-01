@@ -69,7 +69,7 @@ const CollageStatus = ({
       className={
         message === ''
           ? undefined
-          : 'absolute inset-x-0 bottom-0 flex min-h-11 flex-wrap items-center justify-between gap-x-3 bg-paper/90 px-3 text-ink-muted text-xs'
+          : 'bg-paper/90 text-ink-muted absolute inset-x-0 bottom-0 flex min-h-11 flex-wrap items-center justify-between gap-x-3 px-3 text-xs'
       }
     >
       <p className={message === '' ? 'sr-only' : 'py-2'} role="status">

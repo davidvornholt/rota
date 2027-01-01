@@ -57,6 +57,7 @@ export const usePlanning = (
     planSave.save({ entries: next, basedOn: source });
   };
   const consumedSeedRef = useRef('');
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- The ref lets each seed act only once.
   useEffect(() => {
     if (mutation.recovering) {
       return;

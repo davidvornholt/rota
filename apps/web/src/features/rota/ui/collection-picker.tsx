@@ -85,7 +85,7 @@ export const CollectionPicker = ({
   return (
     <fieldset aria-describedby={hintId} className="mb-6">
       <legend className={labelClass}>Collections</legend>
-      <p className="mt-1 text-ink-muted text-sm" id={hintId}>
+      <p className="text-ink-muted mt-1 text-sm" id={hintId}>
         {full
           ? `An outfit can be in up to ${collectionsPerOutfit} collections.`
           : 'Group outfits, for example by occasion or season. An outfit can be in several.'}

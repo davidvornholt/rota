@@ -39,16 +39,16 @@ export const SignInPage = ({
         .then(rejectAuthError),
   });
   return (
-    <main className="flex min-h-svh flex-col justify-center bg-paper py-16">
+    <main className="bg-paper flex min-h-svh flex-col justify-center py-16">
       <div className={frameClass}>
         <div className="flex items-end gap-4">
-          <h1 className="type-display text-7xl text-ink sm:text-8xl">Rota</h1>
+          <h1 className="type-display text-ink text-7xl sm:text-8xl">Rota</h1>
           <span className="mb-3">
             <Tally day={3} of={4} />
           </span>
         </div>
         <p
-          className={`${proseClass} mt-6 border-rule border-t pt-6 text-ink-muted text-lg`}
+          className={`${proseClass} border-rule text-ink-muted mt-6 border-t pt-6 text-lg`}
         >
           What to wear today, from a wardrobe that keeps its own rotation.
         </p>
@@ -73,7 +73,7 @@ export const SignInPage = ({
             Set up or recover access
           </Link>
         </p>
-        <p className="mt-4 max-w-prose text-ink-muted text-sm">
+        <p className="text-ink-muted mt-4 max-w-prose text-sm">
           On another device? Choose “Use another device” in the passkey prompt
           and scan the QR code with your phone.
         </p>
@@ -123,7 +123,7 @@ export const JoinPage = () => {
           <h1 className="type-display mt-6 text-5xl">
             Your wardrobe starts here
           </h1>
-          <p className="mt-5 text-ink-muted">
+          <p className="text-ink-muted mt-5">
             Paste the invitation or recovery code David shared with you, then
             save a passkey on your device.
           </p>
@@ -157,7 +157,7 @@ export const JoinPage = () => {
                 : 'Save a passkey'}
             </button>
           </form>
-          <p className="mt-5 text-ink-muted text-sm">
+          <p className="text-ink-muted mt-5 text-sm">
             Recovering access replaces your previous passkeys and signs out your
             other sessions. Your wardrobe stays intact.
           </p>

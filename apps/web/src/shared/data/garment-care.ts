@@ -3,8 +3,8 @@ import {
   daysBetween,
   type LocalDate,
 } from '#/shared/time/local-date.ts';
-import type { Garment } from './garment.ts';
 import { effectiveWearBudget, hasWearBudget } from './garment-types.ts';
+import type { Garment } from './garment.ts';
 import type { WearEntry } from './wear-log-repository.ts';
 
 export type GarmentCare = {

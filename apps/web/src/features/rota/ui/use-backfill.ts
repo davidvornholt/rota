@@ -14,10 +14,10 @@ export const useBackfill = () => {
         setDismissed(true);
         return onLogged();
       })
-      .catch((failure: unknown) =>
+      .catch((error: unknown) =>
         setError(
-          failure instanceof Error
-            ? failure.message
+          error instanceof Error
+            ? error.message
             : 'Could not log the day. Try again.',
         ),
       )

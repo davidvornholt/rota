@@ -73,9 +73,8 @@ describe.skipIf(!scenario)('GET /api/healthz with a real database', () => {
     async () => {
       const { getHealth: health } = await import('./healthz.ts');
       const { WardrobeOwner } = await import('#/shared/auth/identity.ts');
-      const { GarmentRepository } = await import(
-        '#/shared/data/garment-repository.ts'
-      );
+      const { GarmentRepository } =
+        await import('#/shared/data/garment-repository.ts');
       const database = await import('#/shared/db/database.ts');
       // The production database layer and the real repository.
       const runtime = ManagedRuntime.make(

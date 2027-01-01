@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { test } from './journey.ts';
 import { mainTab, scan } from './pages.ts';
@@ -26,7 +26,7 @@ test.describe.configure({ mode: 'serial' });
 
 /** Opens a garment's own page in a wardrobe of the journey's own. */
 const openGarment = async (
-  page: playwright.Page,
+  page: Page,
   journey: string,
   name: string,
   answers: ImageAnswers = [],
@@ -41,7 +41,7 @@ const openGarment = async (
 
 /** Opens the wardrobe with two garments waiting for review and returns one card. */
 const openReview = async (
-  page: playwright.Page,
+  page: Page,
   journey: string,
   name: string,
   answers: ImageAnswers = [],
@@ -58,7 +58,7 @@ const openReview = async (
     });
 };
 
-const studioStatus = (scope: playwright.Locator, text: string) =>
+const studioStatus = (scope: Locator, text: string) =>
   scope.getByRole('status').filter({ hasText: text });
 
 for (const imageChoice of ['automatic', 'original'] as const) {
@@ -120,9 +120,9 @@ for (const imageChoice of ['automatic', 'original'] as const) {
  * unsaved name must survive every step.
  */
 const rerender = async (
-  page: playwright.Page,
+  page: Page,
   journey: string,
-  scope: playwright.Locator,
+  scope: Locator,
   corrected: string,
 ) => {
   const updated = scope.getByText('Studio picture updated.', { exact: true });

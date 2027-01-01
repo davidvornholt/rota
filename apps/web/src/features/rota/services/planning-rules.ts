@@ -1,6 +1,6 @@
 import { Effect } from 'effect';
-import type { Garment } from '#/shared/data/garment.ts';
 import { isCompleteOutfit } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import type { DayPlan, ForecastSnapshot } from '#/shared/data/outfit.ts';
 import type {
   OutfitEntry,
@@ -85,13 +85,11 @@ export const projectedLog = (
   !log.some((entry) => entry.wornOn === clock.actualToday)
     ? [
         ...log,
-        ...(plan.entries ?? []).map(
-          (entry): WearEntry => ({
-            ...entry,
-            wornOn: clock.actualToday,
-            source: 'override',
-          }),
-        ),
+        ...(plan.entries ?? []).map((entry): WearEntry => ({
+          ...entry,
+          wornOn: clock.actualToday,
+          source: 'override',
+        })),
       ]
     : log;
 

@@ -16,7 +16,7 @@ export const Scale = ({ label, value, options, onChange }: ScaleProps) => {
   return (
     <fieldset aria-describedby={descriptionId}>
       <legend className={labelClass}>{label}</legend>
-      <div className="mt-2 grid grid-cols-3 border border-rule-strong">
+      <div className="border-rule-strong mt-2 grid grid-cols-3 border">
         {options.map((option, index) => {
           const checked = option.value === value;
           return (
@@ -42,7 +42,7 @@ export const Scale = ({ label, value, options, onChange }: ScaleProps) => {
           );
         })}
       </div>
-      <p className="mt-2 text-ink-muted text-sm" id={descriptionId}>
+      <p className="text-ink-muted mt-2 text-sm" id={descriptionId}>
         {options.find((option) => option.value === value)?.description}
       </p>
     </fieldset>

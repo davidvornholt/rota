@@ -1,5 +1,3 @@
-// biome-ignore-all lint/style/useNamingConvention: Bun.serve names routes by HTTP method, and the server's settings are environment variables.
-// biome-ignore-all lint/nursery/noComponentHookFactories: Bun.serve's upper-case route methods are request handlers, not React components.
 import { rm } from 'node:fs/promises';
 import { serveOnFreshDatabase } from '@davidvornholt/browser-testing/fresh-database';
 import { createPool } from '@rota/db/connections';
@@ -8,8 +6,8 @@ import { Effect } from 'effect';
 import { appOrigin, appPort, controlOrigin, controlPort } from './addresses.ts';
 import {
   answerClaude,
-  type ClaudeMode,
   claudeCalls,
+  type ClaudeMode,
   setClaudeMode,
 } from './fake-claude.ts';
 import {

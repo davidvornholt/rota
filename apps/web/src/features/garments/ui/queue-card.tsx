@@ -42,7 +42,7 @@ export const QueueCard = ({
         aria-hidden="true"
         className="absolute inset-x-0 -top-px h-0.5 overflow-hidden"
       >
-        <span className="block size-full bg-signal motion-safe:w-1/3 motion-safe:animate-tape" />
+        <span className="bg-signal motion-safe:animate-tape block size-full motion-safe:w-1/3" />
       </span>
     ) : null}
     <GarmentFigure
@@ -54,7 +54,7 @@ export const QueueCard = ({
     <div>
       <p className="type-eyebrow">{eyebrow}</p>
       <p
-        className="type-display mt-1 text-ink text-xl sm:text-2xl"
+        className="type-display text-ink mt-1 text-xl sm:text-2xl"
         ref={titleRef}
         role="status"
         tabIndex={titleRef === undefined ? undefined : -1}

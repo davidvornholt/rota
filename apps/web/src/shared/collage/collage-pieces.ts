@@ -6,8 +6,8 @@
 
 import { Effect } from 'effect';
 import { CollageError } from '#/shared/ai/errors/ai-errors.ts';
-import type { Garment, GarmentImage } from '#/shared/data/garment.ts';
 import { type Slot, slotOrder } from '#/shared/data/garment-types.ts';
+import type { Garment, GarmentImage } from '#/shared/data/garment.ts';
 import type { CollageRequestEntry } from './collage-state.ts';
 
 export type CollagePiece = {

@@ -26,7 +26,7 @@ export const AccessCode = ({
   return (
     <section
       aria-label="Access code"
-      className="mt-6 border border-rule-strong p-5"
+      className="border-rule-strong mt-6 border p-5"
     >
       <h2 className="text-lg" ref={headingRef} tabIndex={-1}>
         {value.recovery ? 'Recovery code' : 'Invitation'} for {value.name}

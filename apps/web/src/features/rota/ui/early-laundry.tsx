@@ -13,7 +13,7 @@ export const EarlyLaundry = ({
   readonly onChoose: () => void;
   readonly onSend: () => void;
 }) => (
-  <details className="mt-5 border-rule border-t pt-4">
+  <details className="border-rule mt-5 border-t pt-4">
     <summary className="cursor-pointer py-2 text-sm">
       Send a piece to laundry early
     </summary>

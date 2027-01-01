@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { controlOrigin } from './addresses.ts';
 import type { Scenario, SeededWardrobe } from './seed.ts';
@@ -8,7 +8,7 @@ import type { Scenario, SeededWardrobe } from './seed.ts';
  * unless named otherwise, who hasn't joined yet.
  */
 export const seedWardrobe = async (
-  page: playwright.Page,
+  page: Page,
   scenario: Scenario,
   options: { readonly name?: string; readonly journey?: string } = {},
 ): Promise<SeededWardrobe> => {
@@ -25,7 +25,7 @@ export const seedWardrobe = async (
  * virtual authenticator.
  */
 export const signInTo = async (
-  page: playwright.Page,
+  page: Page,
   scenario: Scenario,
   options: { readonly name?: string; readonly journey?: string } = {},
 ): Promise<SeededWardrobe> => {
@@ -54,7 +54,7 @@ export const signInTo = async (
 
 /** Makes the stand-in for Claude answer, hold or fail the wardrobe's outfit requests. */
 export const claudeWill = async (
-  page: playwright.Page,
+  page: Page,
   memberId: string,
   mode: 'answer' | 'hold' | 'fail',
 ) => {
@@ -65,7 +65,7 @@ export const claudeWill = async (
 };
 
 /** How many outfits the wardrobe has asked the stand-in for Claude for. */
-export const claudeCalls = async (page: playwright.Page, memberId: string) => {
+export const claudeCalls = async (page: Page, memberId: string) => {
   const read = await page.request.get(`${controlOrigin}/claude/${memberId}`);
   return ((await read.json()) as { readonly calls: number }).calls;
 };
@@ -74,7 +74,7 @@ export const claudeCalls = async (page: playwright.Page, memberId: string) => {
  * Makes the signed-in member an administrator. An administrator can't redeem
  * an invitation, so this follows the sign-in.
  */
-export const becomeAdmin = async (page: playwright.Page, memberId: string) => {
+export const becomeAdmin = async (page: Page, memberId: string) => {
   const promoted = await page.request.post(
     `${controlOrigin}/admins/${memberId}`,
   );
@@ -91,7 +91,7 @@ export type ImageAnswers = ReadonlyArray<'picture' | 'hold' | 'fail' | 'busy'>;
  * requests; held requests go on with the new plan.
  */
 export const imagesWill = async (
-  page: playwright.Page,
+  page: Page,
   token: string,
   answers: ImageAnswers,
 ) => {
@@ -102,7 +102,7 @@ export const imagesWill = async (
 };
 
 /** The prompts of the image requests the journey has sent. */
-export const imagePromptsOf = async (page: playwright.Page, token: string) => {
+export const imagePromptsOf = async (page: Page, token: string) => {
   const read = await page.request.get(`${controlOrigin}/images/${token}`);
   return ((await read.json()) as { readonly prompts: ReadonlyArray<string> })
     .prompts;

@@ -22,8 +22,7 @@ export type ImagePart = {
 
 /** A prompt is text and images interleaved, in the order the model should read them. */
 export type PromptPart =
-  | { readonly text: string }
-  | { readonly image: ImagePart };
+  { readonly text: string } | { readonly image: ImagePart };
 
 export type GenerateJsonInput<A, I> = {
   readonly purpose: 'outfit' | 'garment';

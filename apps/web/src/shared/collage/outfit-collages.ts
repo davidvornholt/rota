@@ -1,8 +1,8 @@
 import { Effect } from 'effect';
 import type { CollageRenderer } from '#/shared/ai/collage-renderer.ts';
 import {
-  type CollageImage,
   collageFailure,
+  type CollageImage,
   collageSize,
 } from '#/shared/ai/collage-request.ts';
 import { CollageError } from '#/shared/ai/errors/ai-errors.ts';
@@ -68,11 +68,10 @@ const makeCollage = (
   const loadImage = (piece: CollagePiece) =>
     media.get(piece.image.key).pipe(
       Effect.mapError(failed),
-      Effect.flatMap(
-        (bytes): Effect.Effect<CollageImage, CollageError> =>
-          bytes === undefined
-            ? Effect.fail(failed(`Picture ${piece.image.key} is missing.`))
-            : Effect.succeed({ bytes, mime: piece.image.mime }),
+      Effect.flatMap((bytes): Effect.Effect<CollageImage, CollageError> =>
+        bytes === undefined
+          ? Effect.fail(failed(`Picture ${piece.image.key} is missing.`))
+          : Effect.succeed({ bytes, mime: piece.image.mime }),
       ),
     );
   return Effect.gen(function* () {

@@ -9,7 +9,6 @@ import {
   numeric,
   pgEnum,
   pgTable,
-  // biome-ignore lint/suspicious/noDeprecatedImports: Only the positional overload is deprecated; both uses below pass the supported columns object.
   primaryKey,
   real,
   text,

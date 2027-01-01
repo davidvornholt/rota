@@ -1,6 +1,6 @@
 import { expect, it } from 'bun:test';
-import type { Garment } from '#/shared/data/garment.ts';
 import type { Slot } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
 import type { WeatherDay } from '#/shared/data/weather-repository.ts';
 import { localDate } from '#/shared/time/local-date.ts';

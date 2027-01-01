@@ -5,13 +5,13 @@ import { WardrobeOwner } from '#/shared/auth/identity.ts';
 import { addDays, type LocalDate } from '#/shared/time/local-date.ts';
 import { notFound, readError, writeError } from './errors/data-errors.ts';
 import { savedOrStale } from './errors/stale-edit.ts';
-import { GarmentFromRow, type GarmentImage } from './garment.ts';
 import type {
   GarmentColor,
   GarmentStatus,
   ImageChoice,
   Slot,
 } from './garment-types.ts';
+import { GarmentFromRow, type GarmentImage } from './garment.ts';
 
 const decodeGarments = Schema.decodeUnknownEffect(Schema.Array(GarmentFromRow));
 

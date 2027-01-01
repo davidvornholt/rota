@@ -1,8 +1,8 @@
 import { Schema } from 'effect';
 import { OutfitEntriesSchema } from '#/shared/data/outfit.ts';
 import { UuidSchema } from '#/shared/data/uuid-schema.ts';
-import type { LocalDate } from '#/shared/time/local-date.ts';
 import { LocalDateSchema } from '#/shared/time/local-date-schema.ts';
+import type { LocalDate } from '#/shared/time/local-date.ts';
 
 export type SuggestionJob = {
   readonly id: string;

@@ -4,10 +4,10 @@
  * fetches, then hands everything to these.
  */
 
-import type { Garment } from '#/shared/data/garment.ts';
 import { garmentCare } from '#/shared/data/garment-care.ts';
 import { effectiveWearBudget, slotOrder } from '#/shared/data/garment-types.ts';
 import type { GarmentView } from '#/shared/data/garment-view.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import type { Proposal } from '#/shared/data/proposal-repository.ts';
 import type { Settings } from '#/shared/data/settings.ts';
 import { unloggedDaysBefore } from '#/shared/data/wear-log-gap.ts';

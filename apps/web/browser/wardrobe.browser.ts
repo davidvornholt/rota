@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { gate, mainTab, scan } from './pages.ts';
 import { signInTo } from './sign-in.ts';
@@ -19,10 +19,7 @@ const linkMessage =
   'That is a link to a picture, not the picture itself. Copy the image, then paste it here.';
 const looking = 'Looking at the photo …';
 
-const openWardrobe = async (
-  page: playwright.Page,
-  scenario: 'planned' | 'empty',
-) => {
+const openWardrobe = async (page: Page, scenario: 'planned' | 'empty') => {
   await signInTo(page, scenario);
   await mainTab(page, 'Wardrobe').click();
   await expect(
@@ -35,7 +32,7 @@ const pictureBase64 = async () =>
   (await readFile(picturePath)).toString('base64');
 
 /** Puts the garment picture on the system clipboard. */
-const copyPicture = async (page: playwright.Page) =>
+const copyPicture = async (page: Page) =>
   page.evaluate(
     async (base64) => {
       const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
@@ -49,11 +46,7 @@ const copyPicture = async (page: playwright.Page) =>
   );
 
 /** Sends a drag of the garment picture over the page, as a file manager would. */
-const drag = async (
-  page: playwright.Page,
-  type: 'dragenter' | 'drop',
-  mime: string,
-) =>
+const drag = async (page: Page, type: 'dragenter' | 'drop', mime: string) =>
   page.evaluate(
     (sent) => {
       const bytes = Uint8Array.from(atob(sent.base64), (char) =>
@@ -72,7 +65,7 @@ const drag = async (
     { type, mime, base64: await pictureBase64() },
   );
 
-const pasteText = (page: playwright.Page, text: string) =>
+const pasteText = (page: Page, text: string) =>
   page.evaluate((pasted) => {
     const transfer = new DataTransfer();
     transfer.setData('text/plain', pasted);

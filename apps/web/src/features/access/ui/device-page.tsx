@@ -29,7 +29,7 @@ const CodeForm = ({ onCode }: { readonly onCode: (code: string) => void }) => {
       </label>
       <input
         autoComplete="off"
-        className={`${fieldClass} mt-2 font-mono uppercase tracking-widest`}
+        className={`${fieldClass} mt-2 font-mono tracking-widest uppercase`}
         id={inputId}
         onChange={(event) => setTyped(event.target.value)}
         value={typed}
@@ -61,7 +61,6 @@ export const DevicePage = ({ userCode }: { readonly userCode: string }) => {
     refetchOnWindowFocus: false,
     queryFn: async () => {
       const response = await authClient.device({
-        // biome-ignore lint/style/useNamingConvention: Better Auth's device endpoint takes the RFC 8628 parameter name.
         query: { user_code: code },
       });
       await rejectSignedInAuthError(response);
@@ -80,7 +79,7 @@ export const DevicePage = ({ userCode }: { readonly userCode: string }) => {
   return (
     <div className={frameClass}>
       <h1 className="type-display text-5xl">Sign in the CLI</h1>
-      <p className="mt-5 max-w-prose text-ink-muted">
+      <p className="text-ink-muted mt-5 max-w-prose">
         The <code>rota</code> command line lets an agent on your computer read
         your wardrobe and plan outfits as you. Approve only a sign-in you just
         started with <code>rota login</code>, and check that the code matches

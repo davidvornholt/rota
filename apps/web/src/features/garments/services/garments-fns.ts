@@ -30,67 +30,62 @@ export type WardrobeView = {
 
 export const wardrobeFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
-  .handler(
-    (): Promise<WardrobeView> =>
-      garmentsRuntime.run(
-        Effect.map(garmentViews(), ({ today, views }) => ({
-          today,
-          queue: views.filter(
-            (view) => view.status === 'processing' || view.status === 'review',
-          ),
-          active: views.filter((view) => view.status === 'active'),
-          retired: views.filter((view) => view.status === 'retired'),
-        })),
-      ),
+  .handler((): Promise<WardrobeView> =>
+    garmentsRuntime.run(
+      Effect.map(garmentViews(), ({ today, views }) => ({
+        today,
+        queue: views.filter(
+          (view) => view.status === 'processing' || view.status === 'review',
+        ),
+        active: views.filter((view) => view.status === 'active'),
+        retired: views.filter((view) => view.status === 'retired'),
+      })),
+    ),
   );
 
 export const garmentFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeGarmentId(input))
-  .handler(
-    ({ data }): Promise<GarmentView> =>
-      garmentsRuntime.run(garmentView(data.id)),
+  .handler(({ data }): Promise<GarmentView> =>
+    garmentsRuntime.run(garmentView(data.id)),
   );
 
 export const acceptGarmentFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeAcceptGarmentInput(input))
-  .handler(
-    ({ data }): Promise<GarmentView> =>
-      garmentsRuntime.run(
-        Effect.andThen(
-          acceptEdited(data.id, data.edit, data.revision, data.imageChoice),
-          garmentView(data.id),
-        ),
+  .handler(({ data }): Promise<GarmentView> =>
+    garmentsRuntime.run(
+      Effect.andThen(
+        acceptEdited(data.id, data.edit, data.revision, data.imageChoice),
+        garmentView(data.id),
       ),
+    ),
   );
 
 export const updateGarmentFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeUpdateGarmentInput(input))
-  .handler(
-    ({ data }): Promise<GarmentView> =>
-      garmentsRuntime.run(
-        Effect.gen(function* () {
-          const garments = yield* GarmentRepository;
-          yield* garments.update(data.id, data.edit, data.revision);
-          return yield* garmentView(data.id);
-        }),
-      ),
+  .handler(({ data }): Promise<GarmentView> =>
+    garmentsRuntime.run(
+      Effect.gen(function* () {
+        const garments = yield* GarmentRepository;
+        yield* garments.update(data.id, data.edit, data.revision);
+        return yield* garmentView(data.id);
+      }),
+    ),
   );
 
 export const setImageChoiceFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeImageChoiceInput(input))
-  .handler(
-    ({ data }): Promise<GarmentView> =>
-      garmentsRuntime.run(
-        Effect.gen(function* () {
-          const garments = yield* GarmentRepository;
-          yield* garments.setImageChoice(data.id, data.imageChoice);
-          return yield* garmentView(data.id);
-        }),
-      ),
+  .handler(({ data }): Promise<GarmentView> =>
+    garmentsRuntime.run(
+      Effect.gen(function* () {
+        const garments = yield* GarmentRepository;
+        yield* garments.setImageChoice(data.id, data.imageChoice);
+        return yield* garmentView(data.id);
+      }),
+    ),
   );
 
 // Written out twice rather than made by a helper: the compiler only finds a
@@ -98,64 +93,60 @@ export const setImageChoiceFn = createServerFn({ method: 'POST' })
 export const retireGarmentFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeGarmentId(input))
-  .handler(
-    ({ data }): Promise<GarmentView> =>
-      garmentsRuntime.run(setRetired(data.id, true)),
+  .handler(({ data }): Promise<GarmentView> =>
+    garmentsRuntime.run(setRetired(data.id, true)),
   );
 
 export const restoreGarmentFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeGarmentId(input))
-  .handler(
-    ({ data }): Promise<GarmentView> =>
-      garmentsRuntime.run(setRetired(data.id, false)),
+  .handler(({ data }): Promise<GarmentView> =>
+    garmentsRuntime.run(setRetired(data.id, false)),
   );
 
 export const deleteGarmentFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeGarmentId(input))
-  .handler(
-    ({ data }): Promise<void> => garmentsRuntime.run(deleteGarment(data.id)),
+  .handler(({ data }): Promise<void> =>
+    garmentsRuntime.run(deleteGarment(data.id)),
   );
 
 export const retryStudioFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeRetryStudioInput(input))
-  .handler(
-    ({ data }): Promise<GarmentView> =>
-      garmentsRuntime.run(
-        Effect.gen(function* () {
-          const ingest = yield* IngestService;
-          yield* ingest.retryStudio(
-            data.id,
-            data.edit,
-            data.revision,
-            data.instructions,
-          );
-          // The revision this save made. Another tab's save after it must not
-          // be adopted with the form fields it didn't write.
-          const view = yield* garmentView(data.id);
-          return { ...view, revision: data.revision + 1 };
-        }),
-      ),
+  .handler(({ data }): Promise<GarmentView> =>
+    garmentsRuntime.run(
+      Effect.gen(function* () {
+        const ingest = yield* IngestService;
+        yield* ingest.retryStudio(
+          data.id,
+          data.edit,
+          data.revision,
+          data.instructions,
+        );
+        // The revision this save made. Another tab's save after it must not
+        // be adopted with the form fields it didn't write.
+        const view = yield* garmentView(data.id);
+        return { ...view, revision: data.revision + 1 };
+      }),
+    ),
   );
 
 export const setGarmentCareFn = createServerFn({ method: 'POST' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeGarmentCareInput(input))
-  .handler(
-    ({ data }): Promise<GarmentView> =>
-      garmentsRuntime.run(
-        Effect.gen(function* () {
-          const garments = yield* GarmentRepository;
-          const clock = yield* readWardrobeClock();
-          yield* garments.setCare(
-            [data.id],
-            data.care,
-            clock.actualToday,
-            clock.settings.laundryDays,
-          );
-          return yield* garmentView(data.id);
-        }),
-      ),
+  .handler(({ data }): Promise<GarmentView> =>
+    garmentsRuntime.run(
+      Effect.gen(function* () {
+        const garments = yield* GarmentRepository;
+        const clock = yield* readWardrobeClock();
+        yield* garments.setCare(
+          [data.id],
+          data.care,
+          clock.actualToday,
+          clock.settings.laundryDays,
+        );
+        return yield* garmentView(data.id);
+      }),
+    ),
   );

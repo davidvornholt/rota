@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test';
-// biome-ignore lint/correctness/noNodejsModules: This test runs only under Bun and passes the process environment on to a child test run.
 import process from 'node:process';
 import { fileURLToPath, spawn } from 'bun';
 

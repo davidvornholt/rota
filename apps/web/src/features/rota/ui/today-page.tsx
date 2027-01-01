@@ -120,7 +120,7 @@ export const TodayPage = ({
               title={formatLongDate(view.day.today)}
             />
           </div>
-          <p className="mt-3 text-ink-muted text-sm" role="status">
+          <p className="text-ink-muted mt-3 text-sm" role="status">
             {controller.message}
           </p>
         </div>

@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noMisplacedAssertion: This helper belongs to the executable planning database smoke check, which uses node:assert.
 import assert from 'node:assert/strict';
 import { Effect } from 'effect';
 import { suggestPlanning } from '#/features/rota/services/planning-service.ts';

@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noMisplacedAssertion: This helper belongs to the executable planning database smoke check, which uses node:assert.
 import assert from 'node:assert/strict';
 import { Deferred, Effect, Fiber, Schedule } from 'effect';
 import { SqlClient } from 'effect/sql';

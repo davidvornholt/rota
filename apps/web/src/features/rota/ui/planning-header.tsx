@@ -21,7 +21,7 @@ export const PlanningNavigation = ({
 }) => {
   const { view, busy } = controller;
   return (
-    <div className="mb-6 border-rule border-b">
+    <div className="border-rule mb-6 border-b">
       <nav aria-label="Outfit day" className="flex gap-6">
         {[
           { label: 'Today', date: today },
@@ -39,7 +39,7 @@ export const PlanningNavigation = ({
             search={{ date }}
           >
             {label}
-            <span aria-hidden="true" className="ml-2 text-ink-muted text-xs">
+            <span aria-hidden="true" className="text-ink-muted ml-2 text-xs">
               {formatDayMonth(date)}
             </span>
           </Link>
@@ -68,14 +68,14 @@ export const PlanningHeading = ({
   return (
     <section>
       <p className="type-eyebrow">{eyebrow}</p>
-      <h1 className="type-display mt-2 text-4xl text-ink sm:text-5xl">
+      <h1 className="type-display text-ink mt-2 text-4xl sm:text-5xl">
         {title}
       </h1>
       {basedOn === null ? null : (
-        <p className="mt-3 text-ink-muted text-sm">Based on {basedOn}</p>
+        <p className="text-ink-muted mt-3 text-sm">Based on {basedOn}</p>
       )}
       {entries.length === 0 ? (
-        <p className="mt-3 text-ink-muted">
+        <p className="text-ink-muted mt-3">
           Choose a piece or let Rota suggest an outfit.
         </p>
       ) : null}
@@ -99,7 +99,7 @@ export const PlanningHeading = ({
         </Notice>
       )}
       {view.warnings.length === 0 || worn ? null : (
-        <ul className="mt-4 space-y-2 text-ink-muted text-sm">
+        <ul className="text-ink-muted mt-4 space-y-2 text-sm">
           {view.warnings.map((warning) => (
             <li key={warning}>{warning}</li>
           ))}
@@ -149,7 +149,7 @@ const PlanSaveStatus = ({
           Retry save
         </button>
       ) : null}
-      <p className="mt-1 text-ink-muted text-xs">
+      <p className="text-ink-muted mt-1 text-xs">
         {view.day.today > view.actualToday
           ? `On ${date}, open Today and choose “Wear this” to record it.`
           : 'Choose “Wear this” when you wear the outfit.'}

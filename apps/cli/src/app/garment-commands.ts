@@ -152,11 +152,9 @@ const parsers: Record<Exclude<EditField, TextField | 'rainOk'>, Parse> = {
  * The payload of the given flags only, so the server keeps every other field,
  * checked against the API's schema so a mistake is reported with its reason.
  */
-const changesOf = (
-  given: {
-    readonly [Field in EditField]: Option.Option<string>;
-  },
-) =>
+const changesOf = (given: {
+  readonly [Field in EditField]: Option.Option<string>;
+}) =>
   Effect.gen(function* () {
     const changes: Record<string, unknown> = {};
     const named = Object.entries(given).filter(

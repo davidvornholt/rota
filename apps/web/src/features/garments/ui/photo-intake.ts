@@ -112,10 +112,10 @@ export const readClipboard = (pasteKeys: string): Effect.Effect<Intake> =>
           catch: (cause) => cause,
         }),
       ),
-      Effect.catch((cause) =>
+      Effect.catch((error) =>
         Effect.succeed(
           refused(
-            cause instanceof DOMException && cause.name === 'NotAllowedError'
+            error instanceof DOMException && error.name === 'NotAllowedError'
               ? `The browser did not let Rota read the clipboard. Press ${pasteKeys} instead, or allow clipboard access for this site.`
               : emptyClipboardMessage,
           ),

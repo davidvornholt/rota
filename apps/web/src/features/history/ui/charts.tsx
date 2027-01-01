@@ -13,7 +13,7 @@ export const Stat = ({
   readonly label: string;
 }) => (
   <div className="border-rule border-t py-4">
-    <p className="type-display type-data text-4xl text-ink sm:text-5xl">
+    <p className="type-display type-data text-ink text-4xl sm:text-5xl">
       {value}
     </p>
     <p className="type-eyebrow mt-1">{label}</p>
@@ -90,7 +90,7 @@ export const TemperatureStrips = ({
 }) => {
   if (rows.length === 0) {
     return (
-      <p className="mt-4 max-w-prose text-ink-muted">
+      <p className="text-ink-muted mt-4 max-w-prose">
         Once a garment has been worn on three forecast days its temperatures
         show here.
       </p>
@@ -98,7 +98,7 @@ export const TemperatureStrips = ({
   }
   return (
     <div className="mt-4">
-      <div className="type-data ml-0 flex justify-between text-[10px] text-ink-faint sm:ml-44">
+      <div className="type-data text-ink-faint ml-0 flex justify-between text-[10px] sm:ml-44">
         <span>{axisMin}°</span>
         <span>{axisMid}°</span>
         <span>{axisMax}°</span>
@@ -106,11 +106,11 @@ export const TemperatureStrips = ({
       <ul className="border-rule border-t">
         {rows.map((row) => (
           <li
-            className="grid items-center gap-2 border-rule border-b py-2 sm:grid-cols-[11rem_1fr]"
+            className="border-rule grid items-center gap-2 border-b py-2 sm:grid-cols-[11rem_1fr]"
             key={row.garment.id}
           >
             <Link
-              className="truncate text-ink text-sm hover:underline"
+              className="text-ink truncate text-sm hover:underline"
               params={{ garmentId: row.garment.id }}
               to="/wardrobe/$garmentId"
             >
@@ -144,7 +144,7 @@ const Bar = ({
     <div>
       <p className="type-eyebrow">{label}</p>
       <svg
-        className="mt-2 h-8 w-full border border-rule"
+        className="border-rule mt-2 h-8 w-full border"
         preserveAspectRatio="none"
         role="img"
         viewBox={`0 0 ${percentScale} ${barHeight}`}
@@ -177,7 +177,7 @@ export const ColorBars = ({
 }) => {
   if (owned.length === 0) {
     return (
-      <p className="mt-4 max-w-prose text-ink-muted">
+      <p className="text-ink-muted mt-4 max-w-prose">
         Colours appear once the wardrobe has garments.
       </p>
     );
@@ -205,7 +205,7 @@ export const GarmentStrip = ({
   readonly empty: string;
 }) => {
   if (garments.length === 0) {
-    return <p className="mt-4 max-w-prose text-ink-muted">{empty}</p>;
+    return <p className="text-ink-muted mt-4 max-w-prose">{empty}</p>;
   }
   return (
     <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
@@ -218,16 +218,16 @@ export const GarmentStrip = ({
           >
             <GarmentFigure
               alt=""
-              className="border border-transparent group-hover:border-ink"
+              className="group-hover:border-ink border border-transparent"
               colors={garment.colors}
               image={garment.image}
               name={garment.name}
               sizes="(min-width: 1024px) 11rem, (min-width: 640px) 25vw, 33vw"
             />
-            <span className="mt-1 block truncate text-ink text-xs">
+            <span className="text-ink mt-1 block truncate text-xs">
               {garment.name}
             </span>
-            <span className="type-data block text-ink-faint text-xs">
+            <span className="type-data text-ink-faint block text-xs">
               {fact(garment)}
             </span>
           </Link>

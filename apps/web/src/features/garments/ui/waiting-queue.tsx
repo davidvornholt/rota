@@ -45,7 +45,7 @@ export const WaitingQueue = ({
       >
         Waiting to join
       </h2>
-      <ul className="mt-2 border-rule border-b">
+      <ul className="border-rule mt-2 border-b">
         {uploads.pending.map((photo) => (
           <PendingCard
             key={photo.key}

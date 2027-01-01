@@ -52,7 +52,7 @@ const isMissingFile = (error: unknown): boolean =>
 /** Node's file APIs rather than Bun's: the Vite dev server runs this code in Node. */
 const localBackend = (directory: string): Backend => {
   const root = new URL(
-    `${directory.replace(missingTrailingSlash, '/')}`,
+    directory.replace(missingTrailingSlash, '/'),
     `file://${process.cwd()}/`,
   );
   const ready = mkdir(root, { recursive: true });

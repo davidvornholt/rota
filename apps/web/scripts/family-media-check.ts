@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve Playwright's re-exports; TypeScript and the browser run verify these exports.
 import { type APIRequestContext, expect } from '@playwright/test';
 import {
   mediaUrl,

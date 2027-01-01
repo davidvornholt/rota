@@ -1,17 +1,16 @@
 import { describe, expect, it, spyOn } from 'bun:test';
-// biome-ignore lint/correctness/noNodejsModules: This test runs only under Bun and sets ANTHROPIC_LOG, which the SDK reads from process.env.
 import process from 'node:process';
 import { APIConnectionError, OverloadedError } from '@anthropic-ai/sdk';
 import { Cause, Deferred, Effect, Fiber } from 'effect';
 import { TestClock } from 'effect/testing';
+import { answer, apiError, input } from './claude-request-test-support.ts';
 import {
-  type CreateMessage,
   claudeClient,
   claudeModel,
-  type MessageAnswer,
+  type CreateMessage,
   makeGenerateJson,
+  type MessageAnswer,
 } from './claude-request.ts';
-import { answer, apiError, input } from './claude-request-test-support.ts';
 
 describe('Claude wire requests', () => {
   it('sends adaptive high-effort thinking, the answer schema, the fallback beta and the original image bytes', async () => {

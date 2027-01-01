@@ -10,7 +10,7 @@ const dialect = new PgDialect();
 /** Renders a check predicate the way Postgres receives it, so a test pins what it refuses. */
 const renderSql = (value: unknown): string =>
   is(value, SQL)
-    ? dialect.sqlToQuery(value).sql.replace(/\s+/gu, ' ').trim()
+    ? dialect.sqlToQuery(value).sql.replaceAll(/\s+/gu, ' ').trim()
     : `not sql: ${String(value)}`;
 
 const checks = (table: Parameters<typeof getTableConfig>[0]) =>

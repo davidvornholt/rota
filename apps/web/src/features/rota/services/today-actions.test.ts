@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { Effect } from 'effect';
-import type { Garment } from '#/shared/data/garment.ts';
 import type { GarmentStatus } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import { localDate } from '#/shared/time/local-date.ts';
 import type { WardrobeClock } from '#/shared/time/wardrobe-clock.ts';
 import { tick } from './today-actions.ts';

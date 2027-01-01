@@ -1,13 +1,12 @@
-// biome-ignore-all lint/suspicious/noMisplacedAssertion: This executable database smoke check uses node:assert outside a test-runner callback.
 import assert from 'node:assert/strict';
 import { type createPool, pgClientLayer } from '@rota/db/connections';
 import { Effect, Layer, ManagedRuntime } from 'effect';
 import { WardrobeOwner } from '#/shared/auth/identity.ts';
 import { GarmentRepository } from '#/shared/data/garment-repository.ts';
-import type { SavedOutfit } from '#/shared/data/outfit.ts';
 import { OutfitRepository } from '#/shared/data/outfit-repository.ts';
-import { defaultSettings } from '#/shared/data/settings.ts';
+import type { SavedOutfit } from '#/shared/data/outfit.ts';
 import { SettingsRepository } from '#/shared/data/settings-repository.ts';
+import { defaultSettings } from '#/shared/data/settings.ts';
 import { localDate } from '#/shared/time/local-date.ts';
 
 const date = localDate('2026-09-20');

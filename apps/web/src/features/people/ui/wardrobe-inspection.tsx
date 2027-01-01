@@ -21,7 +21,7 @@ export const WardrobeInspection = ({
     ) : (
       <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {garments.map((garment) => (
-          <li className="border border-rule p-4" key={garment.id}>
+          <li className="border-rule border p-4" key={garment.id}>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
@@ -31,17 +31,16 @@ export const WardrobeInspection = ({
               ).map(([label, key]) =>
                 key ? (
                   <figure key={label}>
-                    {/* biome-ignore lint/performance/noImgElement: Rota uses Vite; next/image is not available. */}
                     <img
                       decoding="async"
                       loading="lazy"
                       width={600}
                       height={800}
                       alt={`${garment.name || categoryName(garment.category) || 'Garment'} — ${label.toLowerCase()}`}
-                      className="aspect-[3/4] w-full bg-paper-deep object-contain"
+                      className="bg-paper-deep aspect-[3/4] w-full object-contain"
                       src={mediaUrl(key, tileWidth)}
                     />
-                    <figcaption className="mt-2 text-ink-muted text-sm">
+                    <figcaption className="text-ink-muted mt-2 text-sm">
                       {label}
                     </figcaption>
                   </figure>
@@ -51,11 +50,11 @@ export const WardrobeInspection = ({
             <h2 className="mt-4 text-xl">
               {garment.name || 'Unnamed garment'}
             </h2>
-            <p className="mt-1 text-ink-muted">
+            <p className="text-ink-muted mt-1">
               {categoryName(garment.category)} · {garment.status}
             </p>
             {garment.notes ? (
-              <p className="mt-3 whitespace-pre-wrap text-sm">
+              <p className="mt-3 text-sm whitespace-pre-wrap">
                 {garment.notes}
               </p>
             ) : null}

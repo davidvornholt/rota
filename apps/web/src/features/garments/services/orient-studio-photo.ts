@@ -2,8 +2,8 @@ import { Effect } from 'effect';
 import type { Claude } from '#/shared/ai/claude.ts';
 import { rotateImage, type SourcePhoto } from '#/shared/media/rotate-image.ts';
 import {
-  PhotoOrientationSchema,
   photoOrientationJsonSchema,
+  PhotoOrientationSchema,
 } from '../schemas/photo-orientation.ts';
 
 /** Retries need only orientation, leaving the owner's edited attributes alone. */

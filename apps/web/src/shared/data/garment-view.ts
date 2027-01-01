@@ -1,9 +1,8 @@
 import {
+  studioIsBusy,
   type StudioProgress,
   type StudioState,
-  studioIsBusy,
 } from '#/shared/ai/studio-progress.ts';
-import { displayImage, type Garment } from '#/shared/data/garment.ts';
 import {
   effectiveWearBudget,
   type GarmentColor,
@@ -11,6 +10,7 @@ import {
   type ImageChoice,
   type Slot,
 } from '#/shared/data/garment-types.ts';
+import { displayImage, type Garment } from '#/shared/data/garment.ts';
 import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
 import {
   mediaSrcSet,

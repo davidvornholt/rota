@@ -39,7 +39,7 @@ describe('runSessionRequired for a server function', () => {
       () => Effect.runPromise(Effect.fail(conflictFailure)),
     );
 
-    const error = await result.catch((failure: unknown) => failure);
+    const error = await result.catch((error: unknown) => error);
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toBe(conflictFailure.message);
     expect(publishStatus).toHaveBeenCalledWith(conflict);
@@ -52,7 +52,7 @@ describe('runSessionRequired for a server function', () => {
       () => Promise.resolve('sensitive data'),
     );
 
-    const error = await result.catch((failure: unknown) => failure);
+    const error = await result.catch((error: unknown) => error);
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toBe('Not authorized.');
     expect(publishStatus).toHaveBeenCalledWith(unauthorized);

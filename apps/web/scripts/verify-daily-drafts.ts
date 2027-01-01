@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noMisplacedAssertion: These helpers belong to the executable planning database smoke check, which uses node:assert.
 import assert from 'node:assert/strict';
 import { Effect } from 'effect';
 import {

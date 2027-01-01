@@ -3,8 +3,8 @@ import { Schema, Struct } from 'effect';
 
 import {
   AcceptGarmentInputSchema,
-  RetryStudioInputSchema,
   renderInstructionsLength,
+  RetryStudioInputSchema,
   UpdateGarmentInputSchema,
 } from './garment-input.ts';
 

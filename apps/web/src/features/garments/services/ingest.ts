@@ -13,21 +13,21 @@ import { Context, Effect, Layer } from 'effect';
 import { Claude } from '#/shared/ai/claude.ts';
 import { StudioRenderError } from '#/shared/ai/errors/ai-errors.ts';
 import { StudioRenderer } from '#/shared/ai/studio-renderer.ts';
-import type { Garment } from '#/shared/data/garment.ts';
 import {
   type GarmentAttributes,
   GarmentRepository,
 } from '#/shared/data/garment-repository.ts';
 import { categoryDefaults } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import { imageDimensions } from '#/shared/media/image-dimensions.ts';
 import { maximumSourcePixels } from '#/shared/media/image-limits.ts';
 import { MediaStore } from '#/shared/media/media-store.ts';
 import { rotateImage } from '#/shared/media/rotate-image.ts';
 import {
   type Extraction,
-  ExtractionSchema,
   extractionJsonSchema,
   extractionPrompt,
+  ExtractionSchema,
   extractionSystemPrompt,
 } from '../schemas/extraction.ts';
 import type { GarmentEdit } from '../schemas/garment-input.ts';
@@ -170,10 +170,10 @@ const makeReadAndRender = (
       Effect.andThen(
         garments.markProcessingError(id, `${step}: ${describeFailure(error)}`),
       ),
-      Effect.catch((unrecorded) =>
+      Effect.catch((error) =>
         Effect.logWarning(
           `The failure could not be recorded, so garment ${id} shows as being read until the next scheduled look.`,
-          unrecorded,
+          error,
         ),
       ),
     );

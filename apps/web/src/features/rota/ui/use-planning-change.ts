@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query';
-// biome-ignore lint/suspicious/noDeprecatedImports: Only useBlocker's positional overload is deprecated; this hook uses the supported options object.
 import { useBlocker, useRouter } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { serverFunctionFetch } from '#/shared/runtime/server-function-fetch.ts';

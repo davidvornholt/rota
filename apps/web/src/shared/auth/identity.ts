@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noNodejsModules: Request identity exists only on the Bun/Node server, before entering an Effect runtime.
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { Context } from 'effect';
 import { IdentityRequired } from './identity-error.ts';

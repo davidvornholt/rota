@@ -4,15 +4,15 @@
  */
 
 import { Effect, Result } from 'effect';
-import type { Garment } from '#/shared/data/garment.ts';
 import { garmentCare } from '#/shared/data/garment-care.ts';
 import {
   effectiveWearBudget,
   isCompleteOutfit,
-  type Slot,
   separateSlots,
+  type Slot,
   slotOrder,
 } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import type {
   Proposal,
   ProposalItem,
@@ -24,8 +24,8 @@ import type {
 import { addDays, type LocalDate } from '#/shared/time/local-date.ts';
 import { ProposalAnswerError } from '../errors/rota-errors.ts';
 import {
-  type Continuation,
   candidatesFor,
+  type Continuation,
   outfitOn,
   type RotationInput,
 } from '../rotation.ts';

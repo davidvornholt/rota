@@ -51,17 +51,17 @@ export const BackfillPrompt = (props: BackfillPromptProps) => {
   return (
     <section
       aria-labelledby={headingId}
-      className="border border-ink p-4 sm:px-6 sm:py-5"
+      className="border-ink border p-4 sm:px-6 sm:py-5"
     >
       <p className="type-eyebrow">
         {one ? 'A day without a log' : `${gap.count} days without a log`}
       </p>
-      <h2 className="type-display mt-1 text-2xl text-ink" id={headingId}>
+      <h2 className="type-display text-ink mt-1 text-2xl" id={headingId}>
         {one
           ? `${dayLabel(gap.from)}: same as ${formatWeekday(gap.lastLogged, 'short')}?`
           : `${dayLabel(gap.from)} to ${dayLabel(gap.to)}: what did you wear?`}
       </h2>
-      <p className="mt-2 max-w-prose text-ink-muted text-sm">
+      <p className="text-ink-muted mt-2 max-w-prose text-sm">
         {one
           ? `On ${formatWeekday(gap.lastLogged)} you wore ${names}. Rota reads the day before to keep the rotation straight, so say what ${formatWeekday(gap.from)} was.`
           : `You last logged ${dayLabel(gap.lastLogged)}: ${names}. Rota reads the day before to keep the rotation straight. Fill in what you remember, or leave the days blank.`}

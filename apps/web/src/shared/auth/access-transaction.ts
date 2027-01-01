@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noNodejsModules: Auth transactions run only on the Bun/Node server.
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { pool } from '#/shared/db/database.ts';
 import { commitsResult } from './auth-commit.ts';

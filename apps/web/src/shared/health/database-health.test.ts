@@ -68,7 +68,7 @@ const listenHandshakeOnly = (): HangingServer => {
   let open = 0;
   let queries = 0;
   let startups = 0;
-  const started = new WeakSet<object>();
+  const started = new WeakSet();
   const listener = listen({
     hostname: '127.0.0.1',
     port: 0,

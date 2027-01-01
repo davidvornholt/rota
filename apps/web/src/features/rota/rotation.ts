@@ -4,7 +4,6 @@
  * available alternatives. Weather and outfit suitability belong to Claude.
  */
 
-import type { Garment } from '#/shared/data/garment.ts';
 import { availableToWear, garmentCare } from '#/shared/data/garment-care.ts';
 import {
   effectiveWearBudget,
@@ -15,6 +14,7 @@ import {
   torsoSlots,
   upperBodySlots,
 } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
 import {
   addDays,

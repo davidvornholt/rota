@@ -76,8 +76,8 @@ const useOutcome = () => {
   const report = (action: () => Promise<string>) => {
     setError('');
     setMessage('');
-    action().then(setMessage, (failure: unknown) =>
-      setError(failureMessage(failure)),
+    action().then(setMessage, (error: unknown) =>
+      setError(failureMessage(error)),
     );
   };
   return { error, message, setMessage, report };
@@ -152,16 +152,16 @@ const OutfitsHeader = ({
   readonly busy: boolean;
   readonly onCreate: () => void;
 }) => (
-  <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-rule border-b pb-4">
+  <div className="border-rule flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b pb-4">
     <div>
       <h1
-        className="type-display text-4xl text-ink sm:text-5xl"
+        className="type-display text-ink text-4xl sm:text-5xl"
         ref={headingRef}
         tabIndex={-1}
       >
         Outfits
       </h1>
-      <p className="type-data mt-1 text-ink-muted text-sm">{count}</p>
+      <p className="type-data text-ink-muted mt-1 text-sm">{count}</p>
     </div>
     <button
       className={signalButtonClass}
@@ -255,7 +255,7 @@ export const OutfitsPage = ({
           {error}
         </Notice>
       )}
-      <p className="mt-3 text-ink-muted text-sm" role="status">
+      <p className="text-ink-muted mt-3 text-sm" role="status">
         {message}
       </p>
       <OutfitList

@@ -154,7 +154,7 @@ export const EnlargeableFigure = ({
       </button>
       <dialog
         aria-labelledby={titleId}
-        className="m-0 h-svh max-h-none w-full max-w-none overflow-hidden overscroll-contain bg-paper pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-ink backdrop:bg-ink/80"
+        className="bg-paper text-ink backdrop:bg-ink/80 m-0 h-svh max-h-none w-full max-w-none overflow-hidden overscroll-contain pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
         onCancel={(event) => {
           event.preventDefault();
           hide();
@@ -163,7 +163,7 @@ export const EnlargeableFigure = ({
         ref={dialogRef}
       >
         <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between gap-6 border-rule border-b px-5 py-3 sm:px-8">
+          <div className="border-rule flex items-center justify-between gap-6 border-b px-5 py-3 sm:px-8">
             <p
               className="type-display text-ink text-xl outline-none sm:text-2xl"
               id={titleId}

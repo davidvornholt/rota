@@ -1,5 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import type * as playwright from '@playwright/test';
+import type { Locator, Page, Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 import {
   addDays,
@@ -9,7 +9,7 @@ import {
 } from '../src/shared/time/local-date.ts';
 
 /** Fails on any automated WCAG 2.2 AA violation, at the page's width and a phone's. */
-export const scan = async (page: playwright.Page) => {
+export const scan = async (page: Page) => {
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 };
 
@@ -17,13 +17,13 @@ export const scan = async (page: playwright.Page) => {
 export const dayMonth = (date: string) => formatDayMonth(localDate(date));
 
 /** A tab in the app shell's main navigation. */
-export const mainTab = (page: playwright.Page, name: string) =>
+export const mainTab = (page: Page, name: string) =>
   page
     .getByRole('navigation', { name: 'Main' })
     .getByRole('link', { name, exact: true });
 
 /** The Today or Tomorrow link of the planning page's day switcher. */
-export const dayLink = (page: playwright.Page, name: 'Today' | 'Tomorrow') =>
+export const dayLink = (page: Page, name: 'Today' | 'Tomorrow') =>
   page
     .getByRole('navigation', { name: 'Outfit day' })
     .getByRole('link', { name, exact: true });
@@ -32,10 +32,7 @@ export const dayLink = (page: playwright.Page, name: 'Today' | 'Tomorrow') =>
  * An outfit slot with nothing picked yet. Its name is the two lines it shows:
  * the prompt and the "Add" caption.
  */
-export const emptySlot = (
-  scope: playwright.Locator | playwright.Page,
-  slot: 'top' | 'bottom',
-) =>
+export const emptySlot = (scope: Locator | Page, slot: 'top' | 'bottom') =>
   scope.getByRole('button', {
     name: `Choose a piece Add ${slot}`,
     exact: true,
@@ -43,7 +40,7 @@ export const emptySlot = (
 
 /** Picks one of an outfit card's actions from its More actions menu. */
 export const chooseOutfitAction = async (
-  page: playwright.Page,
+  page: Page,
   outfit: string,
   action: 'Edit' | 'Share as picture' | 'Delete',
 ) => {
@@ -54,11 +51,7 @@ export const chooseOutfitAction = async (
 };
 
 /** Swaps the piece in a slot of the outfit on screen for another one. */
-export const swapPiece = async (
-  page: playwright.Page,
-  from: string,
-  to: string,
-) => {
+export const swapPiece = async (page: Page, from: string, to: string) => {
   await page.getByRole('button', { name: `Change ${from}` }).click();
   await page
     .getByRole('dialog')
@@ -67,7 +60,7 @@ export const swapPiece = async (
 };
 
 /** The planning page's autosave status once the latest edit is stored. */
-export const expectSaved = (page: playwright.Page) =>
+export const expectSaved = (page: Page) =>
   expect(page.getByLabel('Plan saving status')).toContainText('Saved for');
 
 /**
@@ -90,9 +83,9 @@ export type ServerCall = keyof typeof serverCalls;
  * the handler sends the request on to the real server.
  */
 export const routeServerCall = (
-  page: playwright.Page,
+  page: Page,
   call: ServerCall,
-  handler: (route: playwright.Route) => Promise<void> | void,
+  handler: (route: Route) => Promise<void> | void,
 ) =>
   page.route('**/_serverFn/**', async (route) => {
     const request = route.request();
@@ -119,7 +112,7 @@ export const gate = () => {
 const uuids = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gu;
 
 /** The request id a suggestion start sends, its last argument. */
-export const suggestionRequestId = (route: playwright.Route) => {
+export const suggestionRequestId = (route: Route) => {
   const request = route.request();
   const payload =
     request.method() === 'GET'
@@ -132,7 +125,7 @@ export const suggestionRequestId = (route: playwright.Route) => {
  * Focuses a control as the keyboard would. A tooltip opens on focus only when
  * the focus is visible, which a pointer sign-in leaves off until a key goes down.
  */
-export const keyboardFocus = async (control: playwright.Locator) => {
+export const keyboardFocus = async (control: Locator) => {
   await control.page().keyboard.press('Shift');
   await control.focus();
 };
@@ -141,7 +134,7 @@ export const keyboardFocus = async (control: playwright.Locator) => {
  * Lets a page load as it would have the evening before: until the page's
  * routes are removed, the server answers as if yesterday were its day.
  */
-export const showEveningBefore = (page: playwright.Page, today: LocalDate) => {
+export const showEveningBefore = (page: Page, today: LocalDate) => {
   const yesterday = addDays(today, -1);
   const tomorrow = addDays(today, 1);
   const dayLater = (text: string) =>
@@ -160,5 +153,5 @@ export const showEveningBefore = (page: playwright.Page, today: LocalDate) => {
 };
 
 /** What a tab does when the wearer returns to it. */
-export const lookAgain = (page: playwright.Page) =>
+export const lookAgain = (page: Page) =>
   page.evaluate(() => globalThis.dispatchEvent(new Event('visibilitychange')));

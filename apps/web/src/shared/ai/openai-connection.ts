@@ -1,6 +1,6 @@
 import { Effect } from 'effect';
 import { env } from '#/shared/env.ts';
-import { type StudioConnection, sendImageRequest } from './studio-request.ts';
+import { sendImageRequest, type StudioConnection } from './studio-request.ts';
 import { makeUsageLedger } from './usage-ledger.ts';
 
 const trailingSlash = /\/$/u;

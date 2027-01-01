@@ -22,7 +22,7 @@ export const IntakeNoticeRow = ({
   }, []);
   return (
     <div
-      className="mt-4 flex max-w-2xl items-start gap-2 motion-safe:animate-soft-reveal"
+      className="motion-safe:animate-soft-reveal mt-4 flex max-w-2xl items-start gap-2"
       ref={rowRef}
     >
       <Notice className="flex-1" live={true}>

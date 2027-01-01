@@ -1,6 +1,6 @@
 import { asIdentity, type Identity } from './identity.ts';
-import { authorizedIdentity } from './session.ts';
 import { runSessionRequired } from './session-required.ts';
+import { authorizedIdentity } from './session.ts';
 
 /**
  * The authenticated boundary for a server route handler. A thrown Response

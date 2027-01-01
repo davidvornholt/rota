@@ -12,7 +12,7 @@ const limited = (milliseconds: string | null, seconds: string | null = null) =>
     retryAfterSeconds: seconds,
     cause: undefined,
   });
-const run = <A, E>(effect: Effect.Effect<A, E, never>) =>
+const run = <A, E>(effect: Effect.Effect<A, E>) =>
   Effect.runPromise(effect.pipe(Effect.provide(TestClock.layer())));
 
 const expectedAttempts = 4;

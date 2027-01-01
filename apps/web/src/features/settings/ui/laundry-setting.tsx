@@ -17,7 +17,7 @@ export const LaundrySetting = ({
       value={value}
       onChange={(event) => onChange(Number(event.target.value))}
     />
-    <span className="mt-2 block text-ink-muted text-xs">
+    <span className="text-ink-muted mt-2 block text-xs">
       After its final wear before washing, a piece returns clean automatically.
     </span>
   </label>

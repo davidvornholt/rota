@@ -16,7 +16,7 @@ export type CollectionCount = {
 };
 
 export const tidyCollection = (name: string): string =>
-  name.trim().replace(/\s+/gu, ' ');
+  name.trim().replaceAll(/\s+/gu, ' ');
 
 const keyOf = (name: string) => tidyCollection(name).toLocaleLowerCase();
 

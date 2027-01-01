@@ -5,7 +5,7 @@ import { StudioRateLimit } from './errors/ai-errors.ts';
 import { makeStudioScheduler } from './studio-scheduler.ts';
 
 const twoSlots = [0, 1];
-const run = <A, E>(effect: Effect.Effect<A, E, never>) =>
+const run = <A, E>(effect: Effect.Effect<A, E>) =>
   Effect.runPromise(effect.pipe(Effect.provide(TestClock.layer())));
 
 describe('studio queue budgets', () => {

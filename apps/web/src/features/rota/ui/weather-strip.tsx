@@ -90,8 +90,8 @@ export const WeatherStrip = ({
   locationLabel,
   stale,
 }: WeatherStripProps) => (
-  <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-rule border-b pb-4">
-    <h1 className="type-display text-4xl text-ink sm:text-5xl">
+  <div className="border-rule flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b pb-4">
+    <h1 className="type-display text-ink text-4xl sm:text-5xl">
       {formatWeekday(today)}
       <span className="text-ink-faint"> {formatDayMonth(today)}</span>
     </h1>

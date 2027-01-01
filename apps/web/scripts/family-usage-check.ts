@@ -23,7 +23,6 @@ export const checkUsage = async (member: { id: string; userId: string }) => {
     model: claudeModel,
     operation: 'Outfit suggestion',
   };
-  // biome-ignore lint/style/useNamingConvention: Claude API usage fields.
   const usage = { input_tokens: 1000, output_tokens: 100 };
   await ledger.measure(
     operation,

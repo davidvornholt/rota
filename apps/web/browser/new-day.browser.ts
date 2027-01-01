@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { addDays, todayIn } from '../src/shared/time/local-date.ts';
 import { fallbackTimeZone } from '../src/shared/time/wardrobe-clock.ts';
@@ -286,17 +286,13 @@ test('filling in a day after midnight keeps an unsaved note', async ({
   await expect(note).toHaveValue('Dinner out');
 });
 
-const pickPiece = async (
-  page: playwright.Page,
-  slot: 'top' | 'bottom',
-  piece: RegExp,
-) => {
+const pickPiece = async (page: Page, slot: 'top' | 'bottom', piece: RegExp) => {
   await emptySlot(page, slot).click();
   await page.getByRole('dialog').getByRole('button', { name: piece }).click();
 };
 
 /** Tomorrow with another outfit than the server has, and an unsaved note, after midnight. */
-const holdTomorrow = async (page: playwright.Page) => {
+const holdTomorrow = async (page: Page) => {
   await showEveningBefore(page, today);
   await signInTo(page, 'planned');
   await dayLink(page, 'Tomorrow').click();

@@ -35,7 +35,7 @@ export const runScheduledTick = async () => {
     where enabled and (admin or exists (select 1 from passkey where user_id = member.user_id))`);
   const outcomes: Array<string> = [];
   for (const identity of result.rows) {
-    // biome-ignore lint/performance/noAwaitInLoops: Serialize wardrobes to avoid a scheduled burst of paid API requests.
+    // eslint-disable-next-line no-await-in-loop -- Serialize wardrobes to avoid a scheduled burst of paid API requests.
     outcomes.push(await asIdentity(identity, tickOne).catch(() => 'failed'));
   }
   return outcomes;

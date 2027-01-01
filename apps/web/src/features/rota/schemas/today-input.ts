@@ -1,7 +1,7 @@
 import { Schema } from 'effect';
 
-import { SlotSchema } from '#/shared/data/garment.ts';
 import { slotOrder } from '#/shared/data/garment-types.ts';
+import { SlotSchema } from '#/shared/data/garment.ts';
 import { UuidSchema } from '#/shared/data/uuid-schema.ts';
 import { LocalDateSchema } from '#/shared/time/local-date-schema.ts';
 

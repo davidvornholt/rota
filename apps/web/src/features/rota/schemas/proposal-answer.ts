@@ -1,7 +1,7 @@
 import { Schema } from 'effect';
 import {
-  type Slot,
   separateSlots,
+  type Slot,
   slotOrder,
 } from '#/shared/data/garment-types.ts';
 

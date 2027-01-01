@@ -1,10 +1,6 @@
 import { Link } from '@tanstack/react-router';
 
-import {
-  type Slot,
-  slotLabel,
-  slotOrder,
-} from '#/shared/data/garment-types.ts';
+import { slotLabel, slotOrder } from '#/shared/data/garment-types.ts';
 import {
   formatLongDate,
   formatWeekday,
@@ -23,13 +19,13 @@ const WornCell = ({
     {worn ? (
       <span
         aria-label={`Worn ${formatLongDate(day)}`}
-        className="block aspect-square min-w-3 bg-ink"
+        className="bg-ink block aspect-square min-w-3"
         role="img"
       />
     ) : (
       <span
         aria-hidden="true"
-        className="block aspect-square min-w-3 bg-paper-deep"
+        className="bg-paper-deep block aspect-square min-w-3"
       />
     )}
   </td>
@@ -44,7 +40,7 @@ const BoardRow = ({
 }) => (
   <tr>
     <th
-      className="w-40 min-w-32 py-0.5 pr-3 text-left font-normal text-ink text-sm"
+      className="text-ink w-40 min-w-32 py-0.5 pr-3 text-left text-sm font-normal"
       scope="row"
     >
       <Link
@@ -75,7 +71,7 @@ export const RotaBoard = ({
 }) => {
   if (board.rows.length === 0) {
     return (
-      <p className="mt-4 max-w-prose text-ink-muted">
+      <p className="text-ink-muted mt-4 max-w-prose">
         Nothing logged in the last four weeks.
       </p>
     );
@@ -120,7 +116,7 @@ export const RotaBoard = ({
                 colSpan={board.days.length + 1}
                 scope="rowgroup"
               >
-                {slotLabel[slot as Slot]}
+                {slotLabel[slot]}
               </th>
             </tr>
             {rows.map((row) => (

@@ -21,20 +21,20 @@ import {
   WeatherRepository,
 } from '#/shared/data/weather-repository.ts';
 import { MediaStore } from '#/shared/media/media-store.ts';
-import { type LocalDate, yearOf } from '#/shared/time/local-date.ts';
 import { LocalDateSchema } from '#/shared/time/local-date-schema.ts';
+import { type LocalDate, yearOf } from '#/shared/time/local-date.ts';
 import { readWardrobeClock } from '#/shared/time/wardrobe-clock.ts';
 import {
   type Adherence,
   adherence,
   type Board,
   board,
-  type ColorShare,
   colorDistribution,
+  type ColorShare,
   mostWorn,
   neglected,
-  type TemperatureRow,
   temperatureByGarment,
+  type TemperatureRow,
 } from '../stats.ts';
 import { historyRuntime } from './history-runtime.ts';
 
@@ -122,70 +122,68 @@ const loadAll = () =>
 export const historyFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeHistoryQuery(input ?? {}))
-  .handler(
-    ({ data }): Promise<HistoryView> =>
-      historyRuntime.run(
-        Effect.map(
-          loadAll(),
-          ({ clock, log, weather, proposals, views, byId }) => {
-            const years = [
-              ...new Set([
-                yearOf(clock.today),
-                ...log.map((entry) => yearOf(entry.wornOn)),
-              ]),
-            ].sort((left, right) => right - left);
-            const year = data.year ?? yearOf(clock.today);
-            const calendarDays = new Map<
-              LocalDate,
-              Array<CalendarDay['items'][number]>
-            >();
-            for (const entry of log.filter(
-              (candidate) => yearOf(candidate.wornOn) === year,
-            )) {
-              const garment = byId.get(entry.garmentId);
-              const items = calendarDays.get(entry.wornOn) ?? [];
-              items.push({
-                slot: entry.slot,
-                name: garment?.name ?? 'unknown garment',
-                imageUrl: garment?.image?.url,
-                hex: garment?.colors[0]?.hex,
-              });
-              calendarDays.set(entry.wornOn, items);
-            }
-            const calendar = [...calendarDays.entries()]
-              .sort(([left], [right]) => (left < right ? -1 : 1))
-              .map(([date, items]) => ({
-                date,
-                items: [...items].sort(
-                  (left, right) =>
-                    slotOrder.indexOf(left.slot) -
-                    slotOrder.indexOf(right.slot),
-                ),
-              }));
-            const pastLog = log.filter((entry) => entry.wornOn <= clock.today);
-            return {
-              today: clock.today,
-              year,
-              years,
-              calendar,
-              board: board(pastLog, byId, clock.today, boardDays),
-              daysLogged: new Set(pastLog.map((entry) => entry.wornOn)).size,
-              totalWears: pastLog.length,
-              neglected: neglected(views),
-              mostWorn: mostWorn(views, mostWornLimit),
-              temperature: temperatureByGarment(pastLog, weather, byId),
-              colors: colorDistribution(views),
-              adherence: adherence(pastLog, proposals),
-              costPerWear: views
-                .filter((view) => view.costPerWear !== null)
-                .sort(
-                  (left, right) =>
-                    (left.costPerWear ?? 0) - (right.costPerWear ?? 0),
-                ),
-            };
-          },
-        ),
+  .handler(({ data }): Promise<HistoryView> =>
+    historyRuntime.run(
+      Effect.map(
+        loadAll(),
+        ({ clock, log, weather, proposals, views, byId }) => {
+          const years = [
+            ...new Set([
+              yearOf(clock.today),
+              ...log.map((entry) => yearOf(entry.wornOn)),
+            ]),
+          ].sort((left, right) => right - left);
+          const year = data.year ?? yearOf(clock.today);
+          const calendarDays = new Map<
+            LocalDate,
+            Array<CalendarDay['items'][number]>
+          >();
+          for (const entry of log.filter(
+            (candidate) => yearOf(candidate.wornOn) === year,
+          )) {
+            const garment = byId.get(entry.garmentId);
+            const items = calendarDays.get(entry.wornOn) ?? [];
+            items.push({
+              slot: entry.slot,
+              name: garment?.name ?? 'unknown garment',
+              imageUrl: garment?.image?.url,
+              hex: garment?.colors[0]?.hex,
+            });
+            calendarDays.set(entry.wornOn, items);
+          }
+          const calendar = [...calendarDays.entries()]
+            .sort(([left], [right]) => (left < right ? -1 : 1))
+            .map(([date, items]) => ({
+              date,
+              items: [...items].sort(
+                (left, right) =>
+                  slotOrder.indexOf(left.slot) - slotOrder.indexOf(right.slot),
+              ),
+            }));
+          const pastLog = log.filter((entry) => entry.wornOn <= clock.today);
+          return {
+            today: clock.today,
+            year,
+            years,
+            calendar,
+            board: board(pastLog, byId, clock.today, boardDays),
+            daysLogged: new Set(pastLog.map((entry) => entry.wornOn)).size,
+            totalWears: pastLog.length,
+            neglected: neglected(views),
+            mostWorn: mostWorn(views, mostWornLimit),
+            temperature: temperatureByGarment(pastLog, weather, byId),
+            colors: colorDistribution(views),
+            adherence: adherence(pastLog, proposals),
+            costPerWear: views
+              .filter((view) => view.costPerWear !== null)
+              .sort(
+                (left, right) =>
+                  (left.costPerWear ?? 0) - (right.costPerWear ?? 0),
+              ),
+          };
+        },
       ),
+    ),
   );
 
 /** Everything that could be worn in each slot, for an editor. */
@@ -225,42 +223,39 @@ export type DayView = {
 export const dayFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
   .validator((input: unknown) => decodeDayQuery(input))
-  .handler(
-    ({ data }): Promise<DayView> =>
-      historyRuntime.run(
-        Effect.gen(function* () {
-          const { clock, log, weather, proposals, views, byId } =
-            yield* loadAll();
-          const occasion = yield* Effect.flatMap(DayNoteRepository, (notes) =>
-            notes.read(data.date),
-          );
-          const worn = log
-            .filter((entry) => entry.wornOn === data.date)
-            .sort(
-              (left, right) =>
-                slotOrder.indexOf(left.slot) - slotOrder.indexOf(right.slot),
-            )
-            .flatMap((entry) => {
-              const garment = byId.get(entry.garmentId);
-              return garment === undefined
-                ? []
-                : [{ slot: entry.slot, garment }];
-            });
-          const decided = proposals.find(
-            (proposal) =>
-              proposal.forDate === data.date && proposal.status === 'confirmed',
-          );
-          return {
-            date: data.date,
-            today: clock.today,
-            weather: weather.find((day) => day.date === data.date) ?? null,
-            occasion,
-            worn,
-            choices: slotChoices(views),
-            headline: decided?.payload.headline ?? null,
-          };
-        }),
-      ),
+  .handler(({ data }): Promise<DayView> =>
+    historyRuntime.run(
+      Effect.gen(function* () {
+        const { clock, log, weather, proposals, views, byId } =
+          yield* loadAll();
+        const occasion = yield* Effect.flatMap(DayNoteRepository, (notes) =>
+          notes.read(data.date),
+        );
+        const worn = log
+          .filter((entry) => entry.wornOn === data.date)
+          .sort(
+            (left, right) =>
+              slotOrder.indexOf(left.slot) - slotOrder.indexOf(right.slot),
+          )
+          .flatMap((entry) => {
+            const garment = byId.get(entry.garmentId);
+            return garment === undefined ? [] : [{ slot: entry.slot, garment }];
+          });
+        const decided = proposals.find(
+          (proposal) =>
+            proposal.forDate === data.date && proposal.status === 'confirmed',
+        );
+        return {
+          date: data.date,
+          today: clock.today,
+          weather: weather.find((day) => day.date === data.date) ?? null,
+          occasion,
+          worn,
+          choices: slotChoices(views),
+          headline: decided?.payload.headline ?? null,
+        };
+      }),
+    ),
   );
 
 export type CatchUpDay = {
@@ -285,50 +280,46 @@ export type CatchUpView = {
 /** The blank days before today, with what might jog the memory: the day's weather and its note. */
 export const catchUpFn = createServerFn({ method: 'GET' })
   .middleware([sessionRequired])
-  .handler(
-    (): Promise<CatchUpView> =>
-      historyRuntime.run(
-        Effect.gen(function* () {
-          const { clock, log, weather, views, byId } = yield* loadAll();
-          const lastDate = lastLoggedDayBefore(log, clock.today);
-          const dates = unloggedDaysBefore(log, clock.today);
-          const [first] = dates;
-          const last = dates.at(-1);
-          const notes =
-            first === undefined || last === undefined
-              ? []
-              : yield* Effect.flatMap(DayNoteRepository, (repository) =>
-                  repository.readRange(first, last),
-                );
-          const lastEntries = log.filter((entry) => entry.wornOn === lastDate);
-          return {
-            today: clock.today,
-            lastLogged:
-              lastDate === undefined
-                ? null
-                : {
-                    date: lastDate,
-                    outfit: Object.fromEntries(
-                      lastEntries.map((entry) => [entry.slot, entry.garmentId]),
-                    ),
-                    names: slotOrder.flatMap((slot) => {
-                      const entry = lastEntries.find((e) => e.slot === slot);
-                      return entry === undefined
-                        ? []
-                        : [
-                            byId.get(entry.garmentId)?.name ??
-                              'unknown garment',
-                          ];
-                    }),
-                  },
-            days: dates.map((date) => ({
-              date,
-              weather: weather.find((day) => day.date === date) ?? null,
-              occasion:
-                notes.find((note) => note.date === date)?.occasion ?? null,
-            })),
-            choices: slotChoices(views),
-          };
-        }),
-      ),
+  .handler((): Promise<CatchUpView> =>
+    historyRuntime.run(
+      Effect.gen(function* () {
+        const { clock, log, weather, views, byId } = yield* loadAll();
+        const lastDate = lastLoggedDayBefore(log, clock.today);
+        const dates = unloggedDaysBefore(log, clock.today);
+        const [first] = dates;
+        const last = dates.at(-1);
+        const notes =
+          first === undefined || last === undefined
+            ? []
+            : yield* Effect.flatMap(DayNoteRepository, (repository) =>
+                repository.readRange(first, last),
+              );
+        const lastEntries = log.filter((entry) => entry.wornOn === lastDate);
+        return {
+          today: clock.today,
+          lastLogged:
+            lastDate === undefined
+              ? null
+              : {
+                  date: lastDate,
+                  outfit: Object.fromEntries(
+                    lastEntries.map((entry) => [entry.slot, entry.garmentId]),
+                  ),
+                  names: slotOrder.flatMap((slot) => {
+                    const entry = lastEntries.find((e) => e.slot === slot);
+                    return entry === undefined
+                      ? []
+                      : [byId.get(entry.garmentId)?.name ?? 'unknown garment'];
+                  }),
+                },
+          days: dates.map((date) => ({
+            date,
+            weather: weather.find((day) => day.date === date) ?? null,
+            occasion:
+              notes.find((note) => note.date === date)?.occasion ?? null,
+          })),
+          choices: slotChoices(views),
+        };
+      }),
+    ),
   );

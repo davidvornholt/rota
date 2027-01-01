@@ -49,7 +49,7 @@ const wearWords = (garment: GarmentView): string => {
 const GarmentCell = ({ garment }: { readonly garment: GarmentView }) => (
   <li>
     <Link
-      className="group block border border-transparent p-1 transition-colors hover:border-ink focus-visible:border-ink motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-0.5"
+      className="group hover:border-ink focus-visible:border-ink block border border-transparent p-1 transition-colors motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-0.5"
       params={{ garmentId: garment.id }}
       to="/wardrobe/$garmentId"
     >
@@ -60,7 +60,7 @@ const GarmentCell = ({ garment }: { readonly garment: GarmentView }) => (
         name={garment.name}
         sizes="(min-width: 1024px) 13rem, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
       />
-      <span className="mt-2 block text-ink text-sm leading-snug">
+      <span className="text-ink mt-2 block text-sm leading-snug">
         {garment.name}
       </span>
       <span className="mt-1 flex items-center justify-between gap-2">
@@ -92,7 +92,9 @@ export const WardrobePage = ({
   const [filter, setFilter] = useState<Filter>('all');
   const [showRetired, setShowRetired] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const refresh = () => router.invalidate().catch(() => undefined);
+  const refresh = () => {
+    router.invalidate().catch(() => undefined);
+  };
   const known = useMemo(
     () =>
       new Set(
@@ -118,17 +120,17 @@ export const WardrobePage = ({
 
   return (
     <div className={frameClass}>
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-rule border-b pb-4">
+      <div className="border-rule flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b pb-4">
         <div>
           <h1
-            className="type-display text-4xl text-ink sm:text-5xl"
+            className="type-display text-ink text-4xl sm:text-5xl"
             id={headingId}
             ref={headingRef}
             tabIndex={-1}
           >
             Wardrobe
           </h1>
-          <p className="type-data mt-1 text-ink-muted text-sm">
+          <p className="type-data text-ink-muted mt-1 text-sm">
             {view.active.length} garment{view.active.length === 1 ? '' : 's'}
             {view.retired.length > 0 ? ` · ${view.retired.length} retired` : ''}
             {waiting > 0 ? ` · ${waiting} waiting` : ''}
@@ -160,7 +162,7 @@ export const WardrobePage = ({
       ) : null}
 
       <section aria-labelledby={headingId} className="mt-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-rule border-b">
+        <div className="border-rule flex flex-wrap items-center justify-between gap-4 border-b">
           <div className="flex flex-wrap gap-5" role="tablist">
             {filtersFor([...view.active, ...view.retired], filter).map(
               (entry) => (
@@ -181,10 +183,10 @@ export const WardrobePage = ({
             )}
           </div>
           {view.retired.length > 0 ? (
-            <label className="inline-flex min-h-11 items-center gap-2 text-ink-muted text-sm">
+            <label className="text-ink-muted inline-flex min-h-11 items-center gap-2 text-sm">
               <input
                 checked={showRetired}
-                className="size-4 appearance-none border border-rule-strong checked:bg-ink"
+                className="border-rule-strong checked:bg-ink size-4 appearance-none border"
                 onChange={(event) => setShowRetired(event.target.checked)}
                 type="checkbox"
               />
@@ -193,7 +195,7 @@ export const WardrobePage = ({
           ) : null}
         </div>
         {shown.length === 0 ? (
-          <p className="mt-10 max-w-prose text-ink-muted">
+          <p className="text-ink-muted mt-10 max-w-prose">
             {view.active.length === 0 && !showRetired
               ? 'Nothing here yet. Photograph a garment — on a bed or a floor in ordinary light is fine — or paste or drop a picture of one. It will be read, named, and rendered for the wardrobe.'
               : 'Nothing matches this filter.'}

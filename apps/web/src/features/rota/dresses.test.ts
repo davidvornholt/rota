@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import { Effect } from 'effect';
-import type { Garment } from '#/shared/data/garment.ts';
 import type { Slot } from '#/shared/data/garment-types.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import type { WearEntry } from '#/shared/data/wear-log-repository.ts';
 import type { WeatherDay } from '#/shared/data/weather-repository.ts';
 import { localDate } from '#/shared/time/local-date.ts';
 import {
-  type Continuation,
   candidatesFor,
+  type Continuation,
   continuations,
   type RotationInput,
 } from './rotation.ts';

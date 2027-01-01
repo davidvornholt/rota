@@ -1,4 +1,3 @@
-// biome-ignore-all lint/style/useNamingConvention: SQL column names are snake_case.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';

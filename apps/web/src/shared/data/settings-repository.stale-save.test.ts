@@ -38,12 +38,10 @@ describe.skipIf(adminDatabaseUrl === '')(
   'saving the rotation settings from a form that may be out of date',
   () => {
     let database:
-      | Awaited<ReturnType<typeof createDisposableDatabase>>
-      | undefined;
+      Awaited<ReturnType<typeof createDisposableDatabase>> | undefined;
     let pool: ReturnType<typeof createPool> | undefined;
     let runtime:
-      | ManagedRuntime.ManagedRuntime<SettingsRepository, unknown>
-      | undefined;
+      ManagedRuntime.ManagedRuntime<SettingsRepository, unknown> | undefined;
 
     beforeAll(async () => {
       database = await createDisposableDatabase(

@@ -27,7 +27,7 @@ export const PasskeysPage = () => {
   return (
     <div className={frameClass}>
       <h1 className="type-display text-5xl">Your passkeys</h1>
-      <p className="mt-5 max-w-prose text-ink-muted">
+      <p className="text-ink-muted mt-5 max-w-prose">
         Add a passkey on another device you own so you can sign in without your
         phone. Your device or password manager decides where to save it.
       </p>
@@ -55,11 +55,11 @@ export const PasskeysPage = () => {
           Passkeys could not be loaded. Refresh to try again.
         </Notice>
       ) : null}
-      <ul className="mt-8 divide-y divide-rule border-rule border-y">
+      <ul className="divide-rule border-rule mt-8 divide-y border-y">
         {keys.data?.map((key) => (
           <li className="py-4" key={key.id}>
             {key.name || 'Passkey'}
-            <span className="ml-3 text-ink-muted text-sm">
+            <span className="text-ink-muted ml-3 text-sm">
               {key.backedUp
                 ? 'Backed up by your password manager'
                 : 'Stored on your authenticator'}
@@ -67,7 +67,7 @@ export const PasskeysPage = () => {
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-ink-muted text-sm">
+      <p className="text-ink-muted mt-6 text-sm">
         Lost a device or all your passkeys? Ask David to issue a recovery code.
         Recovery replaces your old passkeys.
       </p>

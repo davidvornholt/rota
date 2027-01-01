@@ -3,8 +3,8 @@ import type { Settings as ApiSettings } from '@rota/api/wardrobe';
 import { Effect, Schema } from 'effect';
 import {
   categoryDefaults,
-  type GarmentCategory,
   garmentCategories,
+  type GarmentCategory,
   hasWearBudget,
   isCategory,
 } from '#/shared/data/garment-types.ts';

@@ -29,7 +29,7 @@ export const ColourFields = ({ colors, onChange }: ColourFieldsProps) => {
     <fieldset className="min-w-0">
       <legend className={labelClass}>Colours</legend>
       {colors.length === 0 ? (
-        <p className="mt-1 text-ink-muted text-sm">
+        <p className="text-ink-muted mt-1 text-sm">
           Choose at least one colour.
         </p>
       ) : null}
@@ -41,7 +41,7 @@ export const ColourFields = ({ colors, onChange }: ColourFieldsProps) => {
           >
             <input
               aria-label={`Colour ${row.position + 1}`}
-              className="size-11 cursor-pointer border border-rule-strong bg-paper p-0.5"
+              className="border-rule-strong bg-paper size-11 cursor-pointer border p-0.5"
               onChange={(event) =>
                 update(row.position, { hex: event.target.value })
               }

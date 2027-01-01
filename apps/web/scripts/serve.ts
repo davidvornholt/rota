@@ -384,8 +384,8 @@ if (import.meta.main) {
     }
     process.exit(0);
   };
-  process.once('SIGTERM', stop);
-  process.once('SIGINT', stop);
+  process.once('SIGTERM', () => void stop());
+  process.once('SIGINT', () => void stop());
 
   await Bun.write(Bun.stdout, `Rota is running at ${server.url}\n`);
 }

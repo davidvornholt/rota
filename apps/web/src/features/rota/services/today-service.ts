@@ -7,12 +7,12 @@
 import { Context, Effect, Layer } from 'effect';
 
 import { DayNoteRepository } from '#/shared/data/day-note-repository.ts';
-import type { Garment } from '#/shared/data/garment.ts';
 import { GarmentRepository } from '#/shared/data/garment-repository.ts';
 import {
   toGarmentView,
   wearFactsByGarment,
 } from '#/shared/data/garment-view.ts';
+import type { Garment } from '#/shared/data/garment.ts';
 import { ProposalRepository } from '#/shared/data/proposal-repository.ts';
 import {
   type WearEntry,

@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve Playwright's re-exports; TypeScript and the browser run verify these exports.
 import { expect, type Page } from '@playwright/test';
 import {
   issueCode,
@@ -62,7 +61,7 @@ const checkResponseTransactions = async (memberId: string, userId: string) => {
     { status: serverError, committed: false },
   ]) {
     try {
-      // biome-ignore lint/performance/noAwaitInLoops: Each response checks persistence against an empty session table for this user.
+      // eslint-disable-next-line no-await-in-loop -- Each response checks persistence against an empty session table for this user.
       const response = await withAccessTransaction(async () => {
         await (await auth.$context).internalAdapter.createSession(userId);
         return new Response(null, { status });
@@ -76,6 +75,7 @@ const checkResponseTransactions = async (memberId: string, userId: string) => {
         ).rowCount,
       ).toBe(committed ? 1 : 0);
     } finally {
+      // eslint-disable-next-line no-await-in-loop -- Each response checks persistence against an empty session table for this user.
       await pool.query('delete from session where user_id = $1', [userId]);
     }
   }
@@ -95,14 +95,16 @@ const checkRollback = async (memberId: string, userId: string) => {
       }
       return new Response(null, { status: serverError });
     });
-    // biome-ignore lint/performance/noAwaitInLoops: Sequential retries verify rollback preserves the same code.
+    // eslint-disable-next-line no-await-in-loop -- Sequential retries verify rollback preserves the same code.
     const outcome = await attempt.then(
       (response) => response.status,
       () => 'throw',
     );
     expect(outcome).toBe(failure === 'throw' ? 'throw' : serverError);
+    // eslint-disable-next-line no-await-in-loop -- Sequential retries verify rollback preserves the same code.
     expect((await resolveAccessCode(recovery.code)).id).toBe(userId);
     expect(
+      // eslint-disable-next-line no-await-in-loop -- Sequential retries verify rollback preserves the same code.
       (await pool.query('select id from session where user_id = $1', [userId]))
         .rowCount,
     ).toBe(1);
@@ -125,10 +127,13 @@ export const checkRevocation = async () => {
       'recovery-passkey',
       'suspension-session',
     ]) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each interleaving resets and mutates the same account.
+      // eslint-disable-next-line no-await-in-loop -- Each interleaving resets and mutates the same account.
       await setAccess(invite.memberId, true);
+      // eslint-disable-next-line no-await-in-loop -- Each interleaving resets and mutates the same account.
       await writePasskey(member.id);
+      // eslint-disable-next-line no-await-in-loop -- Each interleaving resets and mutates the same account.
       await context.internalAdapter.createSession(member.id);
+      // eslint-disable-next-line no-await-in-loop -- Each interleaving resets and mutates the same account.
       const recovery = await issueCode({ memberId: invite.memberId });
       const verified = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<void>();
@@ -150,6 +155,7 @@ export const checkRevocation = async () => {
           ? writePasskey(member.id)
           : context.internalAdapter.createSession(member.id);
       });
+      // eslint-disable-next-line no-await-in-loop -- Each interleaving resets and mutates the same account.
       const writerPid = await verified.promise;
       const revocation =
         scenario === 'suspension-session'
@@ -157,6 +163,7 @@ export const checkRevocation = async () => {
           : consumeAccessCode(recovery.code, member.id);
       try {
         // Observe the competing database connection waiting, without timing sleeps.
+        // eslint-disable-next-line no-await-in-loop -- Each interleaving resets and mutates the same account.
         await expect
           .poll(
             async () =>

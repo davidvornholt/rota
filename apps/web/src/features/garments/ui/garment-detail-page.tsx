@@ -34,7 +34,7 @@ const Fact = ({
 }) => (
   <div className="border-rule border-t py-3">
     <dt className="type-eyebrow">{label}</dt>
-    <dd className="type-display mt-1 text-2xl text-ink">{value}</dd>
+    <dd className="type-display text-ink mt-1 text-2xl">{value}</dd>
   </div>
 );
 
@@ -108,7 +108,7 @@ const Picture = ({
         />
       </div>
     ) : null}
-    <dl className="mt-6 grid grid-cols-2 gap-x-6 border-rule border-b">
+    <dl className="border-rule mt-6 grid grid-cols-2 gap-x-6 border-b">
       <Fact
         label="Worn"
         value={garment.wears === 0 ? 'Never' : `${garment.wears}×`}
@@ -173,7 +173,7 @@ const Lifecycle = ({
   onDelete,
   pending,
 }: LifecycleProps) => (
-  <div className="mt-10 flex flex-wrap items-center gap-3 border-rule border-t pt-6">
+  <div className="border-rule mt-10 flex flex-wrap items-center gap-3 border-t pt-6">
     {garment.status === 'retired' ? (
       <button
         aria-busy={pending}

@@ -66,7 +66,7 @@ const Tile = ({
         name={garment.name}
         sizes="(min-width: 768px) 10rem, (min-width: 640px) 25vw, 33vw"
       />
-      <span className="mt-2 block text-ink text-sm leading-snug">
+      <span className="text-ink mt-2 block text-sm leading-snug">
         {garment.name}
       </span>
       <span className="mt-1 flex items-center gap-2">
@@ -104,14 +104,14 @@ const EmptyTile = ({
       >
         <span
           aria-hidden="true"
-          className="type-display text-4xl text-ink-faint"
+          className="type-display text-ink-faint text-4xl"
         >
           ·
         </span>
       </span>
-      <span className="mt-2 block text-ink text-sm leading-snug">{label}</span>
+      <span className="text-ink mt-2 block text-sm leading-snug">{label}</span>
       {selected ? (
-        <span className="type-data mt-1 block text-ink-faint text-xs">
+        <span className="type-data text-ink-faint mt-1 block text-xs">
           chosen
         </span>
       ) : null}

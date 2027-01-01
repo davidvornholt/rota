@@ -117,7 +117,7 @@ const Month = ({
         {weekdayLetters.map((weekday) => (
           <li
             aria-hidden="true"
-            className="type-data text-center text-[10px] text-ink-faint"
+            className="type-data text-ink-faint text-center text-[10px]"
             key={weekday.key}
           >
             {weekday.letter}

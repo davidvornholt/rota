@@ -1,16 +1,16 @@
 import { Schema } from 'effect';
 
 import {
+  longestWearBudget,
+  scaleMinimum,
+} from '#/shared/data/garment-types.ts';
+import {
   GarmentCategorySchema,
   GarmentColorSchema,
   GarmentScaleSchema,
   ImageChoiceSchema,
   SlotSchema,
 } from '#/shared/data/garment.ts';
-import {
-  longestWearBudget,
-  scaleMinimum,
-} from '#/shared/data/garment-types.ts';
 import { UuidSchema } from '#/shared/data/uuid-schema.ts';
 import { LocalDateSchema } from '#/shared/time/local-date-schema.ts';
 

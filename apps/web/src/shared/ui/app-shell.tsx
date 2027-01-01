@@ -67,7 +67,7 @@ const HeaderNavigation = () => (
 const BarNavigation = () => (
   <nav
     aria-label="Main"
-    className="fixed inset-x-0 bottom-0 z-10 border-rule border-t bg-paper pb-[env(safe-area-inset-bottom)] sm:hidden"
+    className="border-rule bg-paper fixed inset-x-0 bottom-0 z-10 border-t pb-[env(safe-area-inset-bottom)] sm:hidden"
   >
     <ul className="flex">
       {navItems.map(({ to, label, icon: Icon }) => (
@@ -125,7 +125,7 @@ const usePreloadedTabs = () => {
 };
 
 export const AppShell = () => {
-  // biome-ignore lint/plugin: it only decides whether administrators see a link, and a notice would also reach people who have no such page.
+  // eslint-disable-next-line standards/no-unread-query-error -- it only decides whether administrators see a link, and a notice would also reach people who have no such page.
   const person = useQuery({
     queryKey: ['current-person'],
     queryFn: () => currentPersonFn(),
@@ -176,7 +176,7 @@ export const AppShell = () => {
   };
 
   return (
-    <div className="relative flex min-h-svh flex-col bg-paper pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-[env(safe-area-inset-bottom)]">
+    <div className="bg-paper relative flex min-h-svh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-[env(safe-area-inset-bottom)]">
       <a className={skipLinkClass} href={`#${mainId}`}>
         Skip to content
       </a>
@@ -187,7 +187,7 @@ export const AppShell = () => {
             'flex items-center justify-between gap-6 py-3',
           ].join(' ')}
         >
-          <p className="type-display text-2xl text-ink">
+          <p className="type-display text-ink text-2xl">
             <UnmarkedLink activeProps={{ className: '' }} to="/">
               Rota
             </UnmarkedLink>
@@ -196,7 +196,7 @@ export const AppShell = () => {
         </div>
       </header>
       <main
-        className="flex-1 py-8 motion-safe:animate-soft-reveal sm:py-12"
+        className="motion-safe:animate-soft-reveal flex-1 py-8 sm:py-12"
         key={locationPath}
         id={mainId}
         ref={mainRef}

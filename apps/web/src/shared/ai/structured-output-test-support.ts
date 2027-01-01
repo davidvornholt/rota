@@ -47,12 +47,10 @@ const branchesOf = (node: Node, path: string): ReadonlyArray<Located> =>
     return Array.isArray(branches)
       ? branches
           .filter(isNode)
-          .map(
-            (branch, index): Located => [
-              branch,
-              `${path}.${keyword}[${index}]`,
-            ],
-          )
+          .map((branch, index): Located => [
+            branch,
+            `${path}.${keyword}[${index}]`,
+          ])
       : [];
   });
 

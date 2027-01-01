@@ -29,7 +29,7 @@ export const useCleanTop = (controller: PlanningController) => {
       try {
         while (desiredRef.current !== confirmedRef.current) {
           const target = desiredRef.current;
-          // biome-ignore lint/performance/noAwaitInLoops: Preference writes must finish in order; parallel writes could persist an older toggle.
+          // eslint-disable-next-line no-await-in-loop -- Preference writes must finish in order; parallel writes could persist an older toggle.
           await controller.change({ action: 'clean-top', value: target });
           confirmedRef.current = target;
         }

@@ -31,7 +31,6 @@ const stepFor = (key: string, at: number, count: number) => {
     case 'End':
       return count - 1;
     default:
-      return;
   }
 };
 
@@ -210,7 +209,7 @@ export const MenuButton = ({
           {actions.map((action, index) => (
             <button
               aria-disabled={action.disabled === true}
-              className="flex min-h-11 w-full items-center gap-3 px-4 text-left text-ink text-sm hover:bg-paper-deep focus:bg-paper-deep focus-visible:outline-offset-[-2px] aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              className="text-ink hover:bg-paper-deep focus:bg-paper-deep flex min-h-11 w-full items-center gap-3 px-4 text-left text-sm focus-visible:outline-offset-[-2px] aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
               key={action.label}
               onClick={(event) => pick(action, event.detail)}
               ref={(item) => {
