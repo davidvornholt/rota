@@ -30,7 +30,7 @@
         "@anthropic-ai/sdk": "^1.25.0",
         "@better-auth/passkey": "1.7.32",
         "@effect/sql-pg": "^4.2.2",
-        "@fontsource-variable/instrument-sans": "^5.3.1",
+        "@fontsource-variable/instrument-sans": "^6.0.0",
         "@fontsource/instrument-serif": "^6.0.0",
         "@rota/api": "workspace:*",
         "@rota/db": "workspace:*",
@@ -263,7 +263,7 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
-    "@fontsource-variable/instrument-sans": ["@fontsource-variable/instrument-sans@5.3.1", "", {}, "sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A=="],
+    "@fontsource-variable/instrument-sans": ["@fontsource-variable/instrument-sans@6.0.0", "", {}, "sha512-UJWJYFz3JCywONO20dGkJZKIUUgQqQ0RmjMrI57pbz+YbujPUWU1bwyvLo+/mNy/e0Hi6H7qJwVdtkD0zrQn2A=="],
 
     "@fontsource/instrument-serif": ["@fontsource/instrument-serif@6.0.0", "", {}, "sha512-pUP1DxGYTtO3t8fmo7wSJwQa5wXtvyG+As1nTWqtwGuIdvfowd2TKgqTMiL7Vo3lKHsPr8bHi2vGLiCGhDBhXw=="],
 
